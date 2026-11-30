@@ -61,13 +61,13 @@ export function createInternalData(): TableInternalData {
     // 单选框属性，已选中保留的行
     radioReserveRow: null,
     // 复选框属性，已选中保留的行集合
-    checkboxReserveRowMap: {},
+    checkboxReserveRowMap: new Map(),
     // 行数据，已展开保留的行集合
-    rowExpandedReserveRowMap: {},
+    rowExpandedReserveRowMap: new Map(),
     // 树结构数据，已展开保留的行集合
-    treeExpandedReserveRowMap: {},
+    treeExpandedReserveRowMap: new Map(),
     // 树结构数据，不确定状态的集合
-    treeIndeterminateRowMaps: {},
+    treeIndeterminateRowMaps: new Map(),
     // 列表完整数据、条件处理后
     tableFullData: [],
     afterFullData: [],
@@ -104,9 +104,9 @@ export function createInternalData(): TableInternalData {
     sourceDataRowIdData: {},
     fullColumnIdData: {},
     fullColumnFieldData: {},
-    fullCellHeightMaps: {},
+    fullCellHeightMaps: new Map(),
 
-    fullCellStoreMaps: {},
+    fullCellStoreMaps: new Map(),
 
     // 合并表头单元格的数据
     mergeHeaderList: [],
@@ -133,13 +133,13 @@ export function createInternalData(): TableInternalData {
     // 已展开的行集合
     rowExpandedMaps: {},
     // 懒加载中的展开行的集合
-    rowExpandLazyLoadedMaps: {},
+    rowExpandLazyLoadedMaps: new Set(),
     // 已展开的分组行
     rowGroupExpandedMaps: {},
     // 已展开树节点集合
     treeExpandedMaps: {},
     // 懒加载中的树节点的集合
-    treeExpandLazyLoadedMaps: {},
+    treeExpandLazyLoadedMaps: new Set(),
     // 复选框属性，已选中的行集合
     selectCheckboxMaps: {},
     // 已标记的对象集
@@ -149,7 +149,7 @@ export function createInternalData(): TableInternalData {
     // 已删除行
     removeRowMaps: {},
 
-    cvCacheMaps: {},
+    cvCacheMaps: new Map(),
 
     // 表头高度
     tHeaderHeight: 0,

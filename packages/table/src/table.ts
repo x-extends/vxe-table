@@ -1200,10 +1200,10 @@ export default /* define-vxe-component start */ defineVxeComponent({
       return restKeys
     }
 
-    const handleReserveRow = (reserveRowMap: any) => {
+    const handleReserveRow = (reserveRowMap: Map<string, any>) => {
       const { fullDataRowIdData } = internalData
       const reserveList: any[] = []
-      XEUtils.each(reserveRowMap, (item, rowid) => {
+      reserveRowMap.forEach((item, rowid) => {
         if (fullDataRowIdData[rowid] && $xeTable.findRowIndexOf(reserveList, fullDataRowIdData[rowid].row) === -1) {
           reserveList.push(fullDataRowIdData[rowid].row)
         }
@@ -2346,10 +2346,10 @@ export default /* define-vxe-component start */ defineVxeComponent({
      */
     const calcCellAutoHeight = (rowid: string | number, rowRest: VxeTableDefines.RowCacheItem, wrapperEl: HTMLDivElement, cacheElemList?: HTMLElement[]) => {
       const { fullCellHeightMaps } = internalData
-      let chRest = fullCellHeightMaps[rowid]
+      let chRest = fullCellHeightMaps.get(rowid)
       if (!chRest) {
         chRest = {}
-        fullCellHeightMaps[rowid] = chRest
+        fullCellHeightMaps.set(rowid, chRest)
       }
       const wrapperElemList = cacheElemList || Array.from(wrapperEl.querySelectorAll<HTMLElement>(`.vxe-cell--wrapper[rowid="${rowRest.rowid}"]`))
       const cellItemList: {
@@ -3352,9 +3352,9 @@ export default /* define-vxe-component start */ defineVxeComponent({
       if (checkboxOpts.reserve) {
         const rowid = getRowid($xeTable, row)
         if (checked) {
-          checkboxReserveRowMap[rowid] = row
-        } else if (checkboxReserveRowMap[rowid]) {
-          delete checkboxReserveRowMap[rowid]
+          checkboxReserveRowMap.set(rowid, row)
+        } else {
+          checkboxReserveRowMap.delete(rowid)
         }
       }
     }
@@ -3381,7 +3381,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
     const handleCheckedAllCheckboxRow = (checked: boolean, isForce: boolean) => {
       const { treeConfig } = props
       const { isRowGroupStatus } = reactData
-      const { afterFullData, afterTreeFullData, afterGroupFullData, checkboxReserveRowMap, selectCheckboxMaps } = internalData
+      const { afterFullData, afterTreeFullData, afterGroupFullData, checkboxReserveRowMap, selectCheckboxMaps, treeIndeterminateRowMaps } = internalData
       const treeOpts = computeTreeOpts.value
       const aggregateOpts = computeAggregateOpts.value
       const childrenField = treeOpts.children || treeOpts.childrenField
@@ -3528,18 +3528,19 @@ export default /* define-vxe-component start */ defineVxeComponent({
       if (reserve) {
         if (checked) {
           XEUtils.each(selectRowMaps, (row, rowid) => {
-            checkboxReserveRowMap[rowid] = row
+            checkboxReserveRowMap.set(rowid, row)
           })
         } else {
           afterFullData.forEach((row) => handleCheckboxReserveRow(row, false))
         }
       }
+      treeIndeterminateRowMaps.clear()
+
       reactData.updateCheckboxFlag++
       internalData.selectCheckboxMaps = checkField ? {} : selectRowMaps
 
       reactData.isAllSelected = checked
       reactData.isIndeterminate = false
-      internalData.treeIndeterminateRowMaps = {}
       $xeTable.checkSelectionStatus()
       return nextTick()
     }
@@ -3624,15 +3625,13 @@ export default /* define-vxe-component start */ defineVxeComponent({
           const { fullAllDataRowIdData, treeExpandLazyLoadedMaps } = internalData
           const rowid = getRowid($xeTable, row)
           const rowRest = fullAllDataRowIdData[rowid]
-          treeExpandLazyLoadedMaps[rowid] = row
+          treeExpandLazyLoadedMaps.add(rowid)
           Promise.resolve(loadMethod({ $table: $xeTable, row }))
             .then((childRecords: any) => {
               if (rowRest) {
                 rowRest.treeLoaded = true
               }
-              if (treeExpandLazyLoadedMaps[rowid]) {
-                delete treeExpandLazyLoadedMaps[rowid]
-              }
+              treeExpandLazyLoadedMaps.delete(rowid)
               if (!XEUtils.isArray(childRecords)) {
                 childRecords = []
               }
@@ -3658,13 +3657,10 @@ export default /* define-vxe-component start */ defineVxeComponent({
               }
             })
             .catch(() => {
-              const { treeExpandLazyLoadedMaps } = internalData
               if (rowRest) {
                 rowRest.treeLoaded = false
               }
-              if (treeExpandLazyLoadedMaps[rowid]) {
-                delete treeExpandLazyLoadedMaps[rowid]
-              }
+              treeExpandLazyLoadedMaps.delete(rowid)
             })
             .finally(() => {
               reactData.treeExpandedFlag++
@@ -3684,9 +3680,9 @@ export default /* define-vxe-component start */ defineVxeComponent({
       if (treeOpts.reserve) {
         const rowid = getRowid($xeTable, row)
         if (expanded) {
-          treeExpandedReserveRowMap[rowid] = row
-        } else if (treeExpandedReserveRowMap[rowid]) {
-          delete treeExpandedReserveRowMap[rowid]
+          treeExpandedReserveRowMap.set(rowid, row)
+        } else {
+          treeExpandedReserveRowMap.delete(rowid)
         }
       }
     }
@@ -3699,7 +3695,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
           const { fullAllDataRowIdData, rowExpandLazyLoadedMaps } = internalData
           const rowid = getRowid($xeTable, row)
           const rowRest = fullAllDataRowIdData[rowid]
-          rowExpandLazyLoadedMaps[rowid] = row
+          rowExpandLazyLoadedMaps.add(rowid)
           loadMethod({ $table: $xeTable, row, rowIndex: $xeTable.getRowIndex(row), $rowIndex: $xeTable.getVMRowIndex(row) })
             .then(() => {
               const { rowExpandedMaps } = internalData
@@ -3715,10 +3711,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
               }
             })
             .finally(() => {
-              const { rowExpandLazyLoadedMaps } = internalData
-              if (rowExpandLazyLoadedMaps[rowid]) {
-                delete rowExpandLazyLoadedMaps[rowid]
-              }
+              rowExpandLazyLoadedMaps.delete(rowid)
               reactData.rowExpandedFlag++
               nextTick()
                 .then(() => $xeTable.recalculate())
@@ -3737,9 +3730,9 @@ export default /* define-vxe-component start */ defineVxeComponent({
       if (expandOpts.reserve) {
         const rowid = getRowid($xeTable, row)
         if (expanded) {
-          rowExpandedReserveRowMap[rowid] = row
-        } else if (rowExpandedReserveRowMap[rowid]) {
-          delete rowExpandedReserveRowMap[rowid]
+          rowExpandedReserveRowMap.set(rowid, row)
+        } else {
+          rowExpandedReserveRowMap.delete(rowid)
         }
       }
     }
@@ -4301,7 +4294,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
     const loadTableData = (datas: any[], isReload: boolean, isReset: boolean) => {
       const { keepSource, treeConfig, rowGroupConfig, aggregateConfig, mouseConfig } = props
       const { rowGroupList, scrollYLoad: oldScrollYLoad } = reactData
-      const { initStatus, scrollYStore, scrollXStore, lastScrollLeft, lastScrollTop } = internalData
+      const { initStatus, cvCacheMaps, fullCellHeightMaps, fullCellStoreMaps, scrollYStore, scrollXStore, lastScrollLeft, lastScrollTop } = internalData
       const rowOpts = computeRowOpts.value
       const treeOpts = computeTreeOpts.value
       const expandOpts = computeExpandOpts.value
@@ -4361,12 +4354,14 @@ export default /* define-vxe-component start */ defineVxeComponent({
         fullData = groupRest.fullData
         isRGroup = true
       }
+      cvCacheMaps.clear()
+      fullCellHeightMaps.clear()
+      fullCellStoreMaps.clear()
       reactData.isRowGroupStatus = isRGroup
       scrollYStore.startIndex = 0
       scrollYStore.endIndex = 1
       scrollXStore.startIndex = 0
       scrollXStore.endIndex = 1
-      internalData.cvCacheMaps = {}
       reactData.isRowLoading = true
       reactData.scrollVMLoading = false
       reactData.treeExpandedFlag++
@@ -4375,8 +4370,6 @@ export default /* define-vxe-component start */ defineVxeComponent({
       reactData.insertRowFlag++
       internalData.removeRowMaps = {}
       reactData.removeRowFlag++
-      internalData.fullCellHeightMaps = {}
-      internalData.fullCellStoreMaps = {}
       const sYLoad = updateScrollYStatus(fullData)
       // 全量数据
       internalData.tableFullData = fullData
@@ -4877,7 +4870,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
           if (!treeExpandedMaps[rowid]) {
             const rowRest = fullAllDataRowIdData[rowid]
             if (rowRest) {
-              const isLoad = lazy && row[hasChildField] && !rowRest.treeLoaded && !treeExpandLazyLoadedMaps[rowid]
+              const isLoad = lazy && row[hasChildField] && !rowRest.treeLoaded && !treeExpandLazyLoadedMaps.has(rowid)
               // 是否使用懒加载
               if (isLoad) {
                 result.push(handleAsyncTreeExpandChilds(row, true))
@@ -5981,7 +5974,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
         const { key, isChanged, setValue, getResult } = options
         const rowid = getRowid($xeTable, row)
         const colid = column.id
-        let rowStore = fullCellStoreMaps[rowid]
+        let rowStore = fullCellStoreMaps.get(rowid)
         const cellValue = XEUtils.get(row, column.field)
         const restParams: VxeTableDefines.CellCacheHandleParams = {
           $table: $xeTable,
@@ -6001,7 +5994,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
 
         if (!rowStore) {
           rowStore = {}
-          fullCellStoreMaps[rowid] = rowStore
+          fullCellStoreMaps.set(rowid, rowStore)
         }
         let cellStore = rowStore[colid]
         if (!cellStore) {
@@ -7079,7 +7072,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
         if (treeConfig) {
           const fullRest: any[] = []
           const defRest: any[] = []
-          XEUtils.each(treeIndeterminateRowMaps, (item, rowid) => {
+          treeIndeterminateRowMaps.forEach((item, rowid) => {
             if (item) {
               fullRest.push(item)
               if (fullDataRowIdData[rowid]) {
@@ -7157,12 +7150,12 @@ export default /* define-vxe-component start */ defineVxeComponent({
       },
       isIndeterminateByCheckboxRow(row) {
         const { treeIndeterminateRowMaps } = internalData
-        return !!treeIndeterminateRowMaps[getRowid($xeTable, row)] && !$xeTable.isCheckedByCheckboxRow(row)
+        return !!treeIndeterminateRowMaps.has(getRowid($xeTable, row)) && !$xeTable.isCheckedByCheckboxRow(row)
       },
       isIndeterminateByCheckboxRowKey(rowKey: any) {
         const { treeIndeterminateRowMaps } = internalData
         const rowid = encodeRowid(rowKey)
-        return !!treeIndeterminateRowMaps[rowid] && !$xeTable.isCheckedByCheckboxRowKey(rowid)
+        return !!treeIndeterminateRowMaps.has(rowid) && !$xeTable.isCheckedByCheckboxRowKey(rowid)
       },
       /**
        * 多选，切换某一行的选中状态
@@ -7245,7 +7238,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
               afterFullIdMaps[handleGetRowId(row)] = 1
             })
           }
-          XEUtils.each(checkboxReserveRowMap, (oldRow, oldRowid) => {
+          checkboxReserveRowMap.forEach((oldRow, oldRowid) => {
             if (oldRow) {
               if (isFull) {
                 if (!fullDataRowIdData[oldRowid]) {
@@ -7262,7 +7255,8 @@ export default /* define-vxe-component start */ defineVxeComponent({
         return reserveSelection
       },
       clearCheckboxReserve() {
-        internalData.checkboxReserveRowMap = {}
+        const { checkboxReserveRowMap } = internalData
+        checkboxReserveRowMap.clear()
         return nextTick()
       },
       /**
@@ -7279,7 +7273,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
        */
       clearCheckboxRow() {
         const { treeConfig } = props
-        const { tableFullData } = internalData
+        const { tableFullData, treeIndeterminateRowMaps } = internalData
         const treeOpts = computeTreeOpts.value
         const childrenField = treeOpts.children || treeOpts.childrenField
         const checkboxOpts = computeCheckboxOpts.value
@@ -7306,10 +7300,10 @@ export default /* define-vxe-component start */ defineVxeComponent({
             tableFullData.forEach((row) => handleCheckboxReserveRow(row, false))
           }
         }
+        treeIndeterminateRowMaps.clear()
         reactData.isAllSelected = false
         reactData.isIndeterminate = false
         internalData.selectCheckboxMaps = {}
-        internalData.treeIndeterminateRowMaps = {}
         reactData.updateCheckboxFlag++
         return nextTick()
       },
@@ -7806,7 +7800,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
         const rowRest = fullAllDataRowIdData[rowid]
         if (lazy && rowRest) {
           rowRest.expandLoaded = false
-          delete rowExpandLazyLoadedMaps[rowid]
+          rowExpandLazyLoadedMaps.delete(rowid)
         }
         reactData.rowExpandedFlag++
         return nextTick()
@@ -7820,7 +7814,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
         const expandOpts = computeExpandOpts.value
         const { lazy } = expandOpts
         const rowid = getRowid($xeTable, row)
-        if (lazy && !rowExpandLazyLoadedMaps[rowid]) {
+        if (lazy && !rowExpandLazyLoadedMaps.has(rowid)) {
           $xeTable.clearRowExpandLoaded(row).then(() => handleAsyncRowExpand(row))
         }
         return nextTick()
@@ -7890,7 +7884,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
               const rowid = handleGetRowId(row)
               if (!rowExpandedMaps[rowid]) {
                 const rowRest = fullAllDataRowIdData[rowid]
-                const isLoad = lazy && !rowRest.expandLoaded && !rowExpandLazyLoadedMaps[rowid]
+                const isLoad = lazy && !rowRest.expandLoaded && !rowExpandLazyLoadedMaps.has(rowid)
                 if (isLoad) {
                   lazyRests.push(handleAsyncRowExpand(row))
                 } else {
@@ -7965,7 +7959,8 @@ export default /* define-vxe-component start */ defineVxeComponent({
           })
       },
       clearRowExpandReserve() {
-        internalData.rowExpandedReserveRowMap = {}
+        const { rowExpandedReserveRowMap } = internalData
+        rowExpandedReserveRowMap.clear()
         return nextTick()
       },
       getRowExpandRecords() {
@@ -8193,7 +8188,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
         const hasChildField = treeOpts.hasChild || treeOpts.hasChildField
         const { transform, lazy } = treeOpts
         const rowid = getRowid($xeTable, row)
-        if (lazy && row[hasChildField] && !treeExpandLazyLoadedMaps[rowid]) {
+        if (lazy && row[hasChildField] && !treeExpandLazyLoadedMaps.has(rowid)) {
           return $xeTable
             .clearTreeExpandLoaded(row)
             .then(() => {
@@ -8315,7 +8310,8 @@ export default /* define-vxe-component start */ defineVxeComponent({
           })
       },
       clearTreeExpandReserve() {
-        internalData.treeExpandedReserveRowMap = {}
+        const { treeExpandedReserveRowMap } = internalData
+        treeExpandedReserveRowMap.clear()
         return nextTick()
       },
       /**
@@ -11126,14 +11122,14 @@ export default /* define-vxe-component start */ defineVxeComponent({
                     if (checkMethod({ $table: $xeTable, row: item })) {
                       if (isSelect) {
                         sLen++
-                      } else if (treeIndeterminateRowMaps[childRowid]) {
+                      } else if (treeIndeterminateRowMaps.has(childRowid)) {
                         hLen++
                       }
                       vLen++
                     } else {
                       if (isSelect) {
                         sLen++
-                      } else if (treeIndeterminateRowMaps[childRowid]) {
+                      } else if (treeIndeterminateRowMaps.has(childRowid)) {
                         hLen++
                       }
                     }
@@ -11143,7 +11139,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
                     const isSelect = checkField ? XEUtils.get(item, checkField) : selectCheckboxMaps[childRowid]
                     if (isSelect) {
                       sLen++
-                    } else if (treeIndeterminateRowMaps[childRowid]) {
+                    } else if (treeIndeterminateRowMaps.has(childRowid)) {
                       hLen++
                     }
                     vLen++
@@ -11180,9 +11176,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
               if (!checkField) {
                 selectCheckboxMaps[rowid] = row
               }
-              if (treeIndeterminateRowMaps[rowid]) {
-                delete treeIndeterminateRowMaps[rowid]
-              }
+              treeIndeterminateRowMaps.delete(rowid)
             } else {
               if (!checkField) {
                 if (selectCheckboxMaps[rowid]) {
@@ -11190,11 +11184,9 @@ export default /* define-vxe-component start */ defineVxeComponent({
                 }
               }
               if (halfSelect) {
-                treeIndeterminateRowMaps[rowid] = row
+                treeIndeterminateRowMaps.set(rowid, row)
               } else {
-                if (treeIndeterminateRowMaps[rowid]) {
-                  delete treeIndeterminateRowMaps[rowid]
-                }
+                treeIndeterminateRowMaps.delete(rowid)
               }
             }
           })
@@ -11228,7 +11220,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
                   if (selected) {
                     vLen++
                     sLen++
-                  } else if (treeIndeterminateRowMaps[childRowid]) {
+                  } else if (treeIndeterminateRowMaps.has(childRowid)) {
                     vLen++
                     hLen++
                   } else if (childList && childList.length && childList.some((item) => checkMethod({ $table: $xeTable, row: item }))) {
@@ -11237,14 +11229,14 @@ export default /* define-vxe-component start */ defineVxeComponent({
                 } else if (checkMethod({ $table: $xeTable, row })) {
                   if (selected) {
                     sLen++
-                  } else if (treeIndeterminateRowMaps[childRowid]) {
+                  } else if (treeIndeterminateRowMaps.has(childRowid)) {
                     hLen++
                   }
                   vLen++
                 } else {
                   if (selected) {
                     dsLen++
-                  } else if (treeIndeterminateRowMaps[childRowid]) {
+                  } else if (treeIndeterminateRowMaps.has(childRowid)) {
                     dhLen++
                   }
                 }
@@ -11254,7 +11246,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
                 const selected = checkField ? XEUtils.get(row, checkField) : selectCheckboxMaps[childRowid]
                 if (selected) {
                   sLen++
-                } else if (treeIndeterminateRowMaps[childRowid]) {
+                } else if (treeIndeterminateRowMaps.has(childRowid)) {
                   hLen++
                 }
                 vLen++
@@ -12070,7 +12062,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
         }
         evnt.stopPropagation()
         const rowid = getRowid($xeTable, row)
-        if (!lazy || !rowExpandLazyLoadedMaps[rowid]) {
+        if (!lazy || !rowExpandLazyLoadedMaps.has(rowid)) {
           const expanded = !$xeTable.isRowExpandByRow(row)
           const columnIndex = expandColumn ? $xeTable.getColumnIndex(expandColumn) : -1
           const $columnIndex = expandColumn ? $xeTable.getVMColumnIndex(expandColumn) : -1
@@ -12122,7 +12114,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
         }
         evnt.stopPropagation()
         const rowid = getRowid($xeTable, row)
-        if (!lazy || !treeExpandLazyLoadedMaps[rowid]) {
+        if (!lazy || !treeExpandLazyLoadedMaps.has(rowid)) {
           const expanded = !$xeTable.isTreeExpandByRow(row)
           const columnIndex = $xeTable.getColumnIndex(column)
           const $columnIndex = $xeTable.getVMColumnIndex(column)
@@ -16208,10 +16200,6 @@ export default /* define-vxe-component start */ defineVxeComponent({
       if (tableViewportEl) {
         tableViewportEl.removeEventListener('wheel', $xeTable.triggerBodyWheelEvent)
       }
-
-      internalData.cvCacheMaps = {}
-      internalData.prevDragRow = null
-      internalData.prevDragCol = null
 
       if (scrollObserver) {
         scrollObserver.disconnect()
