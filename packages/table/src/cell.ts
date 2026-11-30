@@ -639,7 +639,7 @@ export const Cell = {
       isActive = !!treeExpandedFlag && !!treeExpandedMaps[rowid]
       if (lazy) {
         const rest = fullAllDataRowIdData[rowid]
-        isLazyLoading = !!treeExpandLazyLoadedMaps[rowid]
+        isLazyLoading = !!treeExpandLazyLoadedMaps.has(rowid)
         hasLazyChilds = row[hasChildField]
         isLazyLoaded = !!rest.treeLoaded
       }
@@ -984,7 +984,7 @@ export const Cell = {
         isDisabled = checkMethod ? !checkMethod({ $table, row }) : !!checkMethod
       }
       if (treeConfig || isRowGroupStatus) {
-        indeterminate = !!treeIndeterminateRowMaps[rowid]
+        indeterminate = !!treeIndeterminateRowMaps.has(rowid)
       }
     }
     const checkboxParams = { ...params, checked: isChecked, disabled: isDisabled, visible: isVisible, indeterminate }
@@ -1073,7 +1073,7 @@ export const Cell = {
         isDisabled = checkMethod ? !checkMethod({ $table, row }) : !!checkMethod
       }
       if (treeConfig || isRowGroupStatus) {
-        indeterminate = !!treeIndeterminateRowMaps[rowid]
+        indeterminate = !!treeIndeterminateRowMaps.has(rowid)
       }
     }
     const checkboxParams = { ...params, checked: isChecked, disabled: isDisabled, visible: isVisible, indeterminate }
@@ -1156,7 +1156,7 @@ export const Cell = {
       const rowid = getRowid($table, row)
       isActive = !!rowExpandedMaps[rowid]
       if (lazy) {
-        isLazyLoading = !!rowExpandLazyLoadedMaps[rowid]
+        isLazyLoading = !!rowExpandLazyLoadedMaps.has(rowid)
       }
     }
     return renderCellBaseVNs(h, params, [
