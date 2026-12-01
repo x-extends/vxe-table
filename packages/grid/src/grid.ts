@@ -964,7 +964,9 @@ export default /* define-vxe-component start */ defineVxeComponent({
       const emptySlot = slots.empty
       const loadingSlot = slots.loading
       const rowDragIconSlot = slots.rowDragIcon || slots['row-drag-icon']
+      const rowDragTipSlot = slots.rowDragTip || slots['row-drag-tip']
       const columnDragIconSlot = slots.columnDragIcon || slots['column-drag-icon']
+      const columnDragTipSlot = slots.columnDragTip || slots['column-drag-tip']
       const headerTooltipSlot = slots.headerTooltip || slots['header-tooltip']
       const tooltipSlot = slots.tooltip
       const footerTooltipSlot = slots.footerTooltip || slots['footer-tooltip']
@@ -982,7 +984,9 @@ export default /* define-vxe-component start */ defineVxeComponent({
         empty?(params: any): any
         loading?(params: any): any
         rowDragIcon?(params: any): any
+        rowDragTip?(params: any): any
         columnDragIcon?(params: any): any
+        columnDragTip?(params: any): any
         headerTooltip?(params: any): any
         tooltip?(params: any): any
         footerTooltip?(params: any): any
@@ -996,8 +1000,14 @@ export default /* define-vxe-component start */ defineVxeComponent({
       if (rowDragIconSlot) {
         slotObj.rowDragIcon = rowDragIconSlot
       }
+      if (rowDragTipSlot) {
+        slotObj.rowDragTip = rowDragTipSlot
+      }
       if (columnDragIconSlot) {
         slotObj.columnDragIcon = columnDragIconSlot
+      }
+      if (columnDragTipSlot) {
+        slotObj.columnDragTip = columnDragTipSlot
       }
       if (headerTooltipSlot) {
         slotObj.headerTooltip = headerTooltipSlot

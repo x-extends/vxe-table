@@ -639,14 +639,14 @@ export const Cell = {
       return $table.callSlot(iconSlot, params)
     }
     const { computeTreeOpts } = $table.getComputeMaps()
-    const { treeExpandedFlag } = tableReactData
+    const { treeExpandedFlag, updateLazyLoadFlag } = tableReactData
     const { fullAllDataRowIdData, treeExpandedMaps, treeExpandLazyLoadedMaps } = tableInternalData
     const treeOpts = computeTreeOpts.value
     const { padding, lazy, trigger, visibleMethod, iconLoaded, showIcon, iconOpen, iconClose } = treeOpts
     const childrenField = treeOpts.children || treeOpts.childrenField
     const hasChildField = treeOpts.hasChild || treeOpts.hasChildField
     const rowChilds = row[childrenField]
-    const hasChild = rowChilds && rowChilds.length
+    const isExistChild = rowChilds && rowChilds.length
     let hasLazyChilds = false
     let isActive = false
     let isLazyLoading = false
@@ -657,7 +657,7 @@ export const Cell = {
       isActive = !!treeExpandedFlag && !!treeExpandedMaps[rowid]
       if (lazy) {
         const rest = fullAllDataRowIdData[rowid]
-        isLazyLoading = !!treeExpandLazyLoadedMaps.has(rowid)
+        isLazyLoading = !!(updateLazyLoadFlag && treeExpandLazyLoadedMaps.has(rowid))
         hasLazyChilds = row[hasChildField]
         isLazyLoaded = !!rest.treeLoaded
       }
@@ -683,7 +683,7 @@ export const Cell = {
           : undefined
       },
       [
-        showIcon && (lazy ? (isLazyLoaded ? hasChild : hasChild || hasLazyChilds) : hasChild) && (!visibleMethod || visibleMethod(params))
+        showIcon && (lazy ? (isLazyLoaded ? isExistChild : isExistChild || hasLazyChilds) : isExistChild) && (!visibleMethod || visibleMethod(params))
           ? [
               h(
                 'div',

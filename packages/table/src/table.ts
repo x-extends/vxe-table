@@ -1,4 +1,4 @@
-import { h, ComponentPublicInstance, reactive, ref, Ref, provide, inject, nextTick, Teleport, onActivated, onDeactivated, onBeforeUnmount, onUnmounted, watch, computed, onMounted } from 'vue'
+import { h, ComponentPublicInstance, reactive, ref, Ref, provide, inject, nextTick, Teleport, onActivated, onDeactivated, onBeforeUnmount, onUnmounted, watch, computed, onMounted, VNode } from 'vue'
 import { defineVxeComponent } from '../../ui/src/comp'
 import XEUtils from 'xe-utils'
 import { VxeUI } from '@vxe-ui/core'
@@ -3626,12 +3626,14 @@ export default /* define-vxe-component start */ defineVxeComponent({
           const rowid = getRowid($xeTable, row)
           const rowRest = fullAllDataRowIdData[rowid]
           treeExpandLazyLoadedMaps.add(rowid)
+          reactData.updateLazyLoadFlag++
           Promise.resolve(loadMethod({ $table: $xeTable, row }))
             .then((childRecords: any) => {
               if (rowRest) {
                 rowRest.treeLoaded = true
               }
               treeExpandLazyLoadedMaps.delete(rowid)
+              reactData.updateLazyLoadFlag++
               if (!XEUtils.isArray(childRecords)) {
                 childRecords = []
               }
@@ -3661,6 +3663,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
                 rowRest.treeLoaded = false
               }
               treeExpandLazyLoadedMaps.delete(rowid)
+              reactData.updateLazyLoadFlag++
             })
             .finally(() => {
               reactData.treeExpandedFlag++
@@ -5676,7 +5679,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
         const { keepSource } = props
         const { tableSourceData, fullDataRowIdData, fullAllDataRowIdData, sourceDataRowIdData } = internalData
         const treeOpts = computeTreeOpts.value
-        const { transform, mapChildrenField } = treeOpts
+        const { transform, rowField, parentField, mapChildrenField } = treeOpts
         const childrenField = treeOpts.children || treeOpts.childrenField
         const parentRest = fullAllDataRowIdData[getRowid($xeTable, row)]
         const parentLevel = parentRest ? parentRest.level : 0
@@ -5692,35 +5695,34 @@ export default /* define-vxe-component start */ defineVxeComponent({
               sourceDataRowIdData[rowid] = XEUtils.clone(childRow, true)
             })
           }
-          XEUtils.eachTree(
-            rows,
-            (childRow, index, items, path, parentItem, nodes) => {
-              const rowid = getRowid($xeTable, childRow)
-              const parentRow = parentItem || parentRest.row
-              const rest = {
-                row: childRow,
-                rowid,
-                _seq: -1,
-                seq: -1,
-                index,
-                _index: -1,
-                $index: -1,
-                treeIndex: -1,
-                _tIndex: -1,
-                items,
-                parent: parentRow,
-                level: parentLevel + nodes.length,
-                linesMask: 0,
-                height: 0,
-                resizeHeight: 0,
-                oTop: 0,
-                expandHeight: 0
-              }
-              fullDataRowIdData[rowid] = rest
-              fullAllDataRowIdData[rowid] = rest
-            },
-            { children: childrenField }
-          )
+          XEUtils.eachTree(rows, (childRow, index, items, path, parentItem, nodes) => {
+            const rowid = getRowid($xeTable, childRow)
+            const parentRow = parentItem || parentRest.row
+            if (transform && !childRow[parentField]) {
+              childRow[parentField] = row[rowField]
+            }
+            const rest = {
+              row: childRow,
+              rowid,
+              _seq: -1,
+              seq: -1,
+              index,
+              _index: -1,
+              $index: -1,
+              treeIndex: -1,
+              _tIndex: -1,
+              items,
+              parent: parentRow,
+              level: parentLevel + nodes.length,
+              linesMask: 0,
+              height: 0,
+              resizeHeight: 0,
+              oTop: 0,
+              expandHeight: 0
+            }
+            fullDataRowIdData[rowid] = rest
+            fullAllDataRowIdData[rowid] = rest
+          }, { children: childrenField })
           row[childrenField] = rows
           if (transform) {
             row[mapChildrenField] = XEUtils.clone(rows, false)
@@ -14509,83 +14511,69 @@ export default /* define-vxe-component start */ defineVxeComponent({
     }
 
     const renderDragTip = () => {
-      const { dragRow, dragCol } = reactData
+      const { dragRow, dragCol, dragTipText } = reactData
       const rowOpts = computeRowOpts.value
       const columnOpts = computeColumnOpts.value
       const rowDragOpts = computeRowDragOpts.value
       const columnDragOpts = computeColumnDragOpts.value
-      const dRow = dragRow || (rowDragOpts.isCrossTableDrag ? crossTableDragRowInfo.row : null)
 
       if (rowOpts.drag || columnOpts.drag) {
-        return h(
-          'div',
-          {
-            class: 'vxe-table--drag-wrapper'
-          },
-          [
-            h('div', {
-              ref: refDragRowLineElem,
-              class: [
-                'vxe-table--drag-row-line',
-                {
-                  'is--guides': rowDragOpts.showGuidesStatus
-                }
-              ]
-            }),
-            h('div', {
-              ref: refDragColLineElem,
-              class: [
-                'vxe-table--drag-col-line',
-                {
-                  'is--guides': columnDragOpts.showGuidesStatus
-                }
-              ]
-            }),
-            (dRow && rowDragOpts.showDragTip) || (dragCol && columnDragOpts.showDragTip)
-              ? h(
-                'div',
-                {
-                  ref: refDragTipElem,
-                  class: 'vxe-table--drag-sort-tip'
-                },
-                [
-                  h(
-                    'div',
-                    {
-                      class: 'vxe-table--drag-sort-tip-wrapper'
-                    },
-                    [
-                      h(
-                        'div',
-                        {
-                          class: 'vxe-table--drag-sort-tip-status'
-                        },
-                        [
-                          h('span', {
-                            class: ['vxe-table--drag-sort-tip-normal-status', dRow ? getIcon().TABLE_DRAG_STATUS_ROW : getIcon().TABLE_DRAG_STATUS_COLUMN]
-                          }),
-                          h('span', {
-                            class: ['vxe-table--drag-sort-tip-sub-status', getIcon().TABLE_DRAG_STATUS_SUB_ROW]
-                          }),
-                          h('span', {
-                            class: ['vxe-table--drag-sort-tip-disabled-status', getIcon().TABLE_DRAG_DISABLED]
-                          })
-                        ]
-                      ),
-                      h(
-                        'div',
-                        {
-                          class: 'vxe-table--drag-sort-tip-content'
-                        },
-                        renderDragTipContents()
-                      )
-                    ]
-                  )
-                ]
-              )
-              : renderEmptyElement($xeTable)
-          ]
-        )
+        const dRow = dragRow || (rowDragOpts.isCrossTableDrag ? crossTableDragRowInfo.row : null)
+        const isRowDrag = dRow && rowDragOpts.showDragTip
+        const isColDrag = dragCol && columnDragOpts.showDragTip
+        const rowDragTipSlot = slots.rowDragTip || slots['row-drag-tip']
+        const columnDragTipSlot = slots.columnDragTip || slots['column-drag-tip']
+
+        let custonDragTipVNs: VNode[] | undefined
+        if (isRowDrag && rowDragTipSlot) {
+          custonDragTipVNs = rowDragTipSlot({ row: dRow, tipContent: dragTipText })
+        } else if (isColDrag && columnDragTipSlot) {
+          custonDragTipVNs = columnDragTipSlot({ column: dragCol, tipContent: dragTipText })
+        }
+
+        return h('div', {
+          class: 'vxe-table--drag-wrapper'
+        }, [
+          h('div', {
+            ref: refDragRowLineElem,
+            class: ['vxe-table--drag-row-line', {
+              'is--guides': rowDragOpts.showGuidesStatus
+            }]
+          }),
+          h('div', {
+            ref: refDragColLineElem,
+            class: ['vxe-table--drag-col-line', {
+              'is--guides': columnDragOpts.showGuidesStatus
+            }]
+          }),
+          isRowDrag || isColDrag
+            ? h('div', {
+              ref: refDragTipElem,
+              class: 'vxe-table--drag-sort-tip'
+            }, [
+              h('div', {
+                class: 'vxe-table--drag-sort-tip-wrapper'
+              }, custonDragTipVNs || [
+                h('div', {
+                  class: 'vxe-table--drag-sort-tip-status'
+                }, [
+                  h('span', {
+                    class: ['vxe-table--drag-sort-tip-normal-status', dRow ? getIcon().TABLE_DRAG_STATUS_ROW : getIcon().TABLE_DRAG_STATUS_COLUMN]
+                  }),
+                  h('span', {
+                    class: ['vxe-table--drag-sort-tip-sub-status', getIcon().TABLE_DRAG_STATUS_SUB_ROW]
+                  }),
+                  h('span', {
+                    class: ['vxe-table--drag-sort-tip-disabled-status', getIcon().TABLE_DRAG_DISABLED]
+                  })
+                ]),
+                h('div', {
+                  class: 'vxe-table--drag-sort-tip-content'
+                }, renderDragTipContents())
+              ])
+            ])
+            : renderEmptyElement($xeTable)
+        ])
       }
       return renderEmptyElement($xeTable)
     }
