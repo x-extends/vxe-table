@@ -615,7 +615,7 @@ export const Cell = {
     const { $table, isHidden } = params
     const tableReactData = $table as unknown as TableReactData
     const tableInternalData = $table as unknown as TableInternalData
-    const { treeExpandedFlag } = tableReactData
+    const { treeExpandedFlag, updateLazyLoadFlag } = tableReactData
     const { fullAllDataRowIdData, treeExpandedMaps, treeExpandLazyLoadedMaps } = tableInternalData
     const treeOpts = $table.computeTreeOpts
     const { row, column, level } = params
@@ -624,7 +624,7 @@ export const Cell = {
     const childrenField = treeOpts.children || treeOpts.childrenField
     const hasChildField = treeOpts.hasChild || treeOpts.hasChildField
     const rowChilds = row[childrenField]
-    const hasChild = rowChilds && rowChilds.length
+    const isExistChild = rowChilds && rowChilds.length
     const iconSlot = slots ? slots.icon : null
     let hasLazyChilds = false
     let isActive = false
@@ -639,7 +639,7 @@ export const Cell = {
       isActive = !!treeExpandedFlag && !!treeExpandedMaps[rowid]
       if (lazy) {
         const rest = fullAllDataRowIdData[rowid]
-        isLazyLoading = !!treeExpandLazyLoadedMaps.has(rowid)
+        isLazyLoading = !!(updateLazyLoadFlag && treeExpandLazyLoadedMaps.has(rowid))
         hasLazyChilds = row[hasChildField]
         isLazyLoaded = !!rest.treeLoaded
       }
@@ -666,7 +666,7 @@ export const Cell = {
             : undefined
         },
         [
-          showIcon && (lazy ? (isLazyLoaded ? hasChild : hasChild || hasLazyChilds) : hasChild) && (!visibleMethod || visibleMethod(params))
+          showIcon && (lazy ? (isLazyLoaded ? isExistChild : isExistChild || hasLazyChilds) : isExistChild) && (!visibleMethod || visibleMethod(params))
             ? [
                 h(
                   'div',

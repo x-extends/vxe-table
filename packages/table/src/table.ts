@@ -1,4 +1,4 @@
-import { CreateElement } from 'vue'
+import { CreateElement, VNode } from 'vue'
 import XEUtils from 'xe-utils'
 import { VxeUI } from '@vxe-ui/core'
 import { getDefaultConfig, getFuncText, hasEnableConf, isEnableConf } from '../../ui/src/utils'
@@ -252,6 +252,7 @@ const renderDragTipContents = (h: CreateElement, $xeTable: VxeTableConstructor &
 }
 
 const renderDragTip = (h: CreateElement, $xeTable: VxeTableConstructor & VxeTablePrivateMethods) => {
+  const slots = $xeTable.$scopedSlots
   const reactData = $xeTable as unknown as TableReactData
   const crossTableDragRowInfo = getCrossTableDragRowInfo($xeTable)
 
@@ -260,78 +261,65 @@ const renderDragTip = (h: CreateElement, $xeTable: VxeTableConstructor & VxeTabl
   const columnOpts = $xeTable.computeColumnOpts
   const rowDragOpts = $xeTable.computeRowDragOpts
   const columnDragOpts = $xeTable.computeColumnDragOpts
-  const dRow = dragRow || (rowDragOpts.isCrossTableDrag ? crossTableDragRowInfo.row : null)
 
   if (rowOpts.drag || columnOpts.drag) {
-    return h(
-      'div',
-      {
-        class: 'vxe-table--drag-wrapper'
-      },
-      [
-        h('div', {
-          ref: 'refDragRowLineElem',
-          class: [
-            'vxe-table--drag-row-line',
-            {
-              'is--guides': rowDragOpts.showGuidesStatus
-            }
-          ]
-        }),
-        h('div', {
-          ref: 'refDragColLineElem',
-          class: [
-            'vxe-table--drag-col-line',
-            {
-              'is--guides': columnDragOpts.showGuidesStatus
-            }
-          ]
-        }),
-        (dRow && rowDragOpts.showDragTip) || (dragCol && columnDragOpts.showDragTip)
-          ? h(
-            'div',
-            {
-              ref: 'refDragTipElem',
-              class: 'vxe-table--drag-sort-tip'
-            },
-            [
-              h(
-                'div',
-                {
-                  class: 'vxe-table--drag-sort-tip-wrapper'
-                },
-                [
-                  h(
-                    'div',
-                    {
-                      class: 'vxe-table--drag-sort-tip-status'
-                    },
-                    [
-                      h('span', {
-                        class: ['vxe-table--drag-sort-tip-normal-status', dRow ? getIcon().TABLE_DRAG_STATUS_ROW : getIcon().TABLE_DRAG_STATUS_COLUMN]
-                      }),
-                      h('span', {
-                        class: ['vxe-table--drag-sort-tip-sub-status', getIcon().TABLE_DRAG_STATUS_SUB_ROW]
-                      }),
-                      h('span', {
-                        class: ['vxe-table--drag-sort-tip-disabled-status', getIcon().TABLE_DRAG_DISABLED]
-                      })
-                    ]
-                  ),
-                  h(
-                    'div',
-                    {
-                      class: 'vxe-table--drag-sort-tip-content'
-                    },
-                    renderDragTipContents(h, $xeTable)
-                  )
-                ]
-              )
-            ]
-          )
-          : renderEmptyElement($xeTable)
-      ]
-    )
+    const dRow = dragRow || (rowDragOpts.isCrossTableDrag ? crossTableDragRowInfo.row : null)
+    const isRowDrag = dRow && rowDragOpts.showDragTip
+    const isColDrag = dragCol && columnDragOpts.showDragTip
+    const rowDragTipSlot = slots.rowDragTip || slots['row-drag-tip']
+    const columnDragTipSlot = slots.columnDragTip || slots['column-drag-tip']
+
+    let custonDragTipVNs: VNode[] | undefined
+    if (isRowDrag && rowDragTipSlot) {
+      custonDragTipVNs = rowDragTipSlot({ row: dRow })
+    } else if (isColDrag && columnDragTipSlot) {
+      custonDragTipVNs = columnDragTipSlot({ column: dragCol })
+    }
+
+    return h('div', {
+      class: 'vxe-table--drag-wrapper'
+    }, [
+      h('div', {
+        ref: 'refDragRowLineElem',
+        class: ['vxe-table--drag-row-line', {
+          'is--guides': rowDragOpts.showGuidesStatus
+        }]
+      }),
+      h('div', {
+        ref: 'refDragColLineElem',
+        class: ['vxe-table--drag-col-line', {
+          'is--guides': columnDragOpts.showGuidesStatus
+        }]
+      }),
+      isRowDrag || isColDrag
+        ? h('div', {
+          ref: 'refDragTipElem',
+          class: 'vxe-table--drag-sort-tip'
+        },
+        [
+          h('div', {
+            class: 'vxe-table--drag-sort-tip-wrapper'
+          }, custonDragTipVNs || [
+            h('div', {
+              class: 'vxe-table--drag-sort-tip-status'
+            }, [
+              h('span', {
+                class: ['vxe-table--drag-sort-tip-normal-status', dRow ? getIcon().TABLE_DRAG_STATUS_ROW : getIcon().TABLE_DRAG_STATUS_COLUMN]
+              }),
+              h('span', {
+                class: ['vxe-table--drag-sort-tip-sub-status', getIcon().TABLE_DRAG_STATUS_SUB_ROW]
+              }),
+              h('span', {
+                class: ['vxe-table--drag-sort-tip-disabled-status', getIcon().TABLE_DRAG_DISABLED]
+              })
+            ]),
+            h('div', {
+              class: 'vxe-table--drag-sort-tip-content'
+            }, renderDragTipContents(h, $xeTable))
+          ])
+        ])
+        : renderEmptyElement($xeTable)
+    ])
   }
   return renderEmptyElement($xeTable)
 }

@@ -1922,12 +1922,14 @@ const handleAsyncTreeExpandChilds = ($xeTable: VxeTableConstructor & VxeTablePri
       const rowid = getRowid($xeTable, row)
       const rowRest = fullAllDataRowIdData[rowid]
       treeExpandLazyLoadedMaps.add(rowid)
+      reactData.updateLazyLoadFlag++
       Promise.resolve(loadMethod({ $table: $xeTable, row }))
         .then((childRecords: any) => {
           if (rowRest) {
             rowRest.treeLoaded = true
           }
           treeExpandLazyLoadedMaps.delete(rowid)
+          reactData.updateLazyLoadFlag++
           if (!XEUtils.isArray(childRecords)) {
             childRecords = []
           }
@@ -1957,6 +1959,7 @@ const handleAsyncTreeExpandChilds = ($xeTable: VxeTableConstructor & VxeTablePri
             rowRest.treeLoaded = false
           }
           treeExpandLazyLoadedMaps.delete(rowid)
+          reactData.updateLazyLoadFlag++
         })
         .finally(() => {
           reactData.treeExpandedFlag++
@@ -5660,7 +5663,7 @@ const tableMethods: any = {
     const { keepSource } = props
     const { tableSourceData, fullDataRowIdData, fullAllDataRowIdData, sourceDataRowIdData } = internalData
     const treeOpts = $xeTable.computeTreeOpts
-    const { transform, mapChildrenField } = treeOpts
+    const { transform, rowField, parentField, mapChildrenField } = treeOpts
     const childrenField = treeOpts.children || treeOpts.childrenField
     const parentRest = fullAllDataRowIdData[getRowid($xeTable, row)]
     const parentLevel = parentRest ? parentRest.level : 0
@@ -5681,6 +5684,9 @@ const tableMethods: any = {
         (childRow, index, items, path, parentItem, nodes) => {
           const rowid = getRowid($xeTable, childRow)
           const parentRow = parentItem || parentRest.row
+          if (transform && !childRow[parentField]) {
+            childRow[parentField] = row[rowField]
+          }
           const rest = {
             row: childRow,
             rowid,

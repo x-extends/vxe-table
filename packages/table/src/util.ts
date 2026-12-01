@@ -431,6 +431,7 @@ export function createReactData(): TableReactData {
     rowExpandedFlag: 1,
     treeExpandedFlag: 1,
     updateCheckboxFlag: 1,
+    updateLazyLoadFlag: 1,
     pendingRowFlag: 1,
     insertRowFlag: 1,
     removeRowFlag: 1,
