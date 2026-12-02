@@ -2036,12 +2036,12 @@ export default {
       const $xeTable = this as VxeTableConstructor & VxeTablePrivateMethods
       const internalData = $xeTable as unknown as TableInternalData
 
+      const { keepUpdateFieldMaps } = internalData
       const keepFields = $xeTable.computeKeepFields
-      const kpfMaps: Record<string, number> = {}
+      keepUpdateFieldMaps.clear()
       keepFields.forEach((field) => {
-        kpfMaps[field] = 1
+        keepUpdateFieldMaps.add(field)
       })
-      internalData.keepUpdateFieldMaps = kpfMaps
     },
 
     syncResize(value: any) {

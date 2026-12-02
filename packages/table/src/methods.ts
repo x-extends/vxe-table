@@ -108,11 +108,24 @@ const setCustomStorageMap = ($xeTable: VxeTableConstructor, id: any, data: any) 
   return Promise.resolve()
 }
 
-const getRecoverRowMaps = ($xeTable: VxeTableConstructor & VxeTablePrivateMethods, keyMaps: any) => {
+function getRecoverRowMapObjs ($xeTable: VxeTableConstructor & VxeTablePrivateMethods, keyMaps: Map<string | number, any>) {
   const internalData = $xeTable as unknown as TableInternalData
 
   const { fullAllDataRowIdData } = internalData
-  const restKeys: any = {}
+  const restKeys: Map<string | number, any> = new Map()
+  keyMaps.forEach((row, rowid) => {
+    if (fullAllDataRowIdData[rowid]) {
+      restKeys.set(rowid, row)
+    }
+  })
+  return restKeys
+}
+
+function getRecoverRowMaps ($xeTable: VxeTableConstructor & VxeTablePrivateMethods, keyMaps: Record<string, any>) {
+  const internalData = $xeTable as unknown as TableInternalData
+
+  const { fullAllDataRowIdData } = internalData
+  const restKeys: Record<string, any> = {}
   XEUtils.each(keyMaps, (row, rowid) => {
     if (fullAllDataRowIdData[rowid]) {
       restKeys[rowid] = row
@@ -121,7 +134,7 @@ const getRecoverRowMaps = ($xeTable: VxeTableConstructor & VxeTablePrivateMethod
   return restKeys
 }
 
-function handleReserveRow($xeTable: VxeTableConstructor & VxeTablePrivateMethods, reserveRowMap: Map<string, any>) {
+function handleReserveRow($xeTable: VxeTableConstructor & VxeTablePrivateMethods, reserveRowMap: Map<string | number, any>) {
   const internalData = $xeTable as unknown as TableInternalData
 
   const { fullDataRowIdData } = internalData
@@ -635,20 +648,18 @@ function handleRowGroupBaseExpand($xeTable: VxeTableConstructor & VxeTablePrivat
       if (matchObj) {
         matchObj.items.forEach((item) => {
           const rowid = handleGetRowId(item)
-          if (rowGroupExpandedMaps[rowid]) {
-            delete rowGroupExpandedMaps[rowid]
-          }
+          rowGroupExpandedMaps.delete(rowid)
         })
       }
     }
     if (expanded) {
       validRows.forEach((row) => {
         const rowid = handleGetRowId(row)
-        if (!rowGroupExpandedMaps[rowid]) {
+        if (!rowGroupExpandedMaps.has(rowid)) {
           const rowRest = fullAllDataRowIdData[rowid]
           if (rowRest) {
             if (row[mapChildrenField] && row[mapChildrenField].length) {
-              rowGroupExpandedMaps[rowid] = row
+              rowGroupExpandedMaps.set(rowid, row)
             }
           }
         }
@@ -656,9 +667,7 @@ function handleRowGroupBaseExpand($xeTable: VxeTableConstructor & VxeTablePrivat
     } else {
       validRows.forEach((item) => {
         const rowid = handleGetRowId(item)
-        if (rowGroupExpandedMaps[rowid]) {
-          delete rowGroupExpandedMaps[rowid]
-        }
+        rowGroupExpandedMaps.delete(rowid)
       })
     }
   }
@@ -895,48 +904,38 @@ function handleVirtualTreeToList($xeTable: VxeTableConstructor & VxeTablePrivate
   const treeOpts = $xeTable.computeTreeOpts
   const { handleGetRowId } = createHandleGetRowId($xeTable)
   const fullData: any[] = []
-  const expandMaps: {
-    [key: string]: number
-  } = {}
+  const expandSets = new Set<string | number>()
   if (treeConfig && treeOpts.transform) {
     const childrenField = treeOpts.children || treeOpts.childrenField
-    XEUtils.eachTree(
-      internalData.afterTreeFullData,
-      (row, index, items, path, parentRow) => {
-        const rowid = handleGetRowId(row)
-        const parentRowid = handleGetRowId(parentRow)
-        if (!parentRow || (expandMaps[parentRowid] && treeExpandedMaps[parentRowid])) {
-          const rowRest = fullAllDataRowIdData[rowid]
-          if (rowRest) {
-            rowRest._index = fullData.length
-          }
-          expandMaps[rowid] = 1
-          fullData.push(row)
+    XEUtils.eachTree(internalData.afterTreeFullData, (row, index, items, path, parentRow) => {
+      const rowid = handleGetRowId(row)
+      const parentRowid = handleGetRowId(parentRow)
+      if (!parentRow || (expandSets.has(parentRowid) && treeExpandedMaps[parentRowid])) {
+        const rowRest = fullAllDataRowIdData[rowid]
+        if (rowRest) {
+          rowRest._index = fullData.length
         }
-      },
-      { children: childrenField }
-    )
+        expandSets.add(rowid)
+        fullData.push(row)
+      }
+    }, { children: childrenField })
     internalData.afterFullData = fullData
     updateScrollYStatus($xeTable, fullData)
     return fullData
   } else if (isRowGroupStatus) {
     const { childrenField } = aggregateOpts
-    XEUtils.eachTree(
-      internalData.afterGroupFullData,
-      (row, index, items, path, parentRow) => {
-        const rowid = handleGetRowId(row)
-        const parentRowid = handleGetRowId(parentRow)
-        if (!parentRow || (expandMaps[parentRowid] && rowGroupExpandedMaps[parentRowid])) {
-          const rowRest = fullAllDataRowIdData[rowid]
-          if (rowRest) {
-            rowRest._index = fullData.length
-          }
-          expandMaps[rowid] = 1
-          fullData.push(row)
+    XEUtils.eachTree(internalData.afterGroupFullData, (row, index, items, path, parentRow) => {
+      const rowid = handleGetRowId(row)
+      const parentRowid = handleGetRowId(parentRow)
+      if (!parentRow || (expandSets.has(parentRowid) && rowGroupExpandedMaps.has(parentRowid))) {
+        const rowRest = fullAllDataRowIdData[rowid]
+        if (rowRest) {
+          rowRest._index = fullData.length
         }
-      },
-      { children: childrenField }
-    )
+        expandSets.add(rowid)
+        fullData.push(row)
+      }
+    }, { children: childrenField })
     internalData.afterFullData = fullData
     updateScrollYStatus($xeTable, fullData)
     return fullData
@@ -1676,7 +1675,7 @@ function handleCheckedAllCheckboxRow($xeTable: VxeTableConstructor & VxeTablePri
   const { handleGetRowId } = createHandleGetRowId($xeTable)
   // indeterminateField 仅支持读取
   const indeterminateField = checkboxOpts.indeterminateField || checkboxOpts.halfField
-  const selectRowMaps: Record<string, any> = {}
+  const selectRowMaps = new Map<string | number, any>()
 
   /**
    * 绑定属性方式（有污染）
@@ -1686,7 +1685,7 @@ function handleCheckedAllCheckboxRow($xeTable: VxeTableConstructor & VxeTablePri
     const checkValFn = (row: any) => {
       if (isForce || !checkMethod || checkMethod({ $table: $xeTable, row })) {
         if (checked) {
-          selectRowMaps[handleGetRowId(row)] = row
+          selectRowMaps.set(handleGetRowId(row), row)
         }
         XEUtils.set(row, checkField, checked)
       }
@@ -1717,7 +1716,7 @@ function handleCheckedAllCheckboxRow($xeTable: VxeTableConstructor & VxeTablePri
           (row) => {
             if (isForce || !checkMethod || checkMethod({ $table: $xeTable, row })) {
               const rowid = handleGetRowId(row)
-              selectRowMaps[rowid] = row
+              selectRowMaps.set(rowid, row)
             }
           },
           { children: aggregateOpts.mapChildrenField }
@@ -1732,8 +1731,8 @@ function handleCheckedAllCheckboxRow($xeTable: VxeTableConstructor & VxeTablePri
             afterGroupFullData,
             (row) => {
               const rowid = handleGetRowId(row)
-              if (checkMethod({ $table: $xeTable, row }) ? false : selectCheckboxMaps[rowid]) {
-                selectRowMaps[rowid] = row
+              if (checkMethod({ $table: $xeTable, row }) ? false : selectCheckboxMaps.has(rowid)) {
+                selectRowMaps.set(rowid, row)
               }
             },
             { children: aggregateOpts.mapChildrenField }
@@ -1751,7 +1750,7 @@ function handleCheckedAllCheckboxRow($xeTable: VxeTableConstructor & VxeTablePri
           (row) => {
             if (isForce || !checkMethod || checkMethod({ $table: $xeTable, row })) {
               const rowid = handleGetRowId(row)
-              selectRowMaps[rowid] = row
+              selectRowMaps.set(rowid, row)
             }
           },
           { children: childrenField }
@@ -1766,8 +1765,8 @@ function handleCheckedAllCheckboxRow($xeTable: VxeTableConstructor & VxeTablePri
             afterTreeFullData,
             (row) => {
               const rowid = handleGetRowId(row)
-              if (checkMethod({ $table: $xeTable, row }) ? false : selectCheckboxMaps[rowid]) {
-                selectRowMaps[rowid] = row
+              if (checkMethod({ $table: $xeTable, row }) ? false : selectCheckboxMaps.has(rowid)) {
+                selectRowMaps.set(rowid, row)
               }
             },
             { children: childrenField }
@@ -1784,14 +1783,14 @@ function handleCheckedAllCheckboxRow($xeTable: VxeTableConstructor & VxeTablePri
         if (!isForce && checkMethod) {
           afterFullData.forEach((row) => {
             const rowid = handleGetRowId(row)
-            if (selectCheckboxMaps[rowid] || checkMethod({ $table: $xeTable, row })) {
-              selectRowMaps[rowid] = row
+            if (selectCheckboxMaps.has(rowid) || checkMethod({ $table: $xeTable, row })) {
+              selectRowMaps.set(rowid, row)
             }
           })
         } else {
           afterFullData.forEach((row) => {
             const rowid = handleGetRowId(row)
-            selectRowMaps[rowid] = row
+            selectRowMaps.set(rowid, row)
           })
         }
       } else {
@@ -1803,8 +1802,8 @@ function handleCheckedAllCheckboxRow($xeTable: VxeTableConstructor & VxeTablePri
         if (!isForce && checkMethod) {
           afterFullData.forEach((row) => {
             const rowid = handleGetRowId(row)
-            if (checkMethod({ $table: $xeTable, row }) ? false : selectCheckboxMaps[rowid]) {
-              selectRowMaps[rowid] = row
+            if (checkMethod({ $table: $xeTable, row }) ? false : selectCheckboxMaps.has(rowid)) {
+              selectRowMaps.set(rowid, row)
             }
           })
         }
@@ -1823,7 +1822,7 @@ function handleCheckedAllCheckboxRow($xeTable: VxeTableConstructor & VxeTablePri
   treeIndeterminateRowMaps.clear()
 
   reactData.updateCheckboxFlag++
-  internalData.selectCheckboxMaps = checkField ? {} : selectRowMaps
+  internalData.selectCheckboxMaps = checkField ? new Map() : selectRowMaps
 
   reactData.isAllSelected = checked
   reactData.isIndeterminate = false
@@ -1856,7 +1855,7 @@ function handleReserveStatus($xeTable: VxeTableConstructor & VxeTablePrivateMeth
     }
   }
   // 复选框
-  internalData.selectCheckboxMaps = getRecoverRowMaps($xeTable, selectCheckboxMaps) // 刷新多选行状态
+  internalData.selectCheckboxMaps = getRecoverRowMapObjs($xeTable, selectCheckboxMaps) // 刷新多选行状态
   reactData.updateCheckboxFlag++
   // 还原保留选中状态
   if (checkboxOpts.reserve) {
@@ -3846,7 +3845,7 @@ function loadTableData($xeTable: VxeTableConstructor & VxeTablePrivateMethods, d
 
   const { keepSource, treeConfig, rowGroupConfig, aggregateConfig, mouseConfig } = props
   const { rowGroupList, scrollYLoad: oldScrollYLoad } = reactData
-  const { initStatus, cvCacheMaps, fullCellHeightMaps, fullCellStoreMaps, scrollYStore, scrollXStore, lastScrollLeft, lastScrollTop } = internalData
+  const { initStatus, cvCacheMaps, fullCellHeightMaps, fullCellStoreMaps, insertRowMaps, removeRowMaps, scrollYStore, scrollXStore, lastScrollLeft, lastScrollTop } = internalData
   const rowOpts = $xeTable.computeRowOpts
   const treeOpts = $xeTable.computeTreeOpts
   const expandOpts = $xeTable.computeExpandOpts
@@ -3909,6 +3908,8 @@ function loadTableData($xeTable: VxeTableConstructor & VxeTablePrivateMethods, d
   cvCacheMaps.clear()
   fullCellHeightMaps.clear()
   fullCellStoreMaps.clear()
+  insertRowMaps.clear()
+  removeRowMaps.clear()
   reactData.isRowGroupStatus = isRGroup
   scrollYStore.startIndex = 0
   scrollYStore.endIndex = 1
@@ -3918,9 +3919,7 @@ function loadTableData($xeTable: VxeTableConstructor & VxeTablePrivateMethods, d
   reactData.scrollVMLoading = false
   reactData.treeExpandedFlag++
   reactData.rowExpandedFlag++
-  internalData.insertRowMaps = {}
   reactData.insertRowFlag++
-  internalData.removeRowMaps = {}
   reactData.removeRowFlag++
   const sYLoad = updateScrollYStatus($xeTable, fullData)
   // 全量数据
@@ -4995,7 +4994,7 @@ function getSnapshotStackData($xeTable: VxeTableConstructor & VxeTablePrivateMet
   const internalData = $xeTable as unknown as TableInternalData
 
   const { editStore } = reactData
-  const { afterFullData, elemStore, insertRowMaps, removeRowMaps } = internalData
+  const { afterFullData, elemStore } = internalData
   const { selected, actived } = editStore
   const { row: selectRow, column: selectColumn } = selected
   const { row: editRow, column: editColumn } = actived
@@ -5019,8 +5018,8 @@ function getSnapshotStackData($xeTable: VxeTableConstructor & VxeTablePrivateMet
       top: bodyScrollElem ? bodyScrollElem.scrollTop : 0,
       left: bodyScrollElem ? bodyScrollElem.scrollLeft : 0
     },
-    insertData: XEUtils.clone(XEUtils.values(insertRowMaps), true),
-    removeData: XEUtils.clone(XEUtils.values(removeRowMaps), true),
+    insertData: XEUtils.clone($xeTable.getInsertRecords(), true),
+    removeData: XEUtils.clone($xeTable.getRemoveRecords(), true),
     visibleData: XEUtils.clone(afterFullData, true),
     visibleTreeData: [],
     visibleColumn: []
@@ -5046,7 +5045,7 @@ function handleUpdateSnapshotStackData($xeTable: VxeTableConstructor & VxeTableP
   const { transform } = treeOpts
   const { visibleData, editActiveInfo, selectActiveInfo, scrollInfo, insertData, removeData } = stackObj
 
-  const iRowMaps: Record<string, any> = {}
+  const iRowMaps = new Map<string, any>()
   insertData.forEach((item) => {
     const rowid = getRowid($xeTable, item)
     const rest = fullAllDataRowIdData[rowid]
@@ -5055,10 +5054,10 @@ function handleUpdateSnapshotStackData($xeTable: VxeTableConstructor & VxeTableP
       row = rest.row
       Object.assign(row, item)
     }
-    iRowMaps[rowid] = row
+    iRowMaps.set(rowid, row)
   })
 
-  const rRowMaps: Record<string, any> = {}
+  const rRowMaps = new Map<string, any>()
   removeData.forEach((item) => {
     const rowid = getRowid($xeTable, item)
     const rest = fullAllDataRowIdData[rowid]
@@ -5067,7 +5066,7 @@ function handleUpdateSnapshotStackData($xeTable: VxeTableConstructor & VxeTableP
       row = rest.row
       Object.assign(row, item)
     }
-    rRowMaps[rowid] = row
+    rRowMaps.set(rowid, row)
   })
 
   const afterFullList = visibleData.map((item) => {
@@ -5450,7 +5449,7 @@ const tableMethods: any = {
       }
       const rowkey = getRowkey($xeTable)
       const rowid = XEUtils.get(row, rowkey)
-      const oRow = sourceDataRowIdData[rowid]
+      const oRow = sourceDataRowIdData.get(rowid)
       if (oRow && row) {
         if (field) {
           const newValue = XEUtils.clone(XEUtils.get(record || row, field), true)
@@ -5569,8 +5568,8 @@ const tableMethods: any = {
       rowRest.treeIndex = index
 
       // 更新缓存
-      if (selectCheckboxMaps[rowid]) {
-        selectCheckboxMaps[rowid] = row
+      if (selectCheckboxMaps.has(rowid)) {
+        selectCheckboxMaps.set(rowid, row)
       }
       if (rowExpandedMaps[rowid]) {
         rowExpandedMaps[rowid] = row
@@ -5631,13 +5630,16 @@ const tableMethods: any = {
     const internalData = $xeTable as unknown as TableInternalData
 
     const { treeConfig } = props
+    const { sourceDataRowIdData } = internalData
     const treeOpts = $xeTable.computeTreeOpts
     const sourceData = XEUtils.clone(fullData, true)
     const { handleUpdateRowId } = createHandleUpdateRowId($xeTable)
-    const sourceRowIdData: Record<string, any> = {}
+
+    sourceDataRowIdData.clear()
+
     const handleSourceRow = (row: any) => {
       const rowid = handleUpdateRowId(row)
-      sourceRowIdData[rowid] = row
+      sourceDataRowIdData.set(rowid, row)
     }
     // 源数据缓存
     if (treeConfig) {
@@ -5646,7 +5648,6 @@ const tableMethods: any = {
     } else {
       sourceData.forEach(handleSourceRow)
     }
-    internalData.sourceDataRowIdData = sourceRowIdData
     internalData.tableSourceData = sourceData
   },
   getParams() {
@@ -5676,7 +5677,7 @@ const tableMethods: any = {
         }
         rows.forEach((childRow: any) => {
           const rowid = getRowid($xeTable, childRow)
-          sourceDataRowIdData[rowid] = XEUtils.clone(childRow, true)
+          sourceDataRowIdData.set(rowid, XEUtils.clone(childRow, true))
         })
       }
       XEUtils.eachTree(
@@ -5957,7 +5958,7 @@ const tableMethods: any = {
         if (rowRest) {
           const row = rowRest.row
           if (!$xeTable.isInsertByRow(row)) {
-            const oRow = sourceDataRowIdData[rowid]
+            const oRow = sourceDataRowIdData.get(rowid)
             if (oRow && row) {
               if (field) {
                 XEUtils.set(row, field, XEUtils.clone(XEUtils.get(oRow, field), true))
@@ -5965,9 +5966,7 @@ const tableMethods: any = {
                 XEUtils.destructuring(row, XEUtils.clone(oRow, true))
               }
               if (!fullDataRowIdData[rowid] && $xeTable.isRemoveByRow(row)) {
-                if (removeRowMaps[rowid]) {
-                  delete removeRowMaps[rowid]
-                }
+                removeRowMaps.delete(rowid)
                 tableFullData.unshift(row)
                 afterFullData.unshift(row)
                 reDelFlag = true
@@ -6451,16 +6450,18 @@ const tableMethods: any = {
     const reactData = $xeTable as unknown as TableReactData
     const internalData = $xeTable as unknown as TableInternalData
 
+    const { insertRowMaps } = internalData
     const rowid = getRowid($xeTable, row)
-    return !!reactData.insertRowFlag && !!internalData.insertRowMaps[rowid]
+    return !!reactData.insertRowFlag && !!insertRowMaps.has(rowid)
   },
   isRemoveByRow(row: any) {
     const $xeTable = this as VxeTableConstructor & VxeTablePrivateMethods
     const reactData = $xeTable as unknown as TableReactData
     const internalData = $xeTable as unknown as TableInternalData
 
+    const { removeRowMaps } = internalData
     const rowid = getRowid($xeTable, row)
-    return !!reactData.removeRowFlag && !!internalData.removeRowMaps[rowid]
+    return !!reactData.removeRowFlag && !!removeRowMaps.has(rowid)
   },
   /**
    * 删除所有新增的临时数据
@@ -6491,7 +6492,7 @@ const tableMethods: any = {
         return false
       }
       const row = rowRest.row
-      const oRow = sourceDataRowIdData[rowid]
+      const oRow = sourceDataRowIdData.get(rowid)
       if (!oRow) {
         return false
       }
@@ -6526,7 +6527,7 @@ const tableMethods: any = {
           return
         }
         const row = rowRest.row
-        const oRow = sourceDataRowIdData[rowid]
+        const oRow = sourceDataRowIdData.get(rowid)
         if (!oRow) {
           return
         }
@@ -6773,7 +6774,7 @@ const tableMethods: any = {
         }
       } else {
         const currMaps = isFull || (treeConfig && !transform) ? fullDataRowIdData : afterFullRowMaps
-        XEUtils.each(selectCheckboxMaps, (row, rowid) => {
+        selectCheckboxMaps.forEach((row, rowid) => {
           if (currMaps[rowid]) {
             rowList.push(fullDataRowIdData[rowid].row)
           }
@@ -9218,7 +9219,7 @@ const tableMethods: any = {
     if (checkField) {
       return XEUtils.get(row, checkField)
     }
-    return !!updateCheckboxFlag && !!selectCheckboxMaps[getRowid($xeTable, row)]
+    return !!updateCheckboxFlag && !!selectCheckboxMaps.has(getRowid($xeTable, row))
   },
   isCheckedByCheckboxRowKey(rowKey: string) {
     const $xeTable = this as VxeTableConstructor & VxeTablePrivateMethods
@@ -9237,7 +9238,7 @@ const tableMethods: any = {
       }
       return false
     }
-    return !!updateCheckboxFlag && !!selectCheckboxMaps[rowid]
+    return !!updateCheckboxFlag && !!selectCheckboxMaps.has(rowid)
   },
   isIndeterminateByCheckboxRow(row: any) {
     const $xeTable = this as VxeTableConstructor & VxeTablePrivateMethods
@@ -9317,11 +9318,9 @@ const tableMethods: any = {
             const rowid = handleGetRowId(row)
             if (isForce || !checkMethod || checkMethod({ $table: $xeTable, row })) {
               if (checked) {
-                selectCheckboxMaps[rowid] = row
+                selectCheckboxMaps.set(rowid, row)
               } else {
-                if (selectCheckboxMaps[rowid]) {
-                  delete selectCheckboxMaps[rowid]
-                }
+                selectCheckboxMaps.delete(rowid)
               }
               handleCheckboxReserveRow($xeTable, row, checked)
             }
@@ -9338,11 +9337,9 @@ const tableMethods: any = {
             const rowid = handleGetRowId(row)
             if (isForce || !checkMethod || checkMethod({ $table: $xeTable, row })) {
               if (checked) {
-                selectCheckboxMaps[rowid] = row
+                selectCheckboxMaps.set(rowid, row)
               } else {
-                if (selectCheckboxMaps[rowid]) {
-                  delete selectCheckboxMaps[rowid]
-                }
+                selectCheckboxMaps.delete(rowid)
               }
               handleCheckboxReserveRow($xeTable, row, checked)
             }
@@ -9359,13 +9356,9 @@ const tableMethods: any = {
       const rowid = handleGetRowId(row)
       if (isForce || !checkMethod || checkMethod({ $table: $xeTable, row })) {
         if (checked) {
-          if (!selectCheckboxMaps[rowid]) {
-            selectCheckboxMaps[rowid] = row
-          }
+          selectCheckboxMaps.set(rowid, row)
         } else {
-          if (selectCheckboxMaps[rowid]) {
-            delete selectCheckboxMaps[rowid]
-          }
+          selectCheckboxMaps.delete(rowid)
         }
         handleCheckboxReserveRow($xeTable, row, checked)
         reactData.updateCheckboxFlag++
@@ -9396,7 +9389,7 @@ const tableMethods: any = {
     if (checkField) {
       checked = !XEUtils.get(row, checkField)
     } else {
-      checked = !selectCheckboxMaps[getRowid($xeTable, row)]
+      checked = !selectCheckboxMaps.has(getRowid($xeTable, row))
     }
     if (evnt) {
       $xeTable.triggerCheckRowEvent(evnt, params, checked)
@@ -9598,7 +9591,7 @@ const tableMethods: any = {
     const checkboxOpts = $xeTable.computeCheckboxOpts
     const { checkField } = checkboxOpts
     const { force } = Object.assign({ force: true }, options)
-    const checked = checkField ? !XEUtils.get(row, checkField) : !selectCheckboxMaps[getRowid($xeTable, row)]
+    const checked = checkField ? !XEUtils.get(row, checkField) : !selectCheckboxMaps.has(getRowid($xeTable, row))
     $xeTable.handleBatchSelectRows([row], checked, force)
     $xeTable.checkSelectionStatus()
     return $xeTable.$nextTick()
@@ -9684,7 +9677,7 @@ const tableMethods: any = {
           checkMethod
             ? (item) => {
                 const childRowid = handleGetRowId(item)
-                const isSelect = checkField ? XEUtils.get(item, checkField) : selectCheckboxMaps[childRowid]
+                const isSelect = checkField ? XEUtils.get(item, checkField) : selectCheckboxMaps.has(childRowid)
                 if (checkMethod({ $table: $xeTable, row: item })) {
                   if (isSelect) {
                     sLen++
@@ -9702,7 +9695,7 @@ const tableMethods: any = {
               }
             : (item) => {
                 const childRowid = handleGetRowId(item)
-                const isSelect = checkField ? XEUtils.get(item, checkField) : selectCheckboxMaps[childRowid]
+                const isSelect = checkField ? XEUtils.get(item, checkField) : selectCheckboxMaps.has(childRowid)
                 if (isSelect) {
                   sLen++
                 } else if (treeIndeterminateRowMaps.has(childRowid)) {
@@ -9720,7 +9713,7 @@ const tableMethods: any = {
             // 如果存在子项禁用
             if (sLen > 0 && sLen >= vLen) {
               isSelected = true
-            } else if (selectCheckboxMaps[rowid]) {
+            } else if (selectCheckboxMaps.has(rowid)) {
               isSelected = true
             } else {
               isSelected = false
@@ -9728,7 +9721,7 @@ const tableMethods: any = {
           }
         } else {
           // 如果无子项
-          isSelected = selectCheckboxMaps[rowid]
+          isSelected = selectCheckboxMaps.has(rowid)
         }
         const halfSelect = !isSelected && (sLen > 0 || hLen > 0)
 
@@ -9740,14 +9733,12 @@ const tableMethods: any = {
         }
         if (isSelected) {
           if (!checkField) {
-            selectCheckboxMaps[rowid] = row
+            selectCheckboxMaps.set(rowid, row)
           }
           treeIndeterminateRowMaps.delete(rowid)
         } else {
           if (!checkField) {
-            if (selectCheckboxMaps[rowid]) {
-              delete selectCheckboxMaps[rowid]
-            }
+            selectCheckboxMaps.delete(rowid)
           }
           if (halfSelect) {
             treeIndeterminateRowMaps.set(rowid, row)
@@ -9785,7 +9776,7 @@ const tableMethods: any = {
       checkMethod
         ? (row) => {
             const childRowid = handleGetRowId(row)
-            const selected = checkField ? XEUtils.get(row, checkField) : selectCheckboxMaps[childRowid]
+            const selected = checkField ? XEUtils.get(row, checkField) : selectCheckboxMaps.has(childRowid)
             if (isRowGroupStatus && $xeTable.isAggregateRecord(row)) {
               const childList: any[] = row[mapChildrenField || '']
               if (selected) {
@@ -9814,7 +9805,7 @@ const tableMethods: any = {
           }
         : (row) => {
             const childRowid = handleGetRowId(row)
-            const selected = checkField ? XEUtils.get(row, checkField) : selectCheckboxMaps[childRowid]
+            const selected = checkField ? XEUtils.get(row, checkField) : selectCheckboxMaps.has(childRowid)
             if (selected) {
               sLen++
             } else if (treeIndeterminateRowMaps.has(childRowid)) {
@@ -9990,7 +9981,7 @@ const tableMethods: any = {
     const internalData = $xeTable as unknown as TableInternalData
 
     const { treeConfig } = props
-    const { tableFullData, treeIndeterminateRowMaps } = internalData
+    const { tableFullData, treeIndeterminateRowMaps, selectCheckboxMaps } = internalData
     const treeOpts = $xeTable.computeTreeOpts
     const childrenField = treeOpts.children || treeOpts.childrenField
     const checkboxOpts = $xeTable.computeCheckboxOpts
@@ -10018,9 +10009,9 @@ const tableMethods: any = {
       }
     }
     treeIndeterminateRowMaps.clear()
+    selectCheckboxMaps.clear()
     reactData.isAllSelected = false
     reactData.isIndeterminate = false
-    internalData.selectCheckboxMaps = {}
     reactData.updateCheckboxFlag++
     return $xeTable.$nextTick()
   },
@@ -12776,7 +12767,7 @@ const tableMethods: any = {
 
     const { rowGroupExpandedFlag } = reactData
     const { rowGroupExpandedMaps } = internalData
-    return !!rowGroupExpandedFlag && !!rowGroupExpandedMaps[getRowid($xeTable, row)]
+    return !!rowGroupExpandedFlag && !!rowGroupExpandedMaps.has(getRowid($xeTable, row))
   },
   setRowGroupExpand(rows: any, expanded: boolean) {
     const $xeTable = this as VxeTableConstructor & VxeTablePrivateMethods
@@ -12828,22 +12819,20 @@ const tableMethods: any = {
     const reactData = $xeTable as unknown as TableReactData
     const internalData = $xeTable as unknown as TableInternalData
 
-    const { tableFullGroupData } = internalData
+    const { tableFullGroupData, rowGroupExpandedMaps } = internalData
     const aggregateOpts = $xeTable.computeAggregateOpts
     const { mapChildrenField } = aggregateOpts
-    const rgExpandedMaps: Record<string, any> = {}
     if (expanded && mapChildrenField) {
       XEUtils.eachTree(
         tableFullGroupData,
         (row) => {
           if (row[mapChildrenField] && row[mapChildrenField].length) {
-            rgExpandedMaps[getRowid($xeTable, row)] = row
+            rowGroupExpandedMaps.set(getRowid($xeTable, row), row)
           }
         },
         { children: mapChildrenField }
       )
     }
-    internalData.rowGroupExpandedMaps = rgExpandedMaps
     handleVirtualTreeToList($xeTable)
     $xeTable.handleTableData()
     updateAfterDataIndex($xeTable)
@@ -12855,7 +12844,8 @@ const tableMethods: any = {
     const reactData = $xeTable as unknown as TableReactData
     const internalData = $xeTable as unknown as TableInternalData
 
-    internalData.rowGroupExpandedMaps = {}
+    const { rowGroupExpandedMaps } = internalData
+    rowGroupExpandedMaps.clear()
     handleVirtualTreeToList($xeTable)
     $xeTable.handleTableData()
     updateAfterDataIndex($xeTable)
@@ -12995,7 +12985,7 @@ const tableMethods: any = {
     }
     evnt.stopPropagation()
     const rowid = getRowid($xeTable, row)
-    const expanded = !rowGroupExpandedMaps[rowid]
+    const expanded = !rowGroupExpandedMaps.get(rowid)
     const columnIndex = $xeTable.getColumnIndex(column)
     const $columnIndex = $xeTable.getVMColumnIndex(column)
     $xeTable.setRowGroupExpand(row, expanded)
@@ -14490,7 +14480,6 @@ const tableMethods: any = {
   handlePushStack() {
     const $xeTable = this as VxeTableConstructor & VxeTablePrivateMethods
     const internalData = $xeTable as unknown as TableInternalData
-
     const keyboardOpts = $xeTable.computeKeyboardOpts
     if (!keyboardOpts.isUndoRedo) {
       return

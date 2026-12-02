@@ -97,13 +97,13 @@ export function createInternalData(): TableInternalData {
     // 数据集（仅可视）
     visibleDataRowIdData: {},
 
-    keepUpdateFieldMaps: {},
+    keepUpdateFieldMaps: new Set(),
 
     headerFullDataColData: {},
     footerFullDataRowData: {},
 
     // 渲染中缓存数据
-    sourceDataRowIdData: {},
+    sourceDataRowIdData: new Map(),
     fullColumnIdData: {},
     fullColumnFieldData: {},
     fullCellHeightMaps: new Map(),
@@ -137,19 +137,19 @@ export function createInternalData(): TableInternalData {
     // 懒加载中的展开行的集合
     rowExpandLazyLoadedMaps: new Set(),
     // 已展开的分组行
-    rowGroupExpandedMaps: {},
+    rowGroupExpandedMaps: new Map(),
     // 已展开树节点集合
     treeExpandedMaps: {},
     // 懒加载中的树节点的集合
     treeExpandLazyLoadedMaps: new Set(),
     // 复选框属性，已选中的行集合
-    selectCheckboxMaps: {},
+    selectCheckboxMaps: new Map(),
     // 已标记的对象集
     pendingRowMaps: {},
     // 已新增的临时行
-    insertRowMaps: {},
+    insertRowMaps: new Map(),
     // 已删除行
-    removeRowMaps: {},
+    removeRowMaps: new Map(),
 
     cvCacheMaps: new Map(),
 

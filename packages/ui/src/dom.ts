@@ -202,11 +202,11 @@ export function hasEventInputTarget(target: EventTarget | Element | null) {
 }
 
 /**
- * 判断是否由内部可复用控件触发，输入框带有 vxe-reusekeep-contro
+ * 判断是否由内部可复用控件触发，输入框带有 vxe-reusekeep-control
  */
 function hasReusekeepControl(elem: EventTarget | HTMLElement | null) {
   if (elem) {
-    return hasClass(elem as HTMLElement, 'vxe-reusekeep-contro')
+    return hasClass(elem as HTMLElement, 'vxe-reusekeep-control')
   }
   return false
 }

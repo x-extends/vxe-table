@@ -269,7 +269,7 @@ function renderTdColumn(
     }
   }
   // 如果编辑列开启显示状态
-  if (!fixedHiddenColumn && editConfig && (editOpts.showStatus || editOpts.showUpdateStatus) && keepUpdateFieldMaps[field]) {
+  if (!fixedHiddenColumn && editConfig && (editOpts.showStatus || editOpts.showUpdateStatus) && keepUpdateFieldMaps.has(field)) {
     isDirty = $xeTable.isUpdateByRow(row, field)
   }
 
