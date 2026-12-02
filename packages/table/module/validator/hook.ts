@@ -303,7 +303,7 @@ hooks.add('tableValidatorModule', {
         const handleVaild = (row: any) => {
           const rowid = getRowid($xeTable, row)
           // 是否删除
-          if (removeRowMaps[rowid]) {
+          if (removeRowMaps.has(rowid)) {
             return
           }
           // 是否标记删除

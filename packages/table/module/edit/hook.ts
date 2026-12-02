@@ -408,14 +408,11 @@ hooks.add('tableEditModule', {
 
       const handleStatus = (newRow: any) => {
         const rowid = getRowid($xeTable, newRow)
-        // 如果是被删除的数据，则还原状态
-        if (removeRowMaps[rowid]) {
-          delete removeRowMaps[rowid]
-          if (insertRowMaps[rowid]) {
-            delete insertRowMaps[rowid]
-          }
+        // 如果是被删除的数据，则还原状态：移出删除标记，并确保不在新增集合中
+        if (removeRowMaps.delete(rowid)) {
+          insertRowMaps.delete(rowid)
         } else {
-          insertRowMaps[rowid] = newRow
+          insertRowMaps.set(rowid, newRow)
         }
       }
       // 如果为虚拟树
@@ -772,16 +769,14 @@ hooks.add('tableEditModule', {
         rows.forEach((row: any) => {
           if (!$xeTable.isInsertByRow(row)) {
             const rowid = getRowid($xeTable, row)
-            removeRowMaps[rowid] = row
+            removeRowMaps.set(rowid, row)
           }
         })
         // 如果绑定了多选属性，则更新状态
         if (!checkField) {
           rows.forEach((row: any) => {
             const rowid = getRowid($xeTable, row)
-            if (selectCheckboxMaps[rowid]) {
-              delete selectCheckboxMaps[rowid]
-            }
+            selectCheckboxMaps.delete(rowid)
           })
           reactData.updateCheckboxFlag++
         }
@@ -843,9 +838,7 @@ hooks.add('tableEditModule', {
         // 从新增中移除已删除的数据
         rows.forEach((row: any) => {
           const rowid = getRowid($xeTable, row)
-          if (insertRowMaps[rowid]) {
-            delete insertRowMaps[rowid]
-          }
+          insertRowMaps.delete(rowid)
           if (pendingRowMaps[rowid]) {
             delete pendingRowMaps[rowid]
           }
@@ -926,7 +919,7 @@ hooks.add('tableEditModule', {
       getInsertRecords() {
         const { fullAllDataRowIdData, insertRowMaps } = internalData
         const insertRecords: any[] = []
-        XEUtils.each(insertRowMaps, (row, rowid) => {
+        insertRowMaps.forEach((row, rowid) => {
           if (fullAllDataRowIdData[rowid]) {
             insertRecords.push(row)
           }
@@ -939,7 +932,7 @@ hooks.add('tableEditModule', {
       getRemoveRecords() {
         const { removeRowMaps } = internalData
         const removeRecords: any[] = []
-        XEUtils.each(removeRowMaps, (row) => {
+        removeRowMaps.forEach((row) => {
           removeRecords.push(row)
         })
         return removeRecords

@@ -6,6 +6,7 @@ import { getFuncText, formatText, isEmptyValue, hasEnableConf } from '../../ui/s
 import { getOnName, getModelEvent, getChangeEvent, hasInputType } from '../../ui/src/vn'
 import { createComponentLog } from '../../ui/src/log'
 
+import type { VxeCascaderPropTypes, VxeTreeSelectPropTypes, VxeTableSelectPropTypes } from 'vxe-pc-ui'
 import type { VxeGlobalRendererHandles, VxeColumnPropTypes, VxeTableConstructor, VxeTablePrivateMethods, VxeTableDefines } from '../../../types'
 
 const { errLog } = createComponentLog('table')
@@ -541,9 +542,11 @@ function oldButtonsEditRender(renderOpts: VxeGlobalRendererHandles.RenderTableEd
 
 function renderNativeOptgroups(renderOpts: VxeGlobalRendererHandles.RenderTableEditOptions, params: any, renderOptionsMethods: any) {
   const { optionGroups, optionGroupProps = {} } = renderOpts
-  const groupOptions = optionGroupProps.options || 'options'
-  const groupLabel = optionGroupProps.label || 'label'
   if (optionGroups) {
+    const selectDefConfs = getConfig().select || {}
+    const defGroupOptProps = selectDefConfs.optionGroupProps || {}
+    const groupOptions = optionGroupProps.options || optionGroupProps.options || 'options'
+    const groupLabel = optionGroupProps.label || defGroupOptProps.label || 'label'
     return optionGroups.map((group: any, gIndex: any) => {
       return h(
         'optgroup',
@@ -564,11 +567,13 @@ function renderNativeOptgroups(renderOpts: VxeGlobalRendererHandles.RenderTableE
 function renderNativeOptions(options: any, renderOpts: VxeGlobalRendererHandles.RenderTableEditOptions, params: any) {
   const { optionProps = {} } = renderOpts
   const { row, column } = params
-  const labelProp = optionProps.label || 'label'
-  const valueProp = optionProps.value || 'value'
-  const disabledProp = optionProps.disabled || 'disabled'
   const cellValue = isImmediateCell(renderOpts, params) ? getCellValue(row, column) : column.model.value
   if (options) {
+    const selectDefConfs = getConfig().select || {}
+    const defOptProps = selectDefConfs.optionProps || {}
+    const labelProp = optionProps.label || defOptProps.label || 'label'
+    const valueProp = optionProps.value || defOptProps.value || 'value'
+    const disabledProp = optionProps.disabled || defOptProps.disabled || 'disabled'
     return options.map((option: any, oIndex: any) => {
       return h(
         'option',
@@ -715,8 +720,11 @@ function oldSelectEditRender(renderOpts: VxeGlobalRendererHandles.RenderTableEdi
 function handleSelectCellValue(cellValue: any, renderOpts: VxeGlobalRendererHandles.RenderTableCellOptions) {
   const { options, optionGroups, optionProps = {}, optionGroupProps = {}, props = {} } = renderOpts
   let selectItem: any
-  const labelProp = optionProps.label || 'label'
-  const valueProp = optionProps.value || 'value'
+  const selectDefConfs = getConfig().select || {}
+  const defOptProps = selectDefConfs.optionProps || {}
+  const defGroupOptProps = selectDefConfs.optionGroupProps || {}
+  const labelProp = optionProps.label || defOptProps.label || 'label'
+  const valueProp = optionProps.value || defOptProps.value || 'value'
   if (!(cellValue === null || cellValue === undefined)) {
     let vals = []
     if (XEUtils.isArray(cellValue)) {
@@ -732,7 +740,7 @@ function handleSelectCellValue(cellValue: any, renderOpts: VxeGlobalRendererHand
       vals,
       optionGroups
         ? (value) => {
-            const groupOptions = optionGroupProps.options || 'options'
+            const groupOptions = optionGroupProps.options || defGroupOptProps.options || 'options'
             for (let index = 0; index < optionGroups.length; index++) {
               /* eslint-disable eqeqeq */
               selectItem = XEUtils.find(optionGroups[index][groupOptions], (item) => item[valueProp] == value)
@@ -762,11 +770,11 @@ function handleExportSelectMethod(params: any) {
   return options.original ? getCellValue(row, column) : getSelectCellValue(column.editRender || column.cellRender, params)
 }
 
-function handleTreeSelectCellValue(cellValue: any, renderOpts: VxeGlobalRendererHandles.RenderTableEditOptions) {
+function handleTreeSelectCellValue(cellValue: any, renderOpts: VxeGlobalRendererHandles.RenderTableEditOptions, defOptProps: VxeTreeSelectPropTypes.OptionProps | VxeTableSelectPropTypes.OptionProps | VxeCascaderPropTypes.OptionProps | undefined) {
   const { options, optionProps = {} } = renderOpts
-  const labelProp = optionProps.label || 'label'
-  const valueProp = optionProps.value || 'value'
-  const childrenProp = optionProps.children || 'children'
+  const labelProp = optionProps.label || (defOptProps ? defOptProps.label : '') || 'label'
+  const valueProp = optionProps.value || (defOptProps ? defOptProps.value : '') || 'value'
+  const childrenProp = optionProps.children || optionProps.children || 'children'
   if (!(cellValue === null || cellValue === undefined)) {
     const keyMaps: Record<string, any> = {}
     XEUtils.eachTree(
@@ -784,14 +792,15 @@ function handleTreeSelectCellValue(cellValue: any, renderOpts: VxeGlobalRenderer
   return ''
 }
 
-function getTreeSelectCellValue(renderOpts: VxeGlobalRendererHandles.RenderTableEditOptions, { row, column }: any) {
+function getTreeSelectCellValue(renderOpts: VxeGlobalRendererHandles.RenderTableEditOptions, renderParams: VxeGlobalRendererHandles.RenderTableDefaultParams | VxeGlobalRendererHandles.TableExportMethodParams, defOptProps: VxeTreeSelectPropTypes.OptionProps | VxeTableSelectPropTypes.OptionProps | VxeCascaderPropTypes.OptionProps | undefined) {
+  const { row, column } = renderParams
   const cellValue = XEUtils.get(row, column.field)
-  return handleTreeSelectCellValue(cellValue, renderOpts)
+  return handleTreeSelectCellValue(cellValue, renderOpts, defOptProps)
 }
 
-function handleExportTreeSelectMethod(params: any) {
+function handleExportTreeSelectMethod(params: VxeGlobalRendererHandles.TableExportMethodParams, defOptProps: VxeTreeSelectPropTypes.OptionProps | VxeTableSelectPropTypes.OptionProps | VxeCascaderPropTypes.OptionProps | undefined) {
   const { row, column, options } = params
-  return options.original ? getCellValue(row, column) : getTreeSelectCellValue(column.editRender || column.cellRender, params)
+  return options.original ? getCellValue(row, column) : getTreeSelectCellValue(column.editRender || column.cellRender, params, defOptProps)
 }
 
 function handleNumberCell(cellValue: any, renderOpts: VxeGlobalRendererHandles.RenderTableDefaultOptions, params: VxeGlobalRendererHandles.RenderTableDefaultParams) {
@@ -882,11 +891,14 @@ function handleSetSelectValue(renderOpts: VxeGlobalRendererHandles.RenderTableDe
       return
     }
     const isMultiVal = XEUtils.indexOf(`${cellValue}`, ',') > -1
-    const labelProp = optionProps.label || 'label'
-    const valueProp = optionProps.value || 'value'
+    const selectDefConfs = getConfig().select || {}
+    const defOptProps = selectDefConfs.optionProps || {}
+    const defGroupOptProps = selectDefConfs.optionGroupProps || {}
+    const labelProp = optionProps.label || defOptProps.label || 'label'
+    const valueProp = optionProps.value || defOptProps.value || 'value'
     const labelMpas: Record<string, any> = {}
     if (optionGroups && optionGroups.length) {
-      const groupOptions = optionGroupProps.options || 'options'
+      const groupOptions = optionGroupProps.options || defGroupOptProps.options || 'options'
       for (let i = 0; i < optionGroups.length; i++) {
         const opts = optionGroups[i][groupOptions] || {}
         for (let j = 0; j < opts.length; j++) {
@@ -929,9 +941,9 @@ function handleSetSelectValue(renderOpts: VxeGlobalRendererHandles.RenderTableDe
   }
 }
 
-function handleFormatTreeSelect(renderOpts: VxeGlobalRendererHandles.RenderTableDefaultOptions, params: VxeGlobalRendererHandles.TableCellFormatterParams | VxeGlobalRendererHandles.TableCellCopyMethodParams) {
+function handleFormatTreeSelect(renderOpts: VxeGlobalRendererHandles.RenderTableDefaultOptions, params: VxeGlobalRendererHandles.TableCellFormatterParams | VxeGlobalRendererHandles.TableCellCopyMethodParams, defOptProps: VxeTreeSelectPropTypes.OptionProps | VxeTableSelectPropTypes.OptionProps | VxeCascaderPropTypes.OptionProps | undefined) {
   const { cellValue } = params
-  return handleTreeSelectCellValue(cellValue, renderOpts)
+  return handleTreeSelectCellValue(cellValue, renderOpts, defOptProps)
 }
 
 function handleSetTreeSelectValue(renderOpts: VxeGlobalRendererHandles.RenderTableDefaultOptions, params: VxeGlobalRendererHandles.TableCellFormatterParams | VxeGlobalRendererHandles.TableCellCopyMethodParams) {
@@ -1208,9 +1220,9 @@ renderer.mixin({
   VxeDatePicker: {
     tableAutoFocus: true,
     renderTableEdit: defaultEditRender,
-    renderTableCell(renderOpts, params) {
+    renderTableCell(renderOpts, renderParams) {
       const props = renderOpts.props || {}
-      const { $table, row, column } = params
+      const { $table, row, column } = renderParams
       const { cellResult } = $table.effectCellData(row, column, {
         key: 'render_table_cell',
         getResult({ cellValue }) {
@@ -1222,7 +1234,7 @@ renderer.mixin({
           return cellValue
         }
       })
-      return getCellLabelVNs(renderOpts, params, cellResult)
+      return getCellLabelVNs(renderOpts, renderParams, cellResult)
     },
     tableCellFormatter: handleFormatDatePicker,
     renderTableDefault: defaultEditRender,
@@ -1233,9 +1245,9 @@ renderer.mixin({
   },
   VxeDateRangePicker: {
     tableAutoFocus: true,
-    renderTableEdit(renderOpts, params: VxeGlobalRendererHandles.RenderTableEditParams & { $table: VxeTableConstructor & VxeTablePrivateMethods }) {
+    renderTableEdit(renderOpts, renderParams: VxeGlobalRendererHandles.RenderTableEditParams & { $table: VxeTableConstructor & VxeTablePrivateMethods }) {
       const { startField, endField } = renderOpts
-      const { $table, row, column } = params
+      const { $table, row, column } = renderParams
       const { model } = column
       const cellValue = getCellValue(row, column)
       const seProps: Record<string, any> = {}
@@ -1256,10 +1268,10 @@ renderer.mixin({
       }
       return [
         h(getDefaultComponent(renderOpts), {
-          ...getCellEditProps(renderOpts, params, cellValue, seProps),
+          ...getCellEditProps(renderOpts, renderParams, cellValue, seProps),
           ...getComponentOns(
             renderOpts,
-            params,
+            renderParams,
             {
               model(cellValue) {
                 model.update = true
@@ -1267,10 +1279,10 @@ renderer.mixin({
                 setCellValue(row, column, cellValue)
               },
               change() {
-                $table.updateStatus(params)
+                $table.updateStatus(renderParams)
               },
               blur() {
-                $table.handleCellRuleUpdateStatus('blur', params)
+                $table.handleCellRuleUpdateStatus('blur', renderParams)
               }
             },
             seOs
@@ -1375,9 +1387,9 @@ renderer.mixin({
     tableAutoFocus: true,
     renderTableEdit: defaultSelectEditRender,
     renderTableDefault: defaultSelectEditRender,
-    renderTableCell(renderOpts, params) {
+    renderTableCell(renderOpts, renderParams) {
       const { options, optionGroups } = renderOpts
-      const { $table, row, column } = params
+      const { $table, row, column } = renderParams
       const opSize = options ? options.length : null
       const ogSize = optionGroups ? optionGroups.length : null
       const { cellResult } = $table.effectCellData(row, column, {
@@ -1393,28 +1405,28 @@ renderer.mixin({
         }
       })
       // const cellResult = getSelectCellValue(renderOpts, params)
-      return getCellLabelVNs(renderOpts, params, cellResult)
+      return getCellLabelVNs(renderOpts, renderParams, cellResult)
     },
     createTableFilterOptions: defaultFilterOptions,
-    renderTableFilter(renderOpts, params) {
-      const { column } = params
+    renderTableFilter(renderOpts, renderParams) {
+      const { column } = renderParams
       const { options, optionProps, optionGroups, optionGroupProps } = renderOpts
       return column.filters.map((option, oIndex) => {
         const optionValue = option.data
         return h(getDefaultComponent(renderOpts), {
           key: oIndex,
-          ...getCellEditFilterProps(renderOpts, params, optionValue, { options, optionProps, optionGroups, optionGroupProps }),
-          ...getFilterOns(renderOpts, params, option)
+          ...getCellEditFilterProps(renderOpts, renderParams, optionValue, { options, optionProps, optionGroups, optionGroupProps }),
+          ...getFilterOns(renderOpts, renderParams, option)
         })
       })
     },
-    renderTableFloatingFilter(renderOpts, params) {
-      const { option } = params
+    renderTableFloatingFilter(renderOpts, renderParams) {
+      const { option } = renderParams
       const { options, optionProps, optionGroups, optionGroupProps } = renderOpts
       const optionValue = option.data
       return h(getDefaultComponent(renderOpts), {
-        ...getCellEditFilterProps(renderOpts, params, optionValue, { options, optionProps, optionGroups, optionGroupProps }),
-        ...getFloatingFilterOns(renderOpts, params, option)
+        ...getCellEditFilterProps(renderOpts, renderParams, optionValue, { options, optionProps, optionGroups, optionGroupProps }),
+        ...getFloatingFilterOns(renderOpts, renderParams, option)
       })
     },
     tableCellFormatter: handleFormatSelect,
@@ -1424,22 +1436,22 @@ renderer.mixin({
     tableExportMethod: handleExportSelectMethod
   },
   VxeText: {
-    renderTableDefault(renderOpts, params) {
-      const { $table, row, column } = params
+    renderTableDefault(renderOpts, renderParams) {
+      const { $table, row, column } = renderParams
       const { props } = renderOpts
       const cellLabel = $table.getCellLabel(row, column)
       return [
         h(getDefaultComponent(renderOpts), {
           ...(props || {}),
           content: cellLabel,
-          ...getComponentOns(renderOpts, params)
+          ...getComponentOns(renderOpts, renderParams)
         })
       ]
     }
   },
   VxeLink: {
-    renderTableDefault(renderOpts, params) {
-      const { $table, row, column } = params
+    renderTableDefault(renderOpts, renderParams) {
+      const { $table, row, column } = renderParams
       const { props } = renderOpts
       const { href } = props || {}
       const cellLabel = $table.getCellLabel(row, column)
@@ -1447,8 +1459,8 @@ renderer.mixin({
         h(getDefaultComponent(renderOpts), {
           ...(props || {}),
           content: cellLabel,
-          href: XEUtils.toFormatString(href, params),
-          ...getComponentOns(renderOpts, params)
+          href: XEUtils.toFormatString(href, renderParams),
+          ...getComponentOns(renderOpts, renderParams)
         })
       ]
     }
@@ -1463,9 +1475,9 @@ renderer.mixin({
     }
   },
   FormatSelect: {
-    renderTableDefault(renderOpts, params) {
+    renderTableDefault(renderOpts, renderParams) {
       const { options, optionGroups } = renderOpts
-      const { $table, row, column } = params
+      const { $table, row, column } = renderParams
       const opSize = options ? options.length : null
       const ogSize = optionGroups ? optionGroups.length : null
       const { cellResult } = $table.effectCellData(row, column, {
@@ -1481,7 +1493,7 @@ renderer.mixin({
         }
       })
       // const cellResult = getSelectCellValue(renderOpts, params)
-      return getCellLabelVNs(renderOpts, params, cellResult)
+      return getCellLabelVNs(renderOpts, renderParams, cellResult)
     },
     tableCellFormatter: handleFormatSelect,
     tableCellCopyMethod: handleFormatSelect,
@@ -1492,9 +1504,9 @@ renderer.mixin({
   VxeTreeSelect: {
     tableAutoFocus: true,
     renderTableEdit: defaultTableOrTreeSelectEditRender,
-    renderTableCell(renderOpts, params) {
+    renderTableCell(renderOpts, renderParams) {
       const { options, optionGroups } = renderOpts
-      const { $table, row, column } = params
+      const { $table, row, column } = renderParams
       const opSize = options ? options.length : null
       const ogSize = optionGroups ? optionGroups.length : null
       const { cellResult } = $table.effectCellData(row, column, {
@@ -1506,30 +1518,35 @@ renderer.mixin({
           return [cellValue, opSize, ogSize]
         },
         getResult({ cellValue }) {
-          return handleTreeSelectCellValue(cellValue, renderOpts)
+          return handleTreeSelectCellValue(cellValue, renderOpts, getConfig().treeSelect.optionProps)
         }
       })
-      // const cellResult = getTreeSelectCellValue(renderOpts, params)
-      return getCellLabelVNs(renderOpts, params, cellResult)
+      return getCellLabelVNs(renderOpts, renderParams, cellResult)
     },
-    tableCellFormatter: handleFormatTreeSelect,
-    tableCellCopyMethod: handleFormatTreeSelect,
+    tableCellFormatter (renderOpts, renderParams) {
+      return handleFormatTreeSelect(renderOpts, renderParams, getConfig().treeSelect.optionProps)
+    },
+    tableCellCopyMethod (renderOpts, renderParams) {
+      return handleFormatTreeSelect(renderOpts, renderParams, getConfig().treeSelect.optionProps)
+    },
     tableCellPasteMethod: handleSetTreeSelectValue,
-    tableExportMethod: handleExportTreeSelectMethod
+    tableExportMethod (params) {
+      return handleExportTreeSelectMethod(params, getConfig().treeSelect.optionProps)
+    }
   },
   /**
    * 已废弃，被 FormatTreeSelect 替换
    * @deprecated
    */
   formatTree: {
-    renderTableDefault(renderOpts, params) {
-      return getCellLabelVNs(renderOpts, params, getTreeSelectCellValue(renderOpts, params))
+    renderTableDefault(renderOpts, renderParams) {
+      return getCellLabelVNs(renderOpts, renderParams, getTreeSelectCellValue(renderOpts, renderParams, getConfig().treeSelect.optionProps))
     }
   },
   FormatTreeSelect: {
-    renderTableDefault(renderOpts, params) {
+    renderTableDefault(renderOpts, renderParams) {
       const { options, optionGroups } = renderOpts
-      const { $table, row, column } = params
+      const { $table, row, column } = renderParams
       const opSize = options ? options.length : null
       const ogSize = optionGroups ? optionGroups.length : null
       const { cellResult } = $table.effectCellData(row, column, {
@@ -1541,23 +1558,28 @@ renderer.mixin({
           return [cellValue, opSize, ogSize]
         },
         getResult({ cellValue }) {
-          return handleTreeSelectCellValue(cellValue, renderOpts)
+          return handleTreeSelectCellValue(cellValue, renderOpts, getConfig().treeSelect.optionProps)
         }
       })
-      // const cellResult = getTreeSelectCellValue(renderOpts, params)
-      return getCellLabelVNs(renderOpts, params, cellResult)
+      return getCellLabelVNs(renderOpts, renderParams, cellResult)
     },
-    tableCellFormatter: handleFormatTreeSelect,
-    tableCellCopyMethod: handleFormatTreeSelect,
+    tableCellFormatter (renderOpts, renderParams) {
+      return handleFormatTreeSelect(renderOpts, renderParams, getConfig().treeSelect.optionProps)
+    },
+    tableCellCopyMethod (renderOpts, renderParams) {
+      return handleFormatTreeSelect(renderOpts, renderParams, getConfig().treeSelect.optionProps)
+    },
     tableCellPasteMethod: handleSetTreeSelectValue,
-    tableExportMethod: handleExportTreeSelectMethod
+    tableExportMethod (params) {
+      return handleExportTreeSelectMethod(params, getConfig().treeSelect.optionProps)
+    }
   },
   VxeCascader: {
     tableAutoFocus: true,
     renderTableEdit: defaultTableOrTreeSelectEditRender,
-    renderTableCell(renderOpts, params) {
+    renderTableCell(renderOpts, renderParams) {
       const { options, optionGroups } = renderOpts
-      const { $table, row, column } = params
+      const { $table, row, column } = renderParams
       const opSize = options ? options.length : null
       const ogSize = optionGroups ? optionGroups.length : null
       const { cellResult } = $table.effectCellData(row, column, {
@@ -1569,23 +1591,28 @@ renderer.mixin({
           return [cellValue, opSize, ogSize]
         },
         getResult({ cellValue }) {
-          return handleTreeSelectCellValue(cellValue, renderOpts)
+          return handleTreeSelectCellValue(cellValue, renderOpts, getConfig().cascader.optionProps)
         }
       })
-      // const cellResult = getTreeSelectCellValue(renderOpts, params)
-      return getCellLabelVNs(renderOpts, params, cellResult)
+      return getCellLabelVNs(renderOpts, renderParams, cellResult)
     },
-    tableCellFormatter: handleFormatTreeSelect,
-    tableCellCopyMethod: handleFormatTreeSelect,
+    tableCellFormatter (renderOpts, renderParams) {
+      return handleFormatTreeSelect(renderOpts, renderParams, getConfig().cascader.optionProps)
+    },
+    tableCellCopyMethod (renderOpts, renderParams) {
+      return handleFormatTreeSelect(renderOpts, renderParams, getConfig().cascader.optionProps)
+    },
     tableCellPasteMethod: handleSetTreeSelectValue,
-    tableExportMethod: handleExportTreeSelectMethod
+    tableExportMethod (params) {
+      return handleExportTreeSelectMethod(params, getConfig().cascader.optionProps)
+    }
   },
   VxeTableSelect: {
     tableAutoFocus: true,
     renderTableEdit: defaultTableOrTreeSelectEditRender,
-    renderTableCell(renderOpts, params) {
+    renderTableCell(renderOpts, renderParams) {
       const { options, optionGroups } = renderOpts
-      const { $table, row, column } = params
+      const { $table, row, column } = renderParams
       const opSize = options ? options.length : null
       const ogSize = optionGroups ? optionGroups.length : null
       const { cellResult } = $table.effectCellData(row, column, {
@@ -1597,16 +1624,21 @@ renderer.mixin({
           return [cellValue, opSize, ogSize]
         },
         getResult({ cellValue }) {
-          return handleTreeSelectCellValue(cellValue, renderOpts)
+          return handleTreeSelectCellValue(cellValue, renderOpts, getConfig().tableSelect.optionProps)
         }
       })
-      // const cellResult = getTreeSelectCellValue(renderOpts, params)
-      return getCellLabelVNs(renderOpts, params, cellResult)
+      return getCellLabelVNs(renderOpts, renderParams, cellResult)
     },
-    tableCellFormatter: handleFormatTreeSelect,
-    tableCellCopyMethod: handleFormatTreeSelect,
+    tableCellFormatter (renderOpts, renderParams) {
+      return handleFormatTreeSelect(renderOpts, renderParams, getConfig().tableSelect.optionProps)
+    },
+    tableCellCopyMethod (renderOpts, renderParams) {
+      return handleFormatTreeSelect(renderOpts, renderParams, getConfig().tableSelect.optionProps)
+    },
     tableCellPasteMethod: handleSetTreeSelectValue,
-    tableExportMethod: handleExportTreeSelectMethod
+    tableExportMethod (params) {
+      return handleExportTreeSelectMethod(params, getConfig().tableSelect.optionProps)
+    }
   },
   VxeColorPicker: {
     tableAutoFocus: true,
@@ -1745,7 +1777,10 @@ renderer.mixin({
     renderTableDefault: defaultEditRender
   },
 
-  // 以下已废弃
+  /**
+   * 已废弃
+   * @deprecated
+   */
   $input: {
     tableAutoFocus: 'input',
     renderTableEdit: oldEditRender,
@@ -1773,15 +1808,31 @@ renderer.mixin({
     renderTableFilter: oldFilterRender,
     tableFilterDefaultMethod: handleInputFilterMethod
   },
+  /**
+   * 已废弃
+   * @deprecated
+   */
   $textarea: {
     tableAutoFocus: 'textarea'
   },
+  /**
+   * 已废弃
+   * @deprecated
+   */
   $button: {
     renderTableDefault: oldButtonEditRender
   },
+  /**
+   * 已废弃
+   * @deprecated
+   */
   $buttons: {
     renderTableDefault: oldButtonsEditRender
   },
+  /**
+   * 已废弃
+   * @deprecated
+   */
   $select: {
     tableAutoFocus: 'input',
     renderTableEdit: oldSelectEditRender,
@@ -1804,16 +1855,27 @@ renderer.mixin({
     tableFilterDefaultMethod: handleFilterMethod,
     tableExportMethod: handleExportSelectMethod
   },
+  /**
+   * 已废弃
+   * @deprecated
+   */
   $radio: {
     tableAutoFocus: 'input'
   },
+  /**
+   * 已废弃
+   * @deprecated
+   */
   $checkbox: {
     tableAutoFocus: 'input'
   },
+  /**
+   * 已废弃
+   * @deprecated
+   */
   $switch: {
     tableAutoFocus: 'button',
     renderTableEdit: oldEditRender,
     renderTableDefault: oldEditRender
   }
-  // 以上已废弃
 })

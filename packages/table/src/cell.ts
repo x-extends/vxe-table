@@ -581,7 +581,7 @@ export const Cell = {
     const aggregateOpts = computeAggregateOpts.value
     const { mode, padding, showIcon, iconOpen, iconClose } = aggregateOpts
     const rowid = getRowid($table, row)
-    const isExpand = !!rowGroupExpandedFlag && !!rowGroupExpandedMaps[rowid]
+    const isExpand = !!rowGroupExpandedFlag && !!rowGroupExpandedMaps.has(rowid)
     return h(
       'div',
       {
@@ -988,7 +988,7 @@ export const Cell = {
     let isDisabled = false
     if (!isHidden) {
       const rowid = getRowid($table, row)
-      isChecked = !!updateCheckboxFlag && !!selectCheckboxMaps[rowid]
+      isChecked = !!updateCheckboxFlag && !!selectCheckboxMaps.get(rowid)
       if (checkMethod && isRowGroupStatus && $table.isAggregateRecord(row)) {
         const childList: any[] = row[mapChildrenField || '']
         if (!childList || !childList.length || childList.every((item) => !checkMethod({ $table, row: item }))) {
