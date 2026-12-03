@@ -315,7 +315,7 @@ export function updatePanelPlacement(targetElem: HTMLElement | null | undefined,
   let arrowLeft: number | '' = ''
   const stys: Record<string, string> = {}
   if (panelElem && targetElem) {
-    const bodyEl = document.body
+    const domEl = document.documentElement
     const parentWrapperEl = getPopupWrapperElement(teleportTo ? getPopupAppendElement(appendTo) : panelElem)
     if (parentWrapperEl) {
       const targetWidth = targetElem.offsetWidth
@@ -326,8 +326,8 @@ export function updatePanelPlacement(targetElem: HTMLElement | null | undefined,
       const parentWrapperRect = parentWrapperEl.getBoundingClientRect()
       const panelRect = panelElem.getBoundingClientRect()
       const targetRect = targetElem.getBoundingClientRect()
-      const visibleHeight = bodyEl.clientHeight
-      const visibleWidth = bodyEl.clientWidth
+      const visibleHeight = domEl.clientHeight
+      const visibleWidth = domEl.clientWidth
 
       const parentWrapperScrollLeft = parentWrapperEl.scrollLeft
       const parentWrapperScrollTop = parentWrapperEl.scrollTop
@@ -339,8 +339,8 @@ export function updatePanelPlacement(targetElem: HTMLElement | null | undefined,
       minWidth = targetElem.offsetWidth
 
       if (teleportTo) {
-        left = (defaultLeft || targetLeft - (panelWidth - targetWidth) / 2) - parentWrapperScrollLeft
-        top = (defaultTop || targetTop + targetHeight) - parentWrapperScrollTop
+        left = (defaultLeft || (targetLeft - (panelWidth - targetWidth) / 2)) - parentWrapperScrollLeft
+        top = (defaultTop || (targetTop + targetHeight)) - parentWrapperScrollTop
         if (placement === 'top') {
           panelPlacement = 'top'
           top = targetTop - panelHeight
@@ -351,25 +351,25 @@ export function updatePanelPlacement(targetElem: HTMLElement | null | undefined,
               top = targetTop - panelHeight
             }
             // 如果上面不够放，则向下
-            if (top < marginSize) {
+            if (top < (marginSize - parentWrapperScrollTop)) {
               panelPlacement = 'bottom'
-              top = targetTop + targetHeight
+              top = targetTop + targetHeight - parentWrapperScrollTop
             }
             // 如果下面不够放，则向上（优先）
-            if (top + panelHeight + marginSize > visibleHeight) {
+            if (top + panelHeight + marginSize > (visibleHeight - parentWrapperScrollTop)) {
               panelPlacement = 'top'
-              top = targetTop - panelHeight
+              top = targetTop - panelHeight - parentWrapperScrollTop
             }
           } else {
             // 如果下面不够放，则向上
-            if (top + panelHeight + marginSize > visibleHeight) {
+            if (top + panelHeight + marginSize > (visibleHeight - parentWrapperScrollTop)) {
               panelPlacement = 'top'
-              top = targetTop - panelHeight
+              top = targetTop - panelHeight - parentWrapperScrollTop
             }
             // 如果上面不够放，则向下（优先）
-            if (top < marginSize) {
+            if (top < (marginSize - parentWrapperScrollTop)) {
               panelPlacement = 'bottom'
-              top = targetTop + targetHeight
+              top = targetTop + targetHeight - parentWrapperScrollTop
             }
           }
         }

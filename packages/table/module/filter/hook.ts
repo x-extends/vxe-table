@@ -63,7 +63,6 @@ hooks.add('tableFilterModule', {
         if (!currEl) {
           return nextTick()
         }
-
         const btnRect = currEl.getBoundingClientRect()
         const tableRect = tableEl.getBoundingClientRect()
         let left = 0
@@ -105,11 +104,11 @@ hooks.add('tableFilterModule', {
           panelStyle.zIndex = zIndex
         }
         // 筛选面板是自适应表格高度
-        if (compConf ? !compConf.tableFilterAutoHeight : false) {
+        if (compConf && compConf.tableFilterAutoHeight) {
           maxHeight = 0
         } else {
           if (customMaxHeight) {
-            maxHeight = customMaxHeight > maxHeight ? maxHeight : customMaxHeight
+            maxHeight = maxHeight ? (customMaxHeight > maxHeight ? maxHeight : customMaxHeight) : customMaxHeight
           }
         }
         panelStyle['--vxe-ui-vxe-table-filter-default-max-height'] = maxHeight ? toCssUnit(maxHeight) : 'none'
