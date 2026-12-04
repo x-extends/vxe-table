@@ -124,6 +124,7 @@ export const tableComponenEmits: VxeTableEmits = [
   'cell-area-extension-drag',
   'cell-area-extension-end',
   'cell-area-extension-fill',
+  'cell-area-extension-dblclick',
   'cell-area-selection-all-start',
   'cell-area-selection-all-end',
   'cell-area-arrows-start',
