@@ -311,10 +311,12 @@ export function updatePanelPlacement(targetElem: HTMLElement | null | undefined,
   let top: number | '' = ''
   let bottom: number | '' = ''
   let left = 0
+  let viewportLeft = 0
   let minWidth: number | '' = ''
   let arrowLeft: number | '' = ''
   const stys: Record<string, string> = {}
   if (panelElem && targetElem) {
+    const bodyEl = document.body
     const domEl = document.documentElement
     const parentWrapperEl = getPopupWrapperElement(teleportTo ? getPopupAppendElement(appendTo) : panelElem)
     if (parentWrapperEl) {
@@ -324,23 +326,55 @@ export function updatePanelPlacement(targetElem: HTMLElement | null | undefined,
       const panelHeight = panelElem.offsetHeight
 
       const parentWrapperRect = parentWrapperEl.getBoundingClientRect()
+      const appendElem = teleportTo ? null : getPopupAppendElement(appendTo)
+      const viewportWrapperEl = teleportTo
+        ? parentWrapperEl
+        : appendTo && appendTo !== 'body' && appendElem && appendElem !== bodyEl
+          ? appendElem
+          : getPopupWrapperElement(appendElem) || domEl
+      const viewportWrapperRect =
+        viewportWrapperEl === parentWrapperEl
+          ? parentWrapperRect
+          : viewportWrapperEl.getBoundingClientRect()
       const panelRect = panelElem.getBoundingClientRect()
       const targetRect = targetElem.getBoundingClientRect()
-      const visibleHeight = domEl.clientHeight
-      const visibleWidth = domEl.clientWidth
 
       const parentWrapperScrollLeft = parentWrapperEl.scrollLeft
       const parentWrapperScrollTop = parentWrapperEl.scrollTop
       const parentWrapperOffsetLeft = parentWrapperRect.left
       const parentWrapperOffsetTop = parentWrapperRect.top
+      const isRootWrapper = viewportWrapperEl === domEl
+      const visibleHeight = isRootWrapper
+        ? domEl.clientHeight || bodyEl.clientHeight
+        : viewportWrapperEl.clientHeight || viewportWrapperRect.height || bodyEl.clientHeight
+      const visibleWidth = isRootWrapper
+        ? domEl.clientWidth || bodyEl.clientWidth
+        : viewportWrapperEl.clientWidth || viewportWrapperRect.width || bodyEl.clientWidth
+      const docClientWidth = domEl.clientWidth
+      const docClientHeight = domEl.clientHeight
+      const isFixedPanel = typeof window !== 'undefined' && window.getComputedStyle && panelElem
+        ? window.getComputedStyle(panelElem).position === 'fixed'
+        : false
+      const viewportMinLeft = isRootWrapper ? 0 : viewportWrapperRect.left
+      const viewportMinTop = isRootWrapper ? 0 : viewportWrapperRect.top
+      const viewportMaxLeft = isRootWrapper
+        ? visibleWidth
+        : docClientWidth > 0
+          ? Math.min(viewportMinLeft + visibleWidth, docClientWidth)
+          : viewportMinLeft + visibleWidth
+      const viewportMaxTop = isRootWrapper
+        ? visibleHeight
+        : docClientHeight > 0
+          ? Math.min(viewportMinTop + visibleHeight, docClientHeight)
+          : viewportMinTop + visibleHeight
       const targetLeft = targetRect.left
       const targetTop = targetRect.top
 
       minWidth = targetElem.offsetWidth
 
       if (teleportTo) {
-        left = (defaultLeft || (targetLeft - (panelWidth - targetWidth) / 2)) - parentWrapperScrollLeft
-        top = (defaultTop || (targetTop + targetHeight)) - parentWrapperScrollTop
+        left = defaultLeft || (targetLeft - (panelWidth - targetWidth) / 2)
+        top = defaultTop || (targetTop + targetHeight)
         if (placement === 'top') {
           panelPlacement = 'top'
           top = targetTop - panelHeight
@@ -351,40 +385,43 @@ export function updatePanelPlacement(targetElem: HTMLElement | null | undefined,
               top = targetTop - panelHeight
             }
             // 如果上面不够放，则向下
-            if (top < (marginSize - parentWrapperScrollTop)) {
+            if (top < viewportMinTop + marginSize) {
               panelPlacement = 'bottom'
-              top = targetTop + targetHeight - parentWrapperScrollTop
+              top = targetTop + targetHeight
             }
             // 如果下面不够放，则向上（优先）
-            if (top + panelHeight + marginSize > (visibleHeight - parentWrapperScrollTop)) {
+            if (top + panelHeight + marginSize > viewportMaxTop) {
               panelPlacement = 'top'
-              top = targetTop - panelHeight - parentWrapperScrollTop
+              top = targetTop - panelHeight
             }
           } else {
             // 如果下面不够放，则向上
-            if (top + panelHeight + marginSize > (visibleHeight - parentWrapperScrollTop)) {
+            if (top + panelHeight + marginSize > viewportMaxTop) {
               panelPlacement = 'top'
-              top = targetTop - panelHeight - parentWrapperScrollTop
+              top = targetTop - panelHeight
             }
             // 如果上面不够放，则向下（优先）
-            if (top < (marginSize - parentWrapperScrollTop)) {
+            if (top < viewportMinTop + marginSize) {
               panelPlacement = 'bottom'
-              top = targetTop + targetHeight - parentWrapperScrollTop
+              top = targetTop + targetHeight
             }
           }
         }
         // 如果溢出右边
-        if (left + panelWidth + marginSize > visibleWidth) {
-          left -= left + panelWidth + marginSize - visibleWidth
+        if (left + panelWidth + marginSize > viewportMaxLeft) {
+          left -= left + panelWidth + marginSize - viewportMaxLeft
         }
         // 如果溢出左边
-        if (left < marginSize) {
-          left = marginSize
+        if (left < viewportMinLeft + marginSize) {
+          left = viewportMinLeft + marginSize
         }
 
-        // 偏移
-        top -= parentWrapperOffsetTop
-        left -= parentWrapperOffsetLeft
+        viewportLeft = left
+        // 偏移（fixed 相对视口定位，不扣减容器偏移与滚动量）
+        if (!isFixedPanel) {
+          top -= parentWrapperOffsetTop + parentWrapperScrollTop
+          left -= parentWrapperOffsetLeft + parentWrapperScrollLeft
+        }
       } else {
         if (placement === 'top') {
           panelPlacement = 'top'
@@ -392,9 +429,9 @@ export function updatePanelPlacement(targetElem: HTMLElement | null | undefined,
         } else if (!placement) {
           // 如果下面不够放，则向上
           top = targetHeight
-          if (targetTop + targetHeight + panelHeight + marginSize > visibleHeight) {
+          if (targetTop + targetHeight + panelHeight + marginSize > viewportMaxTop) {
             // 如果上面不够放，则向下（优先）
-            if (targetTop - targetHeight - panelHeight > marginSize) {
+            if (targetTop - panelHeight - marginSize >= viewportMinTop) {
               panelPlacement = 'top'
               top = ''
               bottom = targetHeight
@@ -402,8 +439,13 @@ export function updatePanelPlacement(targetElem: HTMLElement | null | undefined,
           }
         }
         // 是否超出右侧
-        if (panelRect.left + panelRect.width + marginSize > visibleWidth) {
-          left = -(panelRect.left + panelRect.width + marginSize - visibleWidth)
+        const panelOriginLeft = parentWrapperEl !== domEl ? parentWrapperOffsetLeft : targetLeft
+        const effectivePanelWidth = panelWidth || panelRect.width
+        if (panelOriginLeft + effectivePanelWidth + marginSize > viewportMaxLeft) {
+          left = -(panelOriginLeft + effectivePanelWidth + marginSize - viewportMaxLeft)
+          if (panelOriginLeft + left < viewportMinLeft + marginSize) {
+            left = viewportMinLeft + marginSize - panelOriginLeft
+          }
         }
       }
       if (XEUtils.isNumber(top)) {
@@ -420,16 +462,20 @@ export function updatePanelPlacement(targetElem: HTMLElement | null | undefined,
       }
 
       // 箭头
-      if (left === targetLeft) {
+      const arrowRefLeft = teleportTo ? viewportLeft : left
+      if (arrowRefLeft === targetLeft) {
         if (targetWidth <= panelWidth) {
           arrowLeft = targetWidth / 2
         }
-      } else if (left < targetLeft) {
-        if (left + panelWidth > targetLeft + targetWidth) {
-          arrowLeft = targetLeft - left + targetWidth / 2
+      } else if (arrowRefLeft < targetLeft) {
+        if (arrowRefLeft + panelWidth > targetLeft + targetWidth) {
+          arrowLeft = targetLeft - arrowRefLeft + targetWidth / 2
         } else {
-          arrowLeft = targetLeft - left + (panelWidth - (targetLeft - left)) / 2
+          arrowLeft = targetLeft - arrowRefLeft + (panelWidth - (targetLeft - arrowRefLeft)) / 2
         }
+      }
+      if (arrowLeft !== '' && panelWidth > 16) {
+        arrowLeft = Math.max(8, Math.min(panelWidth - 8, arrowLeft))
       }
     }
   }
