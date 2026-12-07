@@ -7,7 +7,7 @@ import { hasEnableConf, isEnableConf } from '../../../ui/src/utils'
 
 import type { TableFilterMethods, TableFilterPrivateMethods, VxeTableDefines } from '../../../../types'
 
-const { renderer, hooks } = VxeUI
+const { renderer, hooks, popperUtils } = VxeUI
 
 const tableFilterMethodKeys: (keyof TableFilterMethods)[] = ['openFilter', 'setFilter', 'clearFilter', 'saveFilter', 'saveFilterByEvent', 'saveFilterPanel', 'saveFilterPanelByEvent', 'resetFilter', 'resetFilterByEvent', 'resetFilterPanel', 'resetFilterPanelByEvent', 'getCheckedFilters', 'updateFilterOptionStatus']
 
@@ -70,7 +70,7 @@ hooks.add('tableFilterModule', {
         let maxHeight = 0
         let panelStyle: Record<string, string | number> = {}
         if (transfer) {
-          const ppObj = updatePanelPlacement(currEl, filterWrapperElem, {
+          const ppObj = (popperUtils ? popperUtils.updatePlacement : updatePanelPlacement)(currEl, filterWrapperElem, {
             defaultPlacement: 'bottom',
             appendTo: '',
             isMinWidth: false,

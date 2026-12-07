@@ -9,7 +9,7 @@ import type { VxeTableConstructor, VxeTablePrivateMethods, VxeTableDefines, VxeC
 
 const { warnLog, errLog } = createComponentLog('table')
 
-const { getI18n, formats, renderer } = VxeUI
+const { getI18n, formats, renderer, permission } = VxeUI
 
 export class ColumnInfo {
   /* eslint-disable @typescript-eslint/no-use-before-define */
@@ -21,11 +21,14 @@ export class ColumnInfo {
 
     const { computeRendererOpts, computeTreeOpts } = $xeTable.getComputeMaps()
 
-    const { type, field, width, visible, fixed, align, headerAlign, footerAlign, aggFunc, formatter, filterMultiple, cellRender, editRender, filterRender } = colConfs
+    const { type, field, width, visible, permissionCode, fixed, align, headerAlign, footerAlign, aggFunc, formatter, filterMultiple, cellRender, editRender, filterRender } = colConfs
 
     const colId = colConfs.colId || XEUtils.uniqueId('col_')
 
-    const defaultVisible = XEUtils.isBoolean(visible) ? visible : true
+    /**
+     * 如果使用自定义的 visible 则优先级最高，否则检查权限码
+     */
+    const defaultVisible = XEUtils.isBoolean(visible) ? visible : (permissionCode ? permission.checkVisible(permissionCode) : true)
     const defaultRenderWidth = width && isPx(width) && width !== 'auto' ? Math.max(0, XEUtils.toInteger(width)) : 0
 
     const rendererOpts = computeRendererOpts.value
@@ -137,6 +140,9 @@ export class ColumnInfo {
 
       // 自定义参数
       params: colConfs.params,
+
+      permissionCode: colConfs.permissionCode,
+
       // 渲染属性
       id: colId,
       parentId: null,

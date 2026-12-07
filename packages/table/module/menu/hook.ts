@@ -3,6 +3,7 @@ import XEUtils from 'xe-utils'
 import { VxeUI } from '@vxe-ui/core'
 import { getDomNode, getAbsolutePos, getEventTargetNode, toCssUnit } from '../../../ui/src/dom'
 import { isEnableConf, hasChildrenList, hasEnableConf } from '../../../ui/src/utils'
+import { isMenuDisabled } from './util'
 
 import type { VxeComponentStyleType } from 'vxe-pc-ui'
 import type { TableMenuMethods, TableMenuPrivateMethods } from '../../../../types'
@@ -67,6 +68,7 @@ hooks.add('tableMenuModule', {
                 if (width) {
                   ctxStyle['--vxe-ui-table-menu-item-width'] = toCssUnit(width)
                 }
+
                 Object.assign(ctxMenuStore, {
                   visible: true,
                   list: options,
@@ -306,7 +308,7 @@ hooks.add('tableMenuModule', {
         const $xeGantt = $xeTable.xeGantt
 
         // 如果一级菜单有配置 code 则允许点击，否则不能点击
-        if (!menu.loading && !menu.disabled && (menu.code || !menu.children || !menu.children.length)) {
+        if (!menu.loading && !isMenuDisabled(menu) && (menu.code || !menu.children || !menu.children.length)) {
           const gMenuOpts = menus.get(menu.code)
           const params = Object.assign({}, internalData._currMenuParams, { menu, $table: $xeTable, $grid: $xeGrid, $gantt: $xeGantt, $event: evnt })
           const tmMethod = gMenuOpts ? gMenuOpts.tableMenuMethod || gMenuOpts.menuMethod : null

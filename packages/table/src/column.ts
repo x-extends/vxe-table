@@ -141,6 +141,9 @@ export const columnProps = {
   // 从剪贴板赋值到单元格
   pasteMethod: Function as PropType<VxeColumnPropTypes.PasteMethod>,
 
+  // 权限码
+  permissionCode: String as PropType<VxeColumnPropTypes.PermissionCode>,
+
   // 额外的参数
   params: Object as PropType<VxeColumnPropTypes.Params>
 }

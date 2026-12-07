@@ -11,7 +11,7 @@ import type { VxeTableDefines, VxeTablePrivateMethods, VxeTableConstructor, VxeT
 
 const { errLog } = createComponentLog('table')
 
-const { getI18n, getIcon, renderEmptyElement } = VxeUI
+const { getI18n, getIcon, permission, renderEmptyElement } = VxeUI
 
 export function createInternalData(): TableCustomPanelInternalData {
   return {
@@ -788,7 +788,8 @@ export default /* define-vxe-component start */ defineVxeComponent({
         isCustomStatus
       }
       XEUtils.eachTree(customColumnList, (column, index, items, path, parentItem) => {
-        const isVisible = visibleMethod ? visibleMethod({ $table: $xeTable, column }) : true
+        const { permissionCode } = column
+        const isVisible = (!permissionCode || permission.checkVisible(permissionCode)) && (visibleMethod ? visibleMethod({ $table: $xeTable, column }) : true)
         if (isVisible) {
           const isChecked = column.renderVisible
           const isIndeterminate = column.halfVisible
@@ -1211,7 +1212,8 @@ export default /* define-vxe-component start */ defineVxeComponent({
 
       const trVNs: VNode[] = []
       XEUtils.eachTree(customColumnList, (column, index, items, path, parentItem) => {
-        const isVisible = visibleMethod ? visibleMethod({ $table: $xeTable, column }) : true
+        const { permissionCode } = column
+        const isVisible = (!permissionCode || permission.checkVisible(permissionCode)) && (visibleMethod ? visibleMethod({ $table: $xeTable, column }) : true)
         if (isVisible) {
           // 默认继承调整宽度
           let customMinWidth = 0
