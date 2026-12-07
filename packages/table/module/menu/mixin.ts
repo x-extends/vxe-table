@@ -3,13 +3,14 @@ import { VxeUI } from '@vxe-ui/core'
 import { getDomNode, getAbsolutePos, getEventTargetNode, toCssUnit } from '../../../ui/src/dom'
 import { isEnableConf, hasChildrenList, hasEnableConf } from '../../../ui/src/utils'
 import { createComponentLog } from '../../../ui/src/log'
+import { isMenuDisabled } from './util'
 
 import type { VxeComponentStyleType } from 'vxe-pc-ui'
 import type { VxeTableConstructor, VxeTablePrivateMethods, TableInternalData, TableReactData, VxeTableDefines } from '../../../../types'
 
 const { warnLog } = createComponentLog('table')
 
-const { menus, globalEvents, GLOBAL_EVENT_KEYS } = VxeUI
+const { menus, permission, globalEvents, GLOBAL_EVENT_KEYS } = VxeUI
 
 export default {
   methods: {
@@ -208,9 +209,51 @@ export default {
                 if (width) {
                   ctxStyle['--vxe-ui-table-menu-item-width'] = toCssUnit(width)
                 }
+
+                // 根据菜单权限生成菜单列表
+                const menuOpts: VxeTableDefines.MenuFirstOption[][] = []
+                options.forEach(list => {
+                  const firstList: VxeTableDefines.MenuFirstOption[] = []
+                  list.forEach(firstItem => {
+                    const { visible, permissionCode, children } = firstItem
+                    if (visible === false) {
+                      return
+                    }
+                    let isDisabled = false
+                    if (permissionCode) {
+                      if (!permission.checkVisible(permissionCode)) {
+                        return
+                      }
+                      isDisabled = permission.checkDisable(permissionCode)
+                    }
+                    const childList: VxeTableDefines.MenuChildOption[] = []
+                    if (children) {
+                      children.forEach(childItem => {
+                        const { visible, permissionCode } = childItem
+                        if (visible === false) {
+                          return
+                        }
+                        let isDisabled = false
+                        if (permissionCode) {
+                          if (!permission.checkVisible(permissionCode)) {
+                            return
+                          }
+                          isDisabled = permission.checkDisable(permissionCode)
+                        }
+                        childItem._disabled = isDisabled
+                        childList.push(childItem)
+                      })
+                    }
+                    firstItem._disabled = isDisabled
+                    firstItem._childList = childList
+                    firstList.push(firstItem)
+                  })
+                  menuOpts.push(firstList)
+                })
+
                 Object.assign(ctxMenuStore, {
                   visible: true,
-                  list: options,
+                  list: menuOpts,
                   selected: null,
                   selectChild: null,
                   showChild: false,
@@ -316,7 +359,7 @@ export default {
       const internalData = $xeTable as unknown as TableInternalData
 
       // 如果一级菜单有配置 code 则允许点击，否则不能点击
-      if (!menu.loading && !menu.disabled && (menu.code || !menu.children || !menu.children.length)) {
+      if (!menu.loading && !isMenuDisabled(menu) && (menu.code || !menu.children || !menu.children.length)) {
         const gMenuOpts = menus.get(menu.code)
         const params = Object.assign({}, internalData._currMenuParams, { menu, $table: $xeTable, $grid: $xeGrid, $gantt: $xeGantt, $event: evnt })
         const tmMethod = gMenuOpts ? gMenuOpts.tableMenuMethod || gMenuOpts.menuMethod : null

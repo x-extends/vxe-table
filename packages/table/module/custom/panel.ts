@@ -11,7 +11,7 @@ import type { VxeButtonDefines, VxeRadioGroupDefines } from 'vxe-pc-ui'
 
 const { errLog } = createComponentLog('table')
 
-const { getI18n, getIcon, renderEmptyElement } = VxeUI
+const { getI18n, getIcon, permission, renderEmptyElement } = VxeUI
 
 function showDropTip($xeTableCustomPanel: VxeTableCustomPanelConstructor, evnt: DragEvent | MouseEvent, optEl: HTMLElement | null, showLine: boolean, dragPos: string) {
   const customPanelInternalData = $xeTableCustomPanel.internalData
@@ -894,7 +894,8 @@ export default /* define-vxe-component start */ defineVxeComponent({
         isCustomStatus
       }
       XEUtils.eachTree(customColumnList, (column, index, items, path, parentItem) => {
-        const isVisible = visibleMethod ? visibleMethod({ $table: $xeTable, column }) : true
+        const { permissionCode } = column
+        const isVisible = (!permissionCode || permission.checkVisible(permissionCode)) && (visibleMethod ? visibleMethod({ $table: $xeTable, column }) : true)
         if (isVisible) {
           const isChecked = column.renderVisible
           const isIndeterminate = column.halfVisible
@@ -1378,7 +1379,8 @@ export default /* define-vxe-component start */ defineVxeComponent({
 
       const trVNs: VNode[] = []
       XEUtils.eachTree(customColumnList, (column, index, items, path, parentItem) => {
-        const isVisible = visibleMethod ? visibleMethod({ $table: $xeTable, column }) : true
+        const { permissionCode } = column
+        const isVisible = (!permissionCode || permission.checkVisible(permissionCode)) && (visibleMethod ? visibleMethod({ $table: $xeTable, column }) : true)
         if (isVisible) {
           // 默认继承调整宽度
           let customMinWidth = 0

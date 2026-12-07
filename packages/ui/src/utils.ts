@@ -18,8 +18,8 @@ export function hasEnableConf(conf: any, opts: any): boolean {
   return opts && (conf ? opts.enabled !== false : opts.enabled)
 }
 
-export function isEmptyValue(cellValue: any) {
-  return cellValue === null || cellValue === undefined || cellValue === ''
+export function isEmptyValue(cellValue: any): cellValue is null | undefined | '' {
+  return eqEmptyValue(cellValue)
 }
 
 export function parseFile(file: File) {
@@ -57,7 +57,7 @@ export function formatText(value: any, placeholder?: any) {
 /**
  * 判断值为：'' | null | undefined 时都属于空值
  */
-export function eqEmptyValue(cellValue: any) {
+export function eqEmptyValue(cellValue: any): cellValue is null | undefined | '' {
   return cellValue === '' || XEUtils.eqNull(cellValue)
 }
 

@@ -261,6 +261,10 @@ export function wheelScrollTopTo(diffNum: number, cb: (progress: number) => void
   })
 }
 
+/**
+ * 已废弃
+ * @deprecated
+ */
 interface PanelPlacementOptions {
   defaultTop?: number
   defaultLeft?: number
@@ -273,18 +277,16 @@ interface PanelPlacementOptions {
 }
 
 /**
- * 通用定位计算
+ * 已废弃
+ * @deprecated
  */
 export function updatePanelPlacement(targetElem: HTMLElement | null | undefined, panelElem: HTMLElement | null | undefined, options: PanelPlacementOptions) {
-  const { defaultTop, defaultLeft, placement, defaultPlacement, appendTo, teleportTo, marginSize, isMinWidth } = Object.assign(
-    {
-      appendTo: '',
-      teleportTo: false,
-      marginSize: 18,
-      isMinWidth: true
-    },
-    options
-  )
+  const { defaultTop, defaultLeft, placement, defaultPlacement, appendTo, teleportTo, marginSize, isMinWidth } = Object.assign({
+    appendTo: '',
+    teleportTo: false,
+    marginSize: 18,
+    isMinWidth: true
+  }, options)
   let panelPlacement: 'top' | 'bottom' = 'bottom'
   let top: number | '' = ''
   let bottom: number | '' = ''
@@ -311,8 +313,8 @@ export function updatePanelPlacement(targetElem: HTMLElement | null | undefined,
       const parentWrapperScrollTop = parentWrapperEl.scrollTop
       const parentWrapperOffsetLeft = parentWrapperRect.left
       const parentWrapperOffsetTop = parentWrapperRect.top
-      const targetLeft = targetRect.left
-      const targetTop = targetRect.top
+      const targetLeft = targetRect.left - parentWrapperOffsetLeft
+      const targetTop = targetRect.top - parentWrapperOffsetTop
 
       minWidth = targetElem.offsetWidth
 
@@ -353,16 +355,12 @@ export function updatePanelPlacement(targetElem: HTMLElement | null | undefined,
         }
         // 如果溢出右边
         if (left + panelWidth + marginSize > visibleWidth) {
-          left -= left + panelWidth + marginSize - visibleWidth
+          left = visibleWidth - panelWidth - marginSize
         }
         // 如果溢出左边
         if (left < marginSize) {
           left = marginSize
         }
-
-        // 偏移
-        top -= parentWrapperOffsetTop
-        left -= parentWrapperOffsetLeft
       } else {
         if (placement === 'top') {
           panelPlacement = 'top'
@@ -398,17 +396,16 @@ export function updatePanelPlacement(targetElem: HTMLElement | null | undefined,
       }
 
       // 箭头
-      if (left === targetLeft) {
-        if (targetWidth <= panelWidth) {
-          arrowLeft = targetWidth / 2
-        }
-      } else if (left < targetLeft) {
-        if (left + panelWidth > targetLeft + targetWidth) {
-          arrowLeft = targetLeft - left + targetWidth / 2
-        } else {
-          arrowLeft = targetLeft - left + (panelWidth - (targetLeft - left)) / 2
-        }
+      const panelViewportLeft = teleportTo ? parentWrapperOffsetLeft + left : panelRect.left + left
+      let arrowLeftValue = targetRect.left + targetWidth / 2 - panelViewportLeft
+      // 限制箭头不溢出 panel
+      if (panelWidth > 0) {
+        const arrowHalf = 5
+        const minArrow = arrowHalf
+        const maxArrow = panelWidth - arrowHalf
+        arrowLeftValue = Math.max(minArrow, Math.min(maxArrow, arrowLeftValue))
       }
+      arrowLeft = arrowLeftValue
     }
   }
   return {
@@ -421,20 +418,44 @@ export function updatePanelPlacement(targetElem: HTMLElement | null | undefined,
   }
 }
 
+/**
+ * 已废弃
+ * @deprecated
+ */
 export function getPopupWrapperElement(panelElem: HTMLElement | null | undefined) {
   if (!panelElem) {
     return null
   }
-  const bodyEl = document.body
+  const doc = panelElem.ownerDocument
+  const bodyEl = doc.body
   const parentEl = panelElem.parentElement
-  return (parentEl === bodyEl ? document.documentElement : parentEl) || null
+
+  // panel 直接挂在 body 下：返回 body，走原生视口坐标
+  if (parentEl === bodyEl) {
+    return bodyEl
+  }
+
+  if (parentEl === doc.documentElement) {
+    return bodyEl
+  }
+
+  // 普通容器：返回父节点本身，由它决定定位上下文
+  return parentEl || null
 }
 
+/**
+ * 已废弃
+ * @deprecated
+ */
 export function getPopupContainer(appendTo: string | HTMLElement | ((params: any) => string | HTMLElement) | undefined) {
   const selectElem = appendTo && XEUtils.isFunction(appendTo) ? appendTo({}) : appendTo
   return selectElem || 'body'
 }
 
+/**
+ * 已废弃
+ * @deprecated
+ */
 export function getPopupAppendElement(appendTo: string | HTMLElement | ((params: any) => string | HTMLElement) | undefined) {
   const selectElem = getPopupContainer(appendTo)
   if (XEUtils.isString(selectElem)) {

@@ -34,6 +34,10 @@ function getLabelFormatDate(value: any, props: any) {
   return getFormatDate(value, props, getI18n(`vxe.input.date.labelFormat.${props.type || 'date'}`))
 }
 
+function isEmptFilterOption (checkedValue: any) {
+  return XEUtils.isArray(checkedValue) ? !checkedValue.length : isEmptyValue(checkedValue)
+}
+
 /**
  * 已废弃
  * @deprecated
@@ -97,6 +101,11 @@ function getCellEditFilterProps(renderOpts: VxeGlobalRendererHandles.RenderTable
 
 function isImmediateCell(renderOpts: VxeColumnPropTypes.EditRender, params: any) {
   return params.$type === 'cell' || getInputImmediateModel(renderOpts)
+}
+
+function getFilterMatchVals(option: VxeTableDefines.FilterOption) {
+  const matchVals = option.data ? (XEUtils.isArray(option.data) ? option.data : (XEUtils.isString(option.data) ? option.data.split(',') : [option.data])) : []
+  return matchVals
 }
 
 function getCellLabelVNs(
@@ -301,10 +310,10 @@ function getFilterOns(renderOpts: VxeGlobalRendererHandles.RenderTableFilterOpti
       option.data = value
     },
     change() {
-      updateFilterChangeOption(params, !isEmptyValue(option.data), option)
+      updateFilterChangeOption(params, !isEmptFilterOption(option.data), option)
     },
     blur() {
-      updateFilterChangeOption(params, !isEmptyValue(option.data), option)
+      updateFilterChangeOption(params, !isEmptFilterOption(option.data), option)
     }
   })
 }
@@ -321,10 +330,10 @@ function getFloatingFilterOns(renderOpts: VxeGlobalRendererHandles.RenderTableFi
           option.data = value
         },
         change() {
-          updateFilterChangeOption(params, !isEmptyValue(option.data), option)
+          updateFilterChangeOption(params, !isEmptFilterOption(option.data), option)
         },
         clear() {
-          updateFilterChangeOption(params, !isEmptyValue(option.data), option)
+          updateFilterChangeOption(params, !isEmptFilterOption(option.data), option)
           saveFilterEvent(params)
         },
         blur() {
@@ -334,11 +343,11 @@ function getFloatingFilterOns(renderOpts: VxeGlobalRendererHandles.RenderTableFi
       renderOpts.name === 'VxeNumberInput'
         ? {
             [getOnName('plus-number')]() {
-              updateFilterChangeOption(params, !isEmptyValue(option.data), option)
+              updateFilterChangeOption(params, !isEmptFilterOption(option.data), option)
               saveFilterEvent(params)
             },
             [getOnName('minus-number')]() {
-              updateFilterChangeOption(params, !isEmptyValue(option.data), option)
+              updateFilterChangeOption(params, !isEmptFilterOption(option.data), option)
               saveFilterEvent(params)
             }
           }
@@ -351,11 +360,11 @@ function getFloatingFilterOns(renderOpts: VxeGlobalRendererHandles.RenderTableFi
       option.data = value
     },
     clear() {
-      updateFilterChangeOption(params, !isEmptyValue(option.data), option)
+      updateFilterChangeOption(params, !isEmptFilterOption(option.data), option)
       $table.saveFilterByEvent(new Event('change'), column)
     },
     change() {
-      updateFilterChangeOption(params, !isEmptyValue(option.data), option)
+      updateFilterChangeOption(params, !isEmptFilterOption(option.data), option)
       $table.saveFilterByEvent(new Event('change'), column)
     }
   })
@@ -662,18 +671,38 @@ function oldFilterRender(h: CreateElement, renderOpts: VxeGlobalRendererHandles.
   })
 }
 
-function handleFilterMethod({ option, row, column }: any) {
+function handleFilterMethod(params: VxeGlobalRendererHandles.TableFilterMethodParams) {
+  const { option, row, column } = params
   const { data } = option
   const cellValue = XEUtils.get(row, column.field)
   /* eslint-disable eqeqeq */
   return cellValue == data
 }
 
-function handleInputFilterMethod({ option, row, column }: any) {
+function handleInputFilterMethod(params: VxeGlobalRendererHandles.TableFilterMethodParams) {
+  const { option, row, column } = params
   const { data } = option
   const cellValue = XEUtils.get(row, column.field)
-  /* eslint-disable eqeqeq */
-  return XEUtils.toValueString(cellValue).indexOf(data) > -1
+  return XEUtils.toValueString(cellValue).toLowerCase().indexOf(`${data}`.toLowerCase()) > -1
+}
+
+function handleMultipleFilterMethod (params: VxeGlobalRendererHandles.TableFilterMethodParams): boolean {
+  const { $table, option, row, column } = params
+  const matchVals = getFilterMatchVals(option)
+  const { cellResult } = $table.effectCellData(row, column, {
+    key: 'filter_method',
+    isChanged({ oldValue, cellValue }) {
+      return oldValue && oldValue[0] === cellValue && oldValue[2] === matchVals
+    },
+    setValue({ cellValue }) {
+      return [cellValue, matchVals]
+    },
+    getResult({ cellValue }) {
+      const cellVals = cellValue ? (XEUtils.isArray(cellValue) ? cellValue : [cellValue]) : []
+      return cellVals.some(cellValue => matchVals.includes(cellValue))
+    }
+  })
+  return cellResult
 }
 
 function nativeSelectEditRender(h: CreateElement, renderOpts: VxeGlobalRendererHandles.RenderTableEditOptions, params: any) {
@@ -1256,7 +1285,7 @@ renderer.mixin({
     createTableFilterOptions: defaultFilterOptions,
     renderTableFilter: defaultFilterRender,
     renderTableFloatingFilter: defaultFloatingFilterRender,
-    tableFilterDefaultMethod: handleFilterMethod
+    tableFilterDefaultMethod: handleMultipleFilterMethod
   },
   VxeDateRangePicker: {
     tableAutoFocus: true,
@@ -1370,6 +1399,22 @@ renderer.mixin({
         cellLabel = `${startValue} ~ ${endValue}`
       }
       return getCellLabelVNs(h, renderOpts, params, cellLabel)
+    },
+    tableFilterResetMethod ({ options }) {
+      options.forEach(option => {
+        option.data = []
+      })
+    },
+    createTableFilterOptions: defaultFilterOptions,
+    renderTableFilter: defaultFilterRender,
+    renderTableFloatingFilter: defaultFloatingFilterRender,
+    tableFilterMethod ({ option, row, column }) {
+      const matchVals = getFilterMatchVals(option)
+      const cellValue = XEUtils.get(row, column.field)
+      const cellDate = XEUtils.toStringDate(cellValue)
+      const startDate = XEUtils.toStringDate(matchVals[0])
+      const endDate = XEUtils.toStringDate(matchVals[1])
+      return cellDate >= startDate && cellDate <= endDate
     }
   },
   VxeTextarea: {
@@ -1449,7 +1494,7 @@ renderer.mixin({
     tableCellFormatter: handleFormatSelect,
     tableCellCopyMethod: handleFormatSelect,
     tableCellPasteMethod: handleSetSelectValue,
-    tableFilterDefaultMethod: handleFilterMethod,
+    tableFilterDefaultMethod: handleMultipleFilterMethod,
     tableExportMethod: handleExportSelectMethod
   },
   VxeText: {
@@ -1553,7 +1598,30 @@ renderer.mixin({
     tableCellPasteMethod: handleSetTreeSelectValue,
     tableExportMethod (params) {
       return handleExportTreeSelectMethod(params, getConfig().treeSelect.optionProps)
-    }
+    },
+    createTableFilterOptions: defaultFilterOptions,
+    renderTableFilter(h, renderOpts, renderParams) {
+      const { column } = renderParams
+      const { options, optionProps } = renderOpts
+      return column.filters.map((option, oIndex) => {
+        const optionValue = option.data
+        return h(getDefaultComponent(renderOpts), {
+          key: oIndex,
+          props: getCellEditFilterProps(renderOpts, renderParams, optionValue, { options, optionProps }),
+          on: getFilterOns(renderOpts, renderParams, option)
+        })
+      })
+    },
+    renderTableFloatingFilter(h, renderOpts, renderParams) {
+      const { option } = renderParams
+      const { options, optionProps } = renderOpts
+      const optionValue = option.data
+      return h(getDefaultComponent(renderOpts), {
+        props: getCellEditFilterProps(renderOpts, renderParams, optionValue, { options, optionProps }),
+        on: getFloatingFilterOns(renderOpts, renderParams, option)
+      })
+    },
+    tableFilterDefaultMethod: handleMultipleFilterMethod
   },
   /**
    * 已废弃，被 FormatTreeSelect 替换

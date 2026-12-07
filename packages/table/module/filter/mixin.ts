@@ -6,7 +6,7 @@ import { hasEnableConf, isEnableConf } from '../../../ui/src/utils'
 
 import type { VxeTableConstructor, VxeTableDefines, TableReactData, TableInternalData, VxeColumnPropTypes, VxeTablePrivateMethods } from '../../../../types'
 
-const { renderer } = VxeUI
+const { renderer, popperUtils } = VxeUI
 
 const sourceType = 'table'
 
@@ -68,7 +68,7 @@ function updatePopupStyle($xeTable: VxeTableConstructor & VxeTablePrivateMethods
     let maxHeight = 0
     let panelStyle: Record<string, string | number> = {}
     if (transfer) {
-      const ppObj = updatePanelPlacement(currEl, filterWrapperElem, {
+      const ppObj = (popperUtils ? popperUtils.updatePlacement : updatePanelPlacement)(currEl, filterWrapperElem, {
         defaultPlacement: 'bottom',
         appendTo: '',
         isMinWidth: false,
