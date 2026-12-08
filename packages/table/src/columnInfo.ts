@@ -27,7 +27,16 @@ export class ColumnInfo {
      * 如果使用自定义的 visible 则优先级最高，否则检查权限码
      */
     const defaultVisible = XEUtils.isBoolean(visible) ? visible : (permissionCode ? permission.checkVisible(permissionCode) : true)
-    const defaultRenderWidth = width && isPx(width) && width !== 'auto' ? Math.max(0, XEUtils.toInteger(width)) : 0
+
+    // 默认宽度
+    let defaultRenderWidth = 0
+    if (width) {
+      if (width === 'auto') {
+        defaultRenderWidth = 20
+      } else if (isPx(width)) {
+        defaultRenderWidth = Math.max(0, XEUtils.toInteger(width))
+      }
+    }
 
     const rendererOpts = $xeTable.computeRendererOpts
     const flCompConf = filterRender && isEnableConf(filterRender) && filterRender.name ? rendererOpts[filterRender.name] || renderer.get(filterRender.name) : null
