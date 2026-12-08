@@ -515,8 +515,8 @@ $btnThemeList: (
     position: absolute;
     right: -1px;
     bottom: -1px;
-    width: 7px;
-    height: 7px;
+    width: var(--vxe-ui-table-cell-main-area-extension-button-width);
+    height: var(--vxe-ui-table-cell-main-area-extension-button-height);
     border-style: solid;
     border-color: var(--vxe-ui-table-cell-main-area-extension-border-color);
     border-width: 1px 0 0 1px;
@@ -1922,9 +1922,15 @@ $btnThemeList: (
 
   // 单选框和复选框
   .vxe-cell--radio {
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
     @include baseMixin.createRadioIcon();
   }
   .vxe-cell--checkbox {
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
     @include baseMixin.createCheckboxIcon();
   }
 

@@ -1,6 +1,6 @@
 {
   "name": "vxe-table",
-  "version": "4.24.11",
+  "version": "4.24.12",
   "description": "A PC-end table component based on Vxe UI, supporting copy-paste, data pivot table, and high-performance virtual list table solution.",
   "scripts": {
     "update": "npm install --legacy-peer-deps",
@@ -61,7 +61,7 @@
     "typescript": "~5.9.3",
     "vue": "3.4.27",
     "vue-router": "~4.5.1",
-    "vxe-pc-ui": "4.21.19"
+    "vxe-pc-ui": "4.21.21"
   },
   "allowScripts": {
     "esbuild": true,

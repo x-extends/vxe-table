@@ -7,13 +7,12 @@
     cursor: pointer;
   }
   .vxe-checkbox--icon {
-    font-size: 1.22em;
+    font-size: 1.12em;
     @include createAnimationTransition(all, 0.2s);
   }
   .vxe-checkbox--icon {
     color: var(--vxe-ui-input-border-color);
     vertical-align: middle;
-    font-weight: 700;
     user-select: none;
   }
   &.is--checked,
@@ -54,14 +53,13 @@
     cursor: pointer;
   }
   .vxe-radio--icon {
-    font-size: 1.26em;
+    font-size: 1.12em;
     @include createAnimationTransition(all, 0.2s);
   }
   .vxe-radio--icon {
     color: var(--vxe-ui-input-border-color);
     border-radius: 50%;
     vertical-align: middle;
-    font-weight: 700;
     user-select: none;
   }
   &.is--checked {
