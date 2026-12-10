@@ -100,11 +100,15 @@ const setCustomStorageMap = ($xeTable: VxeTableConstructor, id: any, data: any) 
   if (customStoreDB) {
     return customStoreDB.updateById(id, data)
   }
-  const version = getConfig().version
-  const rest = XEUtils.toStringJSON(localStorage.getItem(customStorageKey) || '')
-  const maps = rest && rest._v === version ? rest : { _v: version }
-  maps[id] = data || undefined
-  localStorage.setItem(customStorageKey, XEUtils.toJSONString(maps))
+  try {
+    const version = getConfig().version
+    const rest = XEUtils.toStringJSON(localStorage.getItem(customStorageKey) || '')
+    const maps = rest && rest._v === version ? rest : { _v: version }
+    maps[id] = data || undefined
+    localStorage.setItem(customStorageKey, XEUtils.toJSONString(maps))
+  } catch (e) {
+    console.error(e)
+  }
   return Promise.resolve()
 }
 
@@ -1185,7 +1189,7 @@ function updateStyle($xeTable: VxeTableConstructor & VxeTablePrivateMethods) {
 
   const { mouseConfig } = props
   const { isGroup, tableColumn, overflowX, scrollbarWidth, overflowY, scrollbarHeight, scrollXWidth, columnStore, editStore, isColLoading } = reactData
-  const { visibleColumn, tableHeight, elemStore, currentRow, customHeight, customMinHeight, customMaxHeight, tHeaderHeight, tFooterHeight } = internalData
+  const { visibleColumn, tableHeight, elemStore, currentRowId, currentRowObj, customHeight, customMinHeight, customMaxHeight, tHeaderHeight, tFooterHeight } = internalData
   const $xeGanttView = internalData.xeGanttView
   const el = $xeTable.$refs.refElem as HTMLDivElement
   if (!el || (internalData.tBodyHeight && !el.clientHeight)) {
@@ -1471,8 +1475,8 @@ function updateStyle($xeTable: VxeTableConstructor & VxeTablePrivateMethods) {
       }
     })
   })
-  if (currentRow) {
-    $xeTable.setCurrentRow(currentRow)
+  if (currentRowId && currentRowObj) {
+    $xeTable.setCurrentRow(currentRowObj)
   }
   if (hasEnableConf(mouseConfig, mouseOpts) && mouseOpts.selected && editStore.selected.row && editStore.selected.column) {
     $xeTable.addCellSelectedClass()
@@ -1640,11 +1644,13 @@ function handleCheckboxReserveRow($xeTable: VxeTableConstructor & VxeTablePrivat
 
 function handleCheckedRadioRow($xeTable: VxeTableConstructor & VxeTablePrivateMethods, row: any, isForce: boolean) {
   const reactData = $xeTable as unknown as TableReactData
+  const internalData = $xeTable as unknown as TableInternalData
 
   const radioOpts = $xeTable.computeRadioOpts
   const { checkMethod } = radioOpts
   if (row && (isForce || !checkMethod || checkMethod({ $table: $xeTable, row }))) {
-    reactData.selectRadioRow = row
+    internalData.selectRadioRowObj = row
+    reactData.selectRadioRowId = getRowid($xeTable, row)
     handleRadioReserveRow($xeTable, row)
   }
   return $xeTable.$nextTick()
@@ -1837,15 +1843,16 @@ function handleReserveStatus($xeTable: VxeTableConstructor & VxeTablePrivateMeth
   const internalData = $xeTable as unknown as TableInternalData
 
   const { treeConfig } = props
-  const { expandColumn, selectRadioRow } = reactData
-  const { fullDataRowIdData, fullAllDataRowIdData, radioReserveRow, selectCheckboxMaps, treeExpandedMaps, rowExpandedMaps, currentRow } = internalData
+  const { expandColumn, selectRadioRowId } = reactData
+  const { fullDataRowIdData, fullAllDataRowIdData, radioReserveRow, selectCheckboxMaps, treeExpandedMaps, rowExpandedMaps, currentRowId, currentRowObj } = internalData
   const expandOpts = $xeTable.computeExpandOpts
   const treeOpts = $xeTable.computeTreeOpts
   const radioOpts = $xeTable.computeRadioOpts
   const checkboxOpts = $xeTable.computeCheckboxOpts
   // 单选框
-  if (selectRadioRow && !fullAllDataRowIdData[getRowid($xeTable, selectRadioRow)]) {
-    reactData.selectRadioRow = null // 刷新单选行状态
+  if (selectRadioRowId && !fullAllDataRowIdData[selectRadioRowId]) {
+    reactData.selectRadioRowId = null // 刷新单选行状态
+    internalData.selectRadioRowObj = null
   }
   // 还原保留选中状态
   if (radioOpts.reserve && radioReserveRow) {
@@ -1861,8 +1868,9 @@ function handleReserveStatus($xeTable: VxeTableConstructor & VxeTablePrivateMeth
   if (checkboxOpts.reserve) {
     handleCheckedCheckboxRow($xeTable, handleReserveRow($xeTable, internalData.checkboxReserveRowMap), true, true)
   }
-  if (currentRow && !fullAllDataRowIdData[getRowid($xeTable, currentRow)]) {
-    internalData.currentRow = null // 刷新当前行状态
+  if ((currentRowId && currentRowObj) && !fullAllDataRowIdData[currentRowId]) {
+    internalData.currentRowObj = null // 刷新当前行状态
+    internalData.currentRowId = null
   }
   // 行展开
   internalData.rowExpandedMaps = expandColumn ? getRecoverRowMaps($xeTable, rowExpandedMaps) : {} // 刷新行展开状态
@@ -2148,7 +2156,10 @@ function calculateMergerOffsetIndex(list: any[], mergeMaps: Record<string, VxeTa
         mcIndex = -1
       }
     }
-    mergeMaps[mKey] = offsetItem
+    mergeMaps[mKey] = {
+      startIndex: offsetItem.startIndex,
+      endIndex: offsetItem.endIndex
+    }
   }
 }
 
@@ -2930,15 +2941,18 @@ function clearCrossTableDragStatus($xeTable: VxeTableConstructor & VxeTablePriva
 
 function clearDragStatus($xeTable: VxeTableConstructor & VxeTablePrivateMethods) {
   const reactData = $xeTable as unknown as TableReactData
+  const internalData = $xeTable as unknown as TableInternalData
 
-  const { dragRow, dragCol } = reactData
-  if (dragRow || dragCol) {
+  const { dragRowId, dragColId } = reactData
+  if (dragRowId || dragColId) {
     clearColDropOrigin($xeTable)
     clearRowDropOrigin($xeTable)
     hideDropTip($xeTable)
     clearCrossTableDragStatus($xeTable)
-    reactData.dragRow = null
-    reactData.dragCol = null
+    reactData.dragRowId = null
+    internalData.dragRowlObj = null
+    reactData.dragColId = null
+    internalData.dragColObj = null
   }
 }
 
@@ -2977,11 +2991,12 @@ function updateRowDropOrigin($xeTable: VxeTableConstructor & VxeTablePrivateMeth
 }
 
 function updateRowDropTipContent($xeTable: VxeTableConstructor & VxeTablePrivateMethods, tdEl: HTMLElement) {
-  const reactData = $xeTable as unknown as TableReactData
   const props = $xeTable
+  const reactData = $xeTable as unknown as TableReactData
+  const internalData = $xeTable as unknown as TableInternalData
 
   const { dragConfig } = props
-  const { dragRow } = reactData
+  const { dragRowlObj } = internalData
   const rowDragOpts = $xeTable.computeRowDragOpts
   const { tooltipMethod } = rowDragOpts
   const rTooltipMethod = tooltipMethod || (dragConfig ? dragConfig.rowTooltipMethod : null)
@@ -2989,7 +3004,7 @@ function updateRowDropTipContent($xeTable: VxeTableConstructor & VxeTablePrivate
   if (rTooltipMethod) {
     const rtParams = {
       $table: $xeTable,
-      row: dragRow
+      row: dragRowlObj
     }
     tipContent = `${rTooltipMethod(rtParams) || ''}`
   } else {
@@ -3025,15 +3040,16 @@ function clearColDropOrigin($xeTable: VxeTableConstructor & VxeTablePrivateMetho
 
 function updateColDropTipContent($xeTable: VxeTableConstructor & VxeTablePrivateMethods, tdEl: HTMLElement) {
   const reactData = $xeTable as unknown as TableReactData
+  const internalData = $xeTable as unknown as TableInternalData
 
-  const { dragCol } = reactData
+  const { dragColObj } = internalData
   const columnDragOpts = $xeTable.computeColumnDragOpts
   const { tooltipMethod } = columnDragOpts
   let tipContent = ''
   if (tooltipMethod) {
     const dtParams = {
       $table: $xeTable,
-      column: dragCol as VxeTableDefines.ColumnInfo
+      column: dragColObj as VxeTableDefines.ColumnInfo
     }
     tipContent = `${tooltipMethod(dtParams) || ''}`
   } else {
@@ -3166,8 +3182,10 @@ function clearRowDragData($xeTable: VxeTableConstructor & VxeTablePrivateMethods
   clearRowDropOrigin($xeTable)
   clearRowAnimate(wrapperEl, dtClss)
   internalData.prevDragToChild = false
-  reactData.dragRow = null
-  reactData.dragCol = null
+  reactData.dragRowId = null
+  internalData.dragRowlObj = null
+  reactData.dragColId = null
+  internalData.dragColObj = null
 }
 
 function clearColDragData($xeTable: VxeTableConstructor & VxeTablePrivateMethods) {
@@ -3179,8 +3197,10 @@ function clearColDragData($xeTable: VxeTableConstructor & VxeTablePrivateMethods
   clearColDropOrigin($xeTable)
   clearColAnimate(el, ['.vxe-table--column'])
   internalData.prevDragToChild = false
-  reactData.dragRow = null
-  reactData.dragCol = null
+  reactData.dragRowId = null
+  internalData.dragRowlObj = null
+  reactData.dragColId = null
+  internalData.dragColObj = null
 }
 
 /**
@@ -8363,7 +8383,7 @@ const tableMethods: any = {
       $xeTable.preventEvent(evnt, 'event.keydown', null, () => {
         const { mouseConfig, keyboardConfig, treeConfig, editConfig, highlightCurrentRow, highlightCurrentColumn } = props
         const { ctxMenuStore, editStore } = reactData
-        const { afterFullData, visibleColumn, currentRow } = internalData
+        const { afterFullData, visibleColumn, currentRowObj, currentRowId } = internalData
         const isContentMenu = $xeTable.computeIsContentMenu
         const bodyMenu = $xeTable.computeBodyMenu
         const keyboardOpts = $xeTable.computeKeyboardOpts
@@ -8452,7 +8472,7 @@ const tableMethods: any = {
           internalData.keyCtxTimeout = setTimeout(() => {
             internalData._keyCtx = false
           }, 1000)
-        } else if (isEnter && !hasAltKey && hasEnableConf(keyboardConfig, keyboardOpts) && keyboardOpts.isEnter && (selectRow || actived.row || (treeConfig && (rowOpts.isCurrent || highlightCurrentRow) && currentRow))) {
+        } else if (isEnter && !hasAltKey && hasEnableConf(keyboardConfig, keyboardOpts) && keyboardOpts.isEnter && (selectRow || actived.row || (treeConfig && (rowOpts.isCurrent || highlightCurrentRow) && (currentRowId && currentRowObj)))) {
           // 退出选中
           if (isControlKey) {
             // 如果是激活编辑状态，则取消编辑
@@ -8552,9 +8572,9 @@ const tableMethods: any = {
                   }
                 }
               }
-            } else if (treeConfig && (rowOpts.isCurrent || highlightCurrentRow) && currentRow) {
+            } else if (treeConfig && (rowOpts.isCurrent || highlightCurrentRow) && (currentRowId && currentRowObj)) {
               // 如果是树形表格当前行回车移动到子节点
-              const childrens = currentRow[childrenField]
+              const childrens = currentRowObj[childrenField]
               if (childrens && childrens.length) {
                 evnt.preventDefault()
                 const targetRow = childrens[0]
@@ -8565,7 +8585,7 @@ const tableMethods: any = {
                   $rowIndex: $xeTable.getVMRowIndex(targetRow)
                 }
                 $xeTable
-                  .setTreeExpand(currentRow, true)
+                  .setTreeExpand(currentRowObj, true)
                   .then(() => $xeTable.scrollToRow(targetRow))
                   .then(() => $xeTable.triggerCurrentRowEvent(evnt, params))
               }
@@ -8725,9 +8745,9 @@ const tableMethods: any = {
               }
             }
           }
-        } else if (hasBackspaceKey && hasEnableConf(keyboardConfig, keyboardOpts) && treeConfig && keyboardOpts.isBack && (rowOpts.isCurrent || highlightCurrentRow) && currentRow) {
+        } else if (hasBackspaceKey && hasEnableConf(keyboardConfig, keyboardOpts) && treeConfig && keyboardOpts.isBack && (rowOpts.isCurrent || highlightCurrentRow) && (currentRowId && currentRowObj)) {
           // 如果树形表格回退键关闭当前行返回父节点
-          const { parent: parentRow } = XEUtils.findTree(internalData.afterTreeFullData, (item) => item === currentRow, { children: childrenField })
+          const { parent: parentRow } = XEUtils.findTree(internalData.afterTreeFullData, (item) => item === currentRowObj, { children: childrenField })
           if (parentRow) {
             evnt.preventDefault()
             const params = {
@@ -10025,9 +10045,9 @@ const tableMethods: any = {
     }
   ) {
     const $xeTable = this as VxeTableConstructor & VxeTablePrivateMethods
-    const reactData = $xeTable as unknown as TableReactData
+    const internalData = $xeTable as unknown as TableInternalData
 
-    const { selectRadioRow: oldValue } = reactData
+    const { selectRadioRowObj: oldValue } = internalData
     const { row } = params
     const radioOpts = $xeTable.computeRadioOpts
     const { trigger, strict, checkMethod } = radioOpts
@@ -10102,7 +10122,7 @@ const tableMethods: any = {
     const $xeTable = this as VxeTableConstructor & VxeTablePrivateMethods
     const internalData = $xeTable as unknown as TableInternalData
 
-    const { currentRow: oldValue } = internalData
+    const { currentRowObj: oldValue } = internalData
     const rowOpts = $xeTable.computeRowOpts
     const currentRowOpts = $xeTable.computeCurrentRowOpts
     const beforeRowMethod = currentRowOpts.beforeSelectMethod || (rowOpts.currentMethod as any)
@@ -10150,7 +10170,8 @@ const tableMethods: any = {
     const rowOpts = $xeTable.computeRowOpts
     $xeTable.clearCurrentRow()
     // this.clearCurrentColumn()
-    internalData.currentRow = row
+    internalData.currentRowObj = row
+    internalData.currentRowId = getRowid($xeTable, row)
     if (rowOpts.isCurrent || props.highlightCurrentRow) {
       if (el) {
         XEUtils.arrayEach(el.querySelectorAll(`[rowid="${getRowid($xeTable, row)}"]`), (elem) => addClass(elem, 'row--current'))
@@ -10164,10 +10185,12 @@ const tableMethods: any = {
   isCheckedByRadioRow(row: any) {
     const $xeTable = this as VxeTableConstructor & VxeTablePrivateMethods
     const reactData = $xeTable as unknown as TableReactData
+    const internalData = $xeTable as unknown as TableInternalData
 
-    const { selectRadioRow } = reactData
-    if (row && selectRadioRow) {
-      return $xeTable.eqRow(selectRadioRow, row)
+    const { selectRadioRowId } = reactData
+    const { selectRadioRowObj } = internalData
+    if (row && selectRadioRowId && selectRadioRowObj) {
+      return selectRadioRowId === getRowid($xeTable, row)
     }
     return false
   },
@@ -10175,9 +10198,9 @@ const tableMethods: any = {
     const $xeTable = this as VxeTableConstructor & VxeTablePrivateMethods
     const reactData = $xeTable as unknown as TableReactData
 
-    const { selectRadioRow } = reactData
-    if (selectRadioRow) {
-      return key === getRowid($xeTable, selectRadioRow)
+    const { selectRadioRowId } = reactData
+    if (selectRadioRowId) {
+      return key === selectRadioRowId
     }
     return false
   },
@@ -10220,8 +10243,10 @@ const tableMethods: any = {
 
     const $xeGanttView = internalData.xeGanttView
     const el = $xeTable.$refs.refElem as HTMLDivElement
-    internalData.currentRow = null
-    internalData.hoverRow = null
+    internalData.currentRowObj = null
+    internalData.currentRowId = null
+    internalData.hoverRowObj = null
+    internalData.hoverRowId = null
     if (el) {
       XEUtils.arrayEach(el.querySelectorAll('.row--current'), (elem) => removeClass(elem, 'row--current'))
     }
@@ -10236,8 +10261,10 @@ const tableMethods: any = {
   clearRadioRow() {
     const $xeTable = this as VxeTableConstructor & VxeTablePrivateMethods
     const reactData = $xeTable as unknown as TableReactData
+    const internalData = $xeTable as unknown as TableInternalData
 
-    reactData.selectRadioRow = null
+    reactData.selectRadioRowId = null
+    internalData.selectRadioRowObj = null
     return $xeTable.$nextTick()
   },
   /**
@@ -10248,17 +10275,16 @@ const tableMethods: any = {
     const props = $xeTable
     const internalData = $xeTable as unknown as TableInternalData
 
-    const { fullDataRowIdData, afterFullRowMaps, currentRow } = internalData
+    const { fullDataRowIdData, afterFullRowMaps, currentRowObj, currentRowId } = internalData
     const rowOpts = $xeTable.computeRowOpts
-    if (rowOpts.isCurrent || props.highlightCurrentRow) {
-      const rowid = getRowid($xeTable, currentRow)
+    if (currentRowId && currentRowObj && (rowOpts.isCurrent || props.highlightCurrentRow)) {
       if (isFull) {
-        if (fullDataRowIdData[rowid]) {
-          return currentRow
+        if (fullDataRowIdData[currentRowId]) {
+          return currentRowObj
         }
       } else {
-        if (afterFullRowMaps[rowid]) {
-          return currentRow
+        if (afterFullRowMaps[currentRowId]) {
+          return currentRowObj
         }
       }
     }
@@ -10268,16 +10294,20 @@ const tableMethods: any = {
    * 用于单选行，获取当已选中的数据
    */
   getRadioRecord(isFull?: boolean) {
-    const { selectRadioRow, fullDataRowIdData, afterFullRowMaps } = this
-    if (selectRadioRow) {
-      const rowid = getRowid(this, selectRadioRow)
+    const $xeTable = this as VxeTableConstructor & VxeTablePrivateMethods
+    const reactData = $xeTable as unknown as TableReactData
+    const internalData = $xeTable as unknown as TableInternalData
+
+    const { selectRadioRowId } = reactData
+    const { fullDataRowIdData, afterFullRowMaps, selectRadioRowObj } = internalData
+    if (selectRadioRowId && selectRadioRowObj) {
       if (isFull) {
-        if (fullDataRowIdData[rowid]) {
-          return selectRadioRow
+        if (fullDataRowIdData[selectRadioRowId]) {
+          return selectRadioRowObj
         }
       } else {
-        if (afterFullRowMaps[rowid]) {
-          return selectRadioRow
+        if (afterFullRowMaps[selectRadioRowId]) {
+          return selectRadioRowObj
         }
       }
     }
@@ -10295,13 +10325,18 @@ const tableMethods: any = {
     const $xeTable = this as VxeTableConstructor & VxeTablePrivateMethods
     const internalData = $xeTable as unknown as TableInternalData
 
+    if (!row) {
+      return
+    }
     const $xeGanttView = internalData.xeGanttView
     const el = $xeTable.$refs.refElem as HTMLDivElement
     $xeTable.clearHoverRow()
+    const rowid = getRowid($xeTable, row)
     if (el) {
-      XEUtils.arrayEach(el.querySelectorAll(`.vxe-body--row[rowid="${getRowid($xeTable, row)}"]`), (elem) => addClass(elem, 'row--hover'))
+      XEUtils.arrayEach(el.querySelectorAll(`.vxe-body--row[rowid="${rowid}"]`), (elem) => addClass(elem, 'row--hover'))
     }
-    internalData.hoverRow = row
+    internalData.hoverRowObj = row
+    internalData.hoverRowId = rowid
     if ($xeGanttView && $xeGanttView.handleUpdateHoverRow) {
       $xeGanttView.handleUpdateHoverRow(row)
     }
@@ -10315,7 +10350,8 @@ const tableMethods: any = {
     if (el) {
       XEUtils.arrayEach(el.querySelectorAll('.vxe-body--row.row--hover'), (elem) => removeClass(elem, 'row--hover'))
     }
-    internalData.hoverRow = null
+    internalData.hoverRowObj = null
+    internalData.hoverRowId = null
     if ($xeGanttView && $xeGanttView.handleUpdateHoverRow) {
       $xeGanttView.handleUpdateHoverRow()
     }
@@ -11356,12 +11392,10 @@ const tableMethods: any = {
   handleRowDragDragendEvent(evnt: DragEvent) {
     const $xeTable = this as VxeTableConstructor & VxeTablePrivateMethods
     const props = $xeTable
-    const reactData = $xeTable as unknown as TableReactData
     const internalData = $xeTable as unknown as TableInternalData
 
     const { treeConfig } = props
-    const { fullAllDataRowIdData, prevDragToChild } = internalData
-    const { dragRow } = reactData
+    const { fullAllDataRowIdData, prevDragToChild, dragRowlObj } = internalData
     const treeOpts = $xeTable.computeTreeOpts
     const { lazy } = treeOpts
     const hasChildField = treeOpts.hasChild || treeOpts.hasChildField
@@ -11393,11 +11427,11 @@ const tableMethods: any = {
         if ((lazy && hasLazyChilds) || (rowChilds && rowChilds.length)) {
           hideDropTip($xeTable)
           $xeTable.setTreeExpand(prevDragRow, true).then(() => {
-            $xeTable.handleRowDragSwapEvent(evnt, true, dragRow, prevDragRow, prevDragPos, prevDragToChild)
+            $xeTable.handleRowDragSwapEvent(evnt, true, dragRowlObj, prevDragRow, prevDragPos, prevDragToChild)
           })
           return
         }
-        $xeTable.handleRowDragSwapEvent(evnt, true, dragRow, prevDragRow, prevDragPos, prevDragToChild).then(() => {
+        $xeTable.handleRowDragSwapEvent(evnt, true, dragRowlObj, prevDragRow, prevDragPos, prevDragToChild).then(() => {
           if (!$xeTable.isTreeExpandByRow(prevDragRow)) {
             $xeTable.setTreeExpand(prevDragRow, true)
           }
@@ -11407,12 +11441,12 @@ const tableMethods: any = {
       // 如果是懒加载节点。只加载不自动展开
       if (lazy && hasLazyChilds && isAutoLazyLoadToChild) {
         if (rowChilds && rowChilds.length) {
-          $xeTable.handleRowDragSwapEvent(evnt, true, dragRow, prevDragRow, prevDragPos, prevDragToChild)
+          $xeTable.handleRowDragSwapEvent(evnt, true, dragRowlObj, prevDragRow, prevDragPos, prevDragToChild)
           return
         }
         hideDropTip($xeTable)
         $xeTable.reloadTreeExpand(prevDragRow, false).then(() => {
-          $xeTable.handleRowDragSwapEvent(evnt, true, dragRow, prevDragRow, prevDragPos, prevDragToChild)
+          $xeTable.handleRowDragSwapEvent(evnt, true, dragRowlObj, prevDragRow, prevDragPos, prevDragToChild)
         })
         return
       }
@@ -11422,7 +11456,7 @@ const tableMethods: any = {
         return
       }
     }
-    $xeTable.handleRowDragSwapEvent(evnt, true, dragRow, prevDragRow, prevDragPos, prevDragToChild)
+    $xeTable.handleRowDragSwapEvent(evnt, true, dragRowlObj, prevDragRow, prevDragPos, prevDragToChild)
   },
   handleRowDragDragoverEvent(evnt: DragEvent) {
     const $xeTable = this as VxeTableConstructor & VxeTablePrivateMethods
@@ -11431,14 +11465,14 @@ const tableMethods: any = {
     const internalData = $xeTable as unknown as TableInternalData
 
     const { treeConfig } = props
-    const { fullAllDataRowIdData } = internalData
-    const { dragRow } = reactData
+    const { dragRowId } = reactData
+    const { fullAllDataRowIdData, dragRowlObj } = internalData
     const treeOpts = $xeTable.computeTreeOpts
     const { lazy, transform, parentField } = treeOpts
     const hasChildField = treeOpts.hasChild || treeOpts.hasChildField
     const rowDragOpts = $xeTable.computeRowDragOpts
     const { isPeerDrag, isCrossDrag, isToChildDrag, isCrossTableDrag, isAutoLazyLoadToChild, isAutoExpandToChild } = rowDragOpts
-    if (!dragRow && !(isCrossTableDrag && (!treeConfig || isCrossDrag) && crossTableDragRowObj)) {
+    if (!(dragRowId && dragRowlObj) && !(isCrossTableDrag && (!treeConfig || isCrossDrag) && crossTableDragRowObj)) {
       evnt.preventDefault()
       return
     }
@@ -11479,7 +11513,7 @@ const tableMethods: any = {
           }
         }
       }
-      if ($xeTable.eqRow(dragRow, row) || (isControlKey && treeConfig && lazy && row[hasChildField] && rowRest && !rowRest.treeLoaded && !isAutoLazyLoadToChild && !isAutoExpandToChild) || (!isCrossDrag && treeConfig && transform && (isPeerDrag ? dragRow[parentField] !== row[parentField] : rowRest.level))) {
+      if ($xeTable.eqRow(dragRowlObj, row) || (isControlKey && treeConfig && lazy && row[hasChildField] && rowRest && !rowRest.treeLoaded && !isAutoLazyLoadToChild && !isAutoExpandToChild) || (!isCrossDrag && treeConfig && transform && (isPeerDrag ? dragRowlObj[parentField] !== row[parentField] : rowRest.level))) {
         showDropTip($xeTable, evnt, trEl, null, false, dragPos)
         return
       }
@@ -11487,7 +11521,7 @@ const tableMethods: any = {
       $xeTable.dispatchEvent(
         'row-dragover',
         {
-          oldRow: dragRow,
+          oldRow: dragRowlObj,
           targetRow: row,
           dragPos
         },
@@ -11505,6 +11539,7 @@ const tableMethods: any = {
     const $xeTable = this as VxeTableConstructor & VxeTablePrivateMethods
     const props = $xeTable
     const reactData = $xeTable as unknown as TableReactData
+    const internalData = $xeTable as unknown as TableInternalData
     const crossTableDragRowInfo = getCrossTableDragRowInfo($xeTable)
 
     evnt.stopPropagation()
@@ -11519,8 +11554,10 @@ const tableMethods: any = {
     clearRowDropOrigin($xeTable)
     if (dStartMethod && !dStartMethod(params)) {
       trEl.draggable = false
-      reactData.dragRow = null
-      reactData.dragCol = null
+      reactData.dragRowId = null
+      internalData.dragRowlObj = null
+      reactData.dragColId = null
+      internalData.dragColObj = null
       clearCrossTableDragStatus($xeTable)
       hideDropTip($xeTable)
       return
@@ -11529,9 +11566,11 @@ const tableMethods: any = {
       crossTableDragRowInfo.row = row
       crossTableDragRowObj = { $oldTable: $xeTable, $newTable: null }
     }
-    reactData.dragRow = row
+    internalData.dragRowlObj = row
+    reactData.dragRowId = getRowid($xeTable, row)
+    internalData.dragColObj = null
+    reactData.dragColId = null
     reactData.isCrossDragRow = false
-    reactData.dragCol = null
     trEl.draggable = true
     updateRowDropOrigin($xeTable, row)
     updateRowDropTipContent($xeTable, tdEl)
@@ -11882,22 +11921,21 @@ const tableMethods: any = {
   },
   handleHeaderCellDragDragendEvent(evnt: DragEvent) {
     const $xeTable = this as VxeTableConstructor & VxeTablePrivateMethods
-    const reactData = $xeTable as unknown as TableReactData
     const internalData = $xeTable as unknown as TableInternalData
 
-    const { dragCol } = reactData
-    const { prevDragCol, prevDragPos, prevDragToChild } = internalData
-    $xeTable.handleColDragSwapEvent(evnt, true, dragCol, prevDragCol, prevDragPos, prevDragToChild)
+    const { prevDragCol, prevDragPos, prevDragToChild, dragColObj } = internalData
+    $xeTable.handleColDragSwapEvent(evnt, true, dragColObj, prevDragCol, prevDragPos, prevDragToChild)
   },
   handleHeaderCellDragDragoverEvent(evnt: DragEvent) {
     const $xeTable = this as VxeTableConstructor & VxeTablePrivateMethods
     const reactData = $xeTable as unknown as TableReactData
     const internalData = $xeTable as unknown as TableInternalData
 
-    const { dragCol } = reactData
+    const { dragColId } = reactData
+    const { dragColObj } = internalData
     const columnDragOpts = $xeTable.computeColumnDragOpts
     const { isToChildDrag, isPeerDrag, isCrossDrag } = columnDragOpts
-    if (!dragCol) {
+    if (!dragColObj) {
       evnt.preventDefault()
       return
     }
@@ -11913,7 +11951,7 @@ const tableMethods: any = {
       internalData.prevDragToChild = !!(isCrossDrag && isToChildDrag && isControlKey)
       internalData.prevDragCol = column
       internalData.prevDragPos = dragPos
-      if (column.fixed || (dragCol && dragCol.id === column.id) || (!isCrossDrag && (isPeerDrag ? dragCol.parentId !== column.parentId : column.parentId))) {
+      if (column.fixed || (dragColObj && dragColId === column.id) || (!isCrossDrag && (isPeerDrag ? dragColObj.parentId !== column.parentId : column.parentId))) {
         showDropTip($xeTable, evnt, null, thEl, false, dragPos)
         return
       }
@@ -11921,7 +11959,7 @@ const tableMethods: any = {
       $xeTable.dispatchEvent(
         'column-dragover',
         {
-          oldColumn: dragCol,
+          oldColumn: dragColObj,
           targetColumn: column,
           dragPos
         },
@@ -11962,6 +12000,7 @@ const tableMethods: any = {
   handleHeaderCellDragMousedownEvent(evnt: MouseEvent, params: any) {
     const $xeTable = this as VxeTableConstructor & VxeTablePrivateMethods
     const reactData = $xeTable as unknown as TableReactData
+    const internalData = $xeTable as unknown as TableInternalData
 
     evnt.stopPropagation()
     const columnDragOpts = $xeTable.computeColumnDragOpts
@@ -11972,14 +12011,18 @@ const tableMethods: any = {
     clearColDropOrigin($xeTable)
     if (dragStartMethod && !dragStartMethod(params)) {
       thEl.draggable = false
-      reactData.dragRow = null
-      reactData.dragCol = null
+      reactData.dragRowId = null
+      internalData.dragRowlObj = null
+      reactData.dragColId = null
+      internalData.dragColObj = null
       hideDropTip($xeTable)
       clearCrossTableDragStatus($xeTable)
       return
     }
-    reactData.dragCol = column
-    reactData.dragRow = null
+    reactData.dragRowId = null
+    internalData.dragRowlObj = null
+    reactData.dragColId = column.id
+    internalData.dragColObj = column
     thEl.draggable = true
     clearCrossTableDragStatus($xeTable)
     updateColDropOrigin($xeTable, column)
@@ -11989,12 +12032,15 @@ const tableMethods: any = {
   handleHeaderCellDragMouseupEvent() {
     const $xeTable = this as VxeTableConstructor & VxeTablePrivateMethods
     const reactData = $xeTable as unknown as TableReactData
+    const internalData = $xeTable as unknown as TableInternalData
 
     clearColDropOrigin($xeTable)
     hideDropTip($xeTable)
     clearCrossTableDragStatus($xeTable)
-    reactData.dragRow = null
-    reactData.dragCol = null
+    reactData.dragRowId = null
+    internalData.dragRowlObj = null
+    reactData.dragColId = null
+    internalData.dragColObj = null
   },
   setPendingRow(rows: any, status: any) {
     const $xeTable = this as VxeTableConstructor & VxeTablePrivateMethods
@@ -14387,7 +14433,7 @@ const tableMethods: any = {
     internalData.mergeHeaderMaps = {}
     internalData.mergeHeaderCellMaps = {}
     internalData.mergeHeaderRowMaps = {}
-    internalData.mergeBodyColMaps = {}
+    internalData.mergeHeaderColMaps = {}
     reactData.mergeHeadFlag++
     return $xeTable.$nextTick().then(() => {
       return updateStyle($xeTable)

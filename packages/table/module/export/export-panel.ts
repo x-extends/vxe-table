@@ -354,8 +354,10 @@ export default /* define-vxe-component start */ defineVxeComponent({
             fullscreen: modelOptions.fullscreen,
             remember: modelOptions.remember,
             showMinimize: modelOptions.showMinimize,
-            showMaximize: getDefaultConfig(modelOptions.showMaximize, true),
-            resize: getDefaultConfig(modelOptions.resize, true),
+            showMaximize: modelOptions.showMaximize,
+            resize: modelOptions.resize,
+            transfer: modelOptions.transfer,
+            appendTo: modelOptions.appendTo,
             loading: reactData.loading
           },
           on: {

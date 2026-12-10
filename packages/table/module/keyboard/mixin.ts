@@ -372,20 +372,20 @@ export default {
       const internalData = $xeTable as unknown as TableInternalData
 
       const { treeConfig } = props
-      const { afterFullData, currentRow } = internalData
+      const { afterFullData, currentRowId, currentRowObj } = internalData
       const treeOpts = $xeTable.computeTreeOpts
       const childrenField = treeOpts.children || treeOpts.childrenField
       let targetRow
-      if (currentRow) {
+      if (currentRowId && currentRowObj) {
         if (treeConfig) {
-          const { index, items } = XEUtils.findTree(afterFullData, (item) => item === currentRow, { children: childrenField })
+          const { index, items } = XEUtils.findTree(afterFullData, (item) => item === currentRowObj, { children: childrenField })
           if (isUpArrow && index > 0) {
             targetRow = items[index - 1]
           } else if (isDwArrow && index < items.length - 1) {
             targetRow = items[index + 1]
           }
         } else {
-          const _rowIndex = $xeTable.getVTRowIndex(currentRow)
+          const _rowIndex = $xeTable.getVTRowIndex(currentRowObj)
           if (isUpArrow && _rowIndex > 0) {
             targetRow = afterFullData[_rowIndex - 1]
           } else if (isDwArrow && _rowIndex < afterFullData.length - 1) {

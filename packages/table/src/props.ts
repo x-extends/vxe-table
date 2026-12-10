@@ -77,7 +77,10 @@ export const tableComponenProps = {
     type: Boolean,
     default: () => getConfig().table.showHeader
   },
-  // 已废弃，被 row-config.isCurrent 替换
+  /**
+   * 已废弃，不建议使用，被 row-config.isCurrent 替换
+   * @deprecated
+   */
   highlightCurrentRow: {
     type: Boolean,
     default: () => getConfig().table.highlightCurrentRow

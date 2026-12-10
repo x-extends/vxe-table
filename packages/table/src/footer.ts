@@ -321,8 +321,8 @@ export default /* define-vxe-component start */ defineVxeComponent({
     const { xID } = $xeTable
 
     const { fixedType, fixedColumn, tableColumn } = props
-    const { visibleColumn, fullColumnIdData } = tableInternalData
-    const { isGroup, isColLoading, overflowX, scrollXLoad, dragCol } = tableReactData
+    const { visibleColumn, fullColumnIdData, dragColObj } = tableInternalData
+    const { isGroup, isColLoading, overflowX, scrollXLoad, dragColId } = tableReactData
     const isFooterRenderOptimize = $xeTable.computeIsFooterRenderOptimize
 
     let renderColumnList = tableColumn as VxeTableDefines.ColumnInfo[]
@@ -340,9 +340,9 @@ export default /* define-vxe-component start */ defineVxeComponent({
 
     if (!fixedType && !isGroup) {
       // 列拖拽
-      if (scrollXLoad && dragCol) {
+      if (scrollXLoad && (dragColId && dragColObj)) {
         if (renderColumnList.length > 2) {
-          const dCowRest = fullColumnIdData[dragCol.id]
+          const dCowRest = fullColumnIdData[dragColId]
           if (dCowRest) {
             const dcIndex = dCowRest._index
             const firstCol = renderColumnList[0]
@@ -353,9 +353,9 @@ export default /* define-vxe-component start */ defineVxeComponent({
               const fcIndex = firstColRest._index
               const lcIndex = lastColRest._index
               if (dcIndex < fcIndex) {
-                renderColumnList = [dragCol].concat(renderColumnList)
+                renderColumnList = [dragColObj].concat(renderColumnList)
               } else if (dcIndex > lcIndex) {
-                renderColumnList = renderColumnList.concat([dragCol])
+                renderColumnList = renderColumnList.concat([dragColObj])
               }
             }
           }

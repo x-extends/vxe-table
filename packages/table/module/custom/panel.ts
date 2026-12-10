@@ -2149,11 +2149,15 @@ export default /* define-vxe-component start */ defineVxeComponent({
               title: drawerOpts.title || getI18n('vxe.custom.cstmTitle'),
               width: drawerOpts.width || Math.min(880, Math.floor(document.documentElement.clientWidth * 0.6)),
               position: drawerOpts.position,
+              mask: drawerOpts.mask,
+              lockView: drawerOpts.lockView,
               resize: !!drawerOpts.resize,
+              transfer: drawerOpts.transfer,
+              appendTo: drawerOpts.appendTo,
               escClosable: !!drawerOpts.escClosable,
               maskClosable: !!drawerOpts.maskClosable,
-              destroyOnClose: true,
-              showFooter: true
+              destroyOnClose: drawerOpts.destroyOnClose,
+              showFooter: drawerOpts.showFooter
             },
             on: {
               input(value: any) {
@@ -2182,10 +2186,11 @@ export default /* define-vxe-component start */ defineVxeComponent({
             lockView: modalOpts.lockView,
             resize: modalOpts.resize,
             transfer: modalOpts.transfer,
+            appendTo: modalOpts.appendTo,
             escClosable: !!modalOpts.escClosable,
             maskClosable: !!modalOpts.maskClosable,
-            destroyOnClose: true,
-            showFooter: true
+            destroyOnClose: modalOpts.destroyOnClose,
+            showFooter: modalOpts.showFooter
           },
           on: {
             input(value: any) {

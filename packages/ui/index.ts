@@ -146,13 +146,17 @@ VxeUI.setConfig({
         mask: true,
         lockView: true,
         resize: true,
-        escClosable: true
+        escClosable: true,
+        destroyOnClose: true,
+        showFooter: true
       },
       drawerOptions: {
         mask: true,
         lockView: true,
         escClosable: true,
-        resize: true
+        resize: true,
+        destroyOnClose: true,
+        showFooter: true
       }
     },
     sortConfig: {
@@ -220,6 +224,15 @@ VxeUI.setConfig({
         html: 1,
         xml: 1,
         txt: 1
+      },
+      modelOptions: {
+        mask: true,
+        lockView: true,
+        escClosable: true,
+        resize: true,
+        maskClosable: true,
+        showMaximize: true,
+        showFooter: true
       }
     },
     exportConfig: {
@@ -228,9 +241,28 @@ VxeUI.setConfig({
         html: 1,
         xml: 1,
         txt: 1
+      },
+      modelOptions: {
+        mask: true,
+        lockView: true,
+        escClosable: true,
+        resize: true,
+        maskClosable: true,
+        showMaximize: true,
+        showFooter: true
       }
     },
-    printConfig: {},
+    printConfig: {
+      modelOptions: {
+        mask: true,
+        lockView: true,
+        escClosable: true,
+        resize: true,
+        maskClosable: true,
+        showMaximize: true,
+        showFooter: true
+      }
+    },
     mouseConfig: {
       extension: true
     },

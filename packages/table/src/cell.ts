@@ -796,16 +796,16 @@ export const Cell = {
     )
   },
   renderRadioCell(h: CreateElement, params: VxeTableDefines.CellRenderBodyParams & { $table: VxeTableConstructor & VxeTablePrivateMethods }) {
-    const { $table, column, isHidden } = params
+    const { $table, column, isHidden, rowid } = params
     const tableReactData = $table as unknown as TableReactData
-    const { selectRadioRow } = tableReactData
+    const { selectRadioRowId } = tableReactData
     const radioOpts = $table.computeRadioOpts
     const { slots } = column
     const { labelField, checkMethod, visibleMethod } = radioOpts
     const { row } = params
     const defaultSlot = slots ? slots.default : null
     const radioSlot = slots ? slots.radio : null
-    const isChecked = row === selectRadioRow
+    const isChecked = rowid === selectRadioRowId
     const isVisible = !visibleMethod || visibleMethod({ $table, row })
     let isDisabled = !!checkMethod
     let on: any
@@ -821,7 +821,12 @@ export const Cell = {
         isDisabled = !checkMethod({ $table, row })
       }
     }
-    const radioParams = { ...params, checked: isChecked, disabled: isDisabled, visible: isVisible }
+
+    const radioParams = params
+    radioParams.checked = isChecked
+    radioParams.disabled = isDisabled
+    radioParams.visible = isVisible
+
     if (radioSlot) {
       return renderCellBaseVNs(h, params, $table.callSlot(radioSlot, radioParams, h))
     }
@@ -886,7 +891,11 @@ export const Cell = {
         }
       }
     }
-    const checkboxParams = { ...params, checked: isAllCheckboxSelected, disabled: isAllCheckboxDisabled, indeterminate: isAllCheckboxIndeterminate }
+
+    const checkboxParams = params
+    checkboxParams.checked = isAllCheckboxSelected
+    checkboxParams.disabled = isAllCheckboxDisabled
+    checkboxParams.indeterminate = isAllCheckboxIndeterminate
 
     // 兼容已废弃方式
     if (getConfig().tableHeadeSlotToTitleSlot === 'obsolete') {

@@ -230,23 +230,25 @@ function renderEmptyBody(h: CreateElement, $xeTable: VxeTableConstructor & VxeTa
 const renderDragTipContents = (h: CreateElement, $xeTable: VxeTableConstructor & VxeTablePrivateMethods) => {
   const props = $xeTable
   const reactData = $xeTable as unknown as TableReactData
+  const internalData = $xeTable as unknown as TableInternalData
   const crossTableDragRowInfo = getCrossTableDragRowInfo($xeTable)
 
   const { dragConfig } = props
-  const { dragRow, dragCol, dragTipText } = reactData
+  const { dragRowId, dragColId, dragTipText } = reactData
+  const { dragRowlObj, dragColObj } = internalData
   const columnDragOpts = $xeTable.computeColumnDragOpts
   const rowDragOpts = $xeTable.computeRowDragOpts
   const rowDragSlots = rowDragOpts.slots || {}
   const rTipSlot = rowDragSlots.tip || (dragConfig && dragConfig.slots ? dragConfig.slots.rowTip : null)
   const columnDragSlots = columnDragOpts.slots || {}
   const cTipSlot = columnDragSlots.tip
-  const dRow = dragRow || (rowDragOpts.isCrossTableDrag ? crossTableDragRowInfo.row : null)
+  const dRow = (dragRowId ? dragRowlObj : null) || (rowDragOpts.isCrossTableDrag ? crossTableDragRowInfo.row : null)
 
   if (dRow && rTipSlot) {
     return $xeTable.callSlot(rTipSlot, { row: dRow }, h)
   }
-  if (dragCol && cTipSlot) {
-    return $xeTable.callSlot(cTipSlot, { column: dragCol }, h)
+  if (dragColId && dragColObj && cTipSlot) {
+    return $xeTable.callSlot(cTipSlot, { column: dragColObj }, h)
   }
   return [h('span', dragTipText)]
 }
@@ -254,26 +256,28 @@ const renderDragTipContents = (h: CreateElement, $xeTable: VxeTableConstructor &
 const renderDragTip = (h: CreateElement, $xeTable: VxeTableConstructor & VxeTablePrivateMethods) => {
   const slots = $xeTable.$scopedSlots
   const reactData = $xeTable as unknown as TableReactData
+  const internalData = $xeTable as unknown as TableInternalData
   const crossTableDragRowInfo = getCrossTableDragRowInfo($xeTable)
 
-  const { dragRow, dragCol } = reactData
+  const { dragRowId, dragColId, dragTipText } = reactData
+  const { dragRowlObj, dragColObj } = internalData
   const rowOpts = $xeTable.computeRowOpts
   const columnOpts = $xeTable.computeColumnOpts
   const rowDragOpts = $xeTable.computeRowDragOpts
   const columnDragOpts = $xeTable.computeColumnDragOpts
 
   if (rowOpts.drag || columnOpts.drag) {
-    const dRow = dragRow || (rowDragOpts.isCrossTableDrag ? crossTableDragRowInfo.row : null)
+    const dRow = (dragRowId ? dragRowlObj : null) || (rowDragOpts.isCrossTableDrag ? crossTableDragRowInfo.row : null)
     const isRowDrag = dRow && rowDragOpts.showDragTip
-    const isColDrag = dragCol && columnDragOpts.showDragTip
+    const isColDrag = (dragColId ? dragColObj : null) && columnDragOpts.showDragTip
     const rowDragTipSlot = slots.rowDragTip || slots['row-drag-tip']
     const columnDragTipSlot = slots.columnDragTip || slots['column-drag-tip']
 
     let custonDragTipVNs: VNode[] | undefined
     if (isRowDrag && rowDragTipSlot) {
-      custonDragTipVNs = rowDragTipSlot({ row: dRow })
+      custonDragTipVNs = rowDragTipSlot({ row: dRow, tipContent: dragTipText })
     } else if (isColDrag && columnDragTipSlot) {
-      custonDragTipVNs = columnDragTipSlot({ column: dragCol })
+      custonDragTipVNs = columnDragTipSlot({ column: dragColObj, tipContent: dragTipText })
     }
 
     return h('div', {
@@ -415,6 +419,12 @@ function renderRowExpandedVNs(h: CreateElement, $xeTable: VxeTableConstructor & 
         rowIndex,
         $rowIndex,
         _rowIndex,
+        // 单选框/复选框
+        checked: false,
+        disabled: false,
+        visible: false,
+        // 复选框
+        indeterminate: false,
         isHidden: false,
         isEdit: false,
         visibleData: [],

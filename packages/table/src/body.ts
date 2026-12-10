@@ -86,8 +86,8 @@ function renderTdColumn(
   const $xeGantt = $xeTable.$xeGantt
 
   const { columnKey, resizable: allResizable, showOverflow: allShowOverflow, border, height, treeConfig, cellClassName: allCellClassName, cellStyle, align: allAlign, spanMethod, mouseConfig, editConfig, editRules, tooltipConfig, padding: allPadding } = tableProps
-  const { tableData, tableColumn, dragRow, overflowX, overflowY, scrollXLoad, scrollYLoad, mergeBodyFlag, calcCellHeightFlag, resizeHeightFlag, resizeWidthFlag, editStore, isAllOverflow, validErrorMaps, currColFlag } = tableReactData
-  const { fullAllDataRowIdData, fullColumnIdData, mergeBodyCellMaps, visibleColumn, afterFullData, mergeBodyList, scrollXStore, scrollYStore, keepUpdateFieldMaps, currentCol } = tableInternalData
+  const { tableData, tableColumn, dragRowId, overflowX, overflowY, scrollXLoad, scrollYLoad, mergeBodyFlag, calcCellHeightFlag, resizeHeightFlag, resizeWidthFlag, editStore, isAllOverflow, validErrorMaps, currColFlag } = tableReactData
+  const { fullAllDataRowIdData, fullColumnIdData, mergeBodyCellMaps, visibleColumn, afterFullData, mergeBodyList, scrollXStore, scrollYStore, keepUpdateFieldMaps, dragRowlObj, currentCol } = tableInternalData
   const showTreeLine = $xeTable.computeShowTreeLine
   const cellOpts = $xeTable.computeCellOpts
   const validOpts = $xeTable.computeValidOpts
@@ -166,6 +166,12 @@ function renderTdColumn(
     fixed: fixedType,
     source: sourceType,
     type: renderType,
+    // 单选框/复选框
+    checked: false,
+    disabled: false,
+    visible: false,
+    // 复选框
+    indeterminate: false,
     isHidden: !!fixedHiddenColumn,
     level: rowLevel,
     visibleData: afterFullData,
@@ -281,7 +287,7 @@ function renderTdColumn(
 
   let isVNPreEmptyStatus = false
   if (!isMergeCell) {
-    if (!dragRow || getRowid($xeTable, dragRow) !== rowid) {
+    if (dragRowId && dragRowlObj ? dragRowId !== rowid : true) {
       if (overflowY && scrollYLoad && !treeConfig && tableData.length > 16 && !virtualYOpts.immediate && (_rowIndex < scrollYStore.visibleStartIndex - scrollYStore.preloadSize || _rowIndex > scrollYStore.visibleEndIndex + scrollYStore.preloadSize)) {
         isVNPreEmptyStatus = true
       } else if (overflowX && scrollXLoad && tableColumn.length > 10 && !virtualXOpts.immediate && !column.fixed && (_columnIndex < scrollXStore.visibleStartIndex - scrollXStore.preloadSize || _columnIndex > scrollXStore.visibleEndIndex + scrollXStore.preloadSize)) {
@@ -519,8 +525,8 @@ function renderRows(h: CreateElement, _vm: any, fixedType: 'left' | 'right' | ''
   const $xeGantt = $xeTable.$xeGantt
 
   const { stripe, rowKey, highlightHoverRow, rowClassName, rowStyle, editConfig, treeConfig } = tableProps
-  const { hasFixedColumn, treeExpandedFlag, scrollYLoad, isAllOverflow, rowExpandedFlag, expandColumn, selectRadioRow, pendingRowFlag, rowExpandHeightFlag, isRowGroupStatus } = tableReactData
-  const { fullAllDataRowIdData, fullColumnIdData, treeExpandedMaps, pendingRowMaps, rowExpandedMaps, currentRow } = tableInternalData
+  const { hasFixedColumn, treeExpandedFlag, scrollYLoad, isAllOverflow, rowExpandedFlag, expandColumn, selectRadioRowId, pendingRowFlag, rowExpandHeightFlag, isRowGroupStatus, updateCheckboxFlag } = tableReactData
+  const { fullAllDataRowIdData, fullColumnIdData, treeExpandedMaps, pendingRowMaps, rowExpandedMaps, currentRowObj, currentRowId, selectCheckboxMaps } = tableInternalData
   const checkboxOpts = $xeTable.computeCheckboxOpts
   const radioOpts = $xeTable.computeRadioOpts
   const treeOpts = $xeTable.computeTreeOpts
@@ -608,11 +614,11 @@ function renderRows(h: CreateElement, _vm: any, fixedType: 'left' | 'right' | ''
         'is--expand-row': isExpandRow,
         'is--expand-tree': isExpandTree,
         'row--new': isNewRow && (editOpts.showStatus || editOpts.showInsertStatus),
-        'row--radio': radioOpts.highlight && selectRadioRow === row,
-        'row--checked': checkboxOpts.highlight && $xeTable.isCheckedByCheckboxRow(row),
+        'row--radio': radioOpts.highlight && selectRadioRowId === rowid,
+        'row--checked': checkboxOpts.highlight && updateCheckboxFlag && selectCheckboxMaps.has(rowid),
         'row--pending': !!pendingRowFlag && !!pendingRowMaps[rowid],
         'row--group': hasRowGroupAggregate,
-        'row--current': currentRow && rowid === getRowid($xeTable, currentRow)
+        'row--current': currentRowId && currentRowObj && rowid === currentRowId
       },
       rowClassName ? (XEUtils.isFunction(rowClassName) ? rowClassName(params) : rowClassName) : ''
     ]
@@ -707,6 +713,12 @@ function renderRows(h: CreateElement, _vm: any, fixedType: 'left' | 'right' | ''
           rowIndex,
           $rowIndex,
           _rowIndex,
+          // 单选框/复选框
+          checked: false,
+          disabled: false,
+          visible: false,
+          // 复选框
+          indeterminate: false,
           isHidden: false,
           isEdit: false,
           visibleData: [],
@@ -829,8 +841,8 @@ export default /* define-vxe-component start */ defineVxeComponent({
     const { fixedColumn, fixedType, tableColumn } = props
 
     const { mouseConfig } = tableProps
-    const { isGroup, tableData, isColLoading, overflowX, scrollXLoad, scrollYLoad, dragRow, dragCol } = tableReactData
-    const { visibleColumn, fullAllDataRowIdData, fullColumnIdData } = tableInternalData
+    const { isGroup, tableData, isColLoading, overflowX, scrollXLoad, scrollYLoad, dragRowId, dragColId } = tableReactData
+    const { visibleColumn, fullAllDataRowIdData, fullColumnIdData, dragRowlObj, dragColObj } = tableInternalData
     const emptyOpts = $xeTable.computeEmptyOpts
     const mouseOpts = $xeTable.computeMouseOpts
     const isBodyRenderOptimize = $xeTable.computeIsBodyRenderOptimize
@@ -850,9 +862,9 @@ export default /* define-vxe-component start */ defineVxeComponent({
     }
 
     // 行拖拽
-    if (scrollYLoad && dragRow) {
+    if (scrollYLoad && (dragRowId && dragRowlObj)) {
       if (renderDataList.length > 2) {
-        const dRowRest = fullAllDataRowIdData[getRowid($xeTable, dragRow)]
+        const dRowRest = fullAllDataRowIdData[dragRowId]
         if (dRowRest) {
           const drIndex = dRowRest._index
           const firstRow = renderDataList[0]
@@ -863,9 +875,9 @@ export default /* define-vxe-component start */ defineVxeComponent({
             const frIndex = firstRowRest._index
             const lrIndex = lastRowRest._index
             if (drIndex < frIndex) {
-              renderDataList = [dragRow].concat(renderDataList)
+              renderDataList = [dragRowlObj].concat(renderDataList)
             } else if (drIndex > lrIndex) {
-              renderDataList = renderDataList.concat([dragRow])
+              renderDataList = renderDataList.concat([dragRowlObj])
             }
           }
         }
@@ -874,9 +886,9 @@ export default /* define-vxe-component start */ defineVxeComponent({
 
     if (!fixedType && !isGroup) {
       // 列拖拽
-      if (scrollXLoad && dragCol) {
+      if (scrollXLoad && (dragColId && dragColObj)) {
         if (renderColumnList.length > 2) {
-          const dCowRest = fullColumnIdData[dragCol.id]
+          const dCowRest = fullColumnIdData[dragColId]
           if (dCowRest) {
             const dcIndex = dCowRest._index
             const firstCol = renderColumnList[0]
@@ -887,9 +899,9 @@ export default /* define-vxe-component start */ defineVxeComponent({
               const fcIndex = firstColRest._index
               const lcIndex = lastColRest._index
               if (dcIndex < fcIndex) {
-                renderColumnList = [dragCol].concat(renderColumnList)
+                renderColumnList = [dragColObj].concat(renderColumnList)
               } else if (dcIndex > lcIndex) {
-                renderColumnList = renderColumnList.concat([dragCol])
+                renderColumnList = renderColumnList.concat([dragColObj])
               }
             }
           }
