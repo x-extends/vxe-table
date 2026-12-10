@@ -40,11 +40,15 @@ export function createInternalData(): TableInternalData {
     customMinHeight: 0,
     customMaxHeight: 0,
 
+    // selectRadioRowObj: null,
+
     // 当前 hover 行
-    hoverRow: null,
+    hoverRowObj: null,
+    hoverRowId: null,
     hoverCol: null,
     // 当前行
-    currentRow: null,
+    currentRowObj: null,
+    currentRowId: null,
     currentCol: null,
 
     // resizeObserver: undefined,
@@ -150,6 +154,16 @@ export function createInternalData(): TableInternalData {
     removeRowMaps: new Map(),
 
     cvCacheMaps: new Map(),
+
+    // 上一个拖动的行
+    // prevDragRow: null,
+    // 上一个拖动的列
+    // prevDragCol: null,
+    // prevDragToChild: false,
+    // prevDragPos: '',
+
+    // dragRowlObj: null,
+    // dragColObj: null,
 
     // 表头高度
     tHeaderHeight: 0,
@@ -258,7 +272,7 @@ export function createReactData(): TableReactData {
     // 复选框属性，有选中且非全选状态
     isIndeterminate: false,
     // 单选框属性，选中行
-    selectRadioRow: null,
+    selectRadioRowId: null,
     // 表尾合计数据
     footerTableData: [],
     // 行分组列信息
@@ -469,9 +483,9 @@ export function createReactData(): TableReactData {
     ctPopupFlag: 1,
 
     isCrossDragRow: false,
-    dragRow: null,
+    dragRowId: null,
     isCrossDragCol: false,
-    dragCol: null,
+    dragColId: null,
     dragTipText: '',
 
     isDragResize: false,

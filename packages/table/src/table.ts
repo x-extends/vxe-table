@@ -1180,12 +1180,16 @@ export default /* define-vxe-component start */ defineVxeComponent({
         return customStoreDB.updateById(id, data)
       }
 
+      try {
       // 已废弃，兼容旧版本
-      const version = getConfig().version
-      const rest = XEUtils.toStringJSON(localStorage.getItem(customStorageKey) || '')
-      const maps = rest && rest._v === version ? rest : { _v: version }
-      maps[id] = data || undefined
-      localStorage.setItem(customStorageKey, XEUtils.toJSONString(maps))
+        const version = getConfig().version
+        const rest = XEUtils.toStringJSON(localStorage.getItem(customStorageKey) || '')
+        const maps = rest && rest._v === version ? rest : { _v: version }
+        maps[id] = data || undefined
+        localStorage.setItem(customStorageKey, XEUtils.toJSONString(maps))
+      } catch (e) {
+        console.error(e)
+      }
       return Promise.resolve()
     }
 
@@ -1214,11 +1218,19 @@ export default /* define-vxe-component start */ defineVxeComponent({
     const handleReserveRow = (reserveRowMap: Map<string | number, any>) => {
       const { fullDataRowIdData } = internalData
       const reserveList: any[] = []
+      const rowSet = new Set()
+
       reserveRowMap.forEach((item, rowid) => {
-        if (fullDataRowIdData[rowid] && $xeTable.findRowIndexOf(reserveList, fullDataRowIdData[rowid].row) === -1) {
-          reserveList.push(fullDataRowIdData[rowid].row)
+        const rowRest = fullDataRowIdData[rowid]
+        if (rowRest) {
+          const row = rowRest.row
+          if (!rowSet.has(row)) {
+            rowSet.add(row)
+            reserveList.push(row)
+          }
         }
       })
+
       return reserveList
     }
 
@@ -1377,7 +1389,10 @@ export default /* define-vxe-component start */ defineVxeComponent({
             mcIndex = -1
           }
         }
-        mergeMaps[mKey] = offsetItem
+        mergeMaps[mKey] = {
+          startIndex: offsetItem.startIndex,
+          endIndex: offsetItem.endIndex
+        }
       }
     }
 
@@ -2923,7 +2938,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
     const updateStyle = () => {
       const { mouseConfig } = props
       const { isGroup, tableColumn, overflowX, scrollbarWidth, overflowY, scrollbarHeight, scrollXWidth, columnStore, editStore, isColLoading } = reactData
-      const { visibleColumn, tableHeight, elemStore, currentRow, customHeight, customMinHeight, customMaxHeight, tHeaderHeight, tFooterHeight } = internalData
+      const { visibleColumn, tableHeight, elemStore, currentRowId, currentRowObj, customHeight, customMinHeight, customMaxHeight, tHeaderHeight, tFooterHeight } = internalData
       const $xeGanttView = internalData.xeGanttView
       const el = refElem.value
       if (!el || (internalData.tBodyHeight && !el.clientHeight)) {
@@ -3208,8 +3223,8 @@ export default /* define-vxe-component start */ defineVxeComponent({
           }
         })
       })
-      if (currentRow) {
-        $xeTable.setCurrentRow(currentRow)
+      if (currentRowId && currentRowObj) {
+        $xeTable.setCurrentRow(currentRowObj)
       }
       if (hasEnableConf(mouseConfig, mouseOpts) && mouseOpts.selected && editStore.selected.row && editStore.selected.column) {
         $xeTable.addCellSelectedClass()
@@ -3364,7 +3379,8 @@ export default /* define-vxe-component start */ defineVxeComponent({
       const radioOpts = computeRadioOpts.value
       const { checkMethod } = radioOpts
       if (row && (isForce || !checkMethod || checkMethod({ $table: $xeTable, row }))) {
-        reactData.selectRadioRow = row
+        internalData.selectRadioRowObj = row
+        reactData.selectRadioRowId = getRowid($xeTable, row)
         handleRadioReserveRow(row)
       }
       return nextTick()
@@ -3549,15 +3565,16 @@ export default /* define-vxe-component start */ defineVxeComponent({
     // 还原展开、选中等相关状态
     const handleReserveStatus = () => {
       const { treeConfig } = props
-      const { expandColumn, selectRadioRow } = reactData
-      const { fullDataRowIdData, fullAllDataRowIdData, radioReserveRow, selectCheckboxMaps, treeExpandedMaps, rowExpandedMaps, currentRow } = internalData
+      const { expandColumn, selectRadioRowId } = reactData
+      const { fullDataRowIdData, fullAllDataRowIdData, radioReserveRow, selectCheckboxMaps, treeExpandedMaps, rowExpandedMaps, currentRowId, currentRowObj } = internalData
       const expandOpts = computeExpandOpts.value
       const treeOpts = computeTreeOpts.value
       const radioOpts = computeRadioOpts.value
       const checkboxOpts = computeCheckboxOpts.value
       // 单选框
-      if (selectRadioRow && !fullAllDataRowIdData[getRowid($xeTable, selectRadioRow)]) {
-        reactData.selectRadioRow = null // 刷新单选行状态
+      if (selectRadioRowId && !fullAllDataRowIdData[selectRadioRowId]) {
+        reactData.selectRadioRowId = null // 刷新单选行状态
+        internalData.selectRadioRowObj = null
       }
       // 还原保留选中状态
       if (radioOpts.reserve && radioReserveRow) {
@@ -3573,8 +3590,9 @@ export default /* define-vxe-component start */ defineVxeComponent({
       if (checkboxOpts.reserve) {
         handleCheckedCheckboxRow(handleReserveRow(internalData.checkboxReserveRowMap), true, true)
       }
-      if (currentRow && !fullAllDataRowIdData[getRowid($xeTable, currentRow)]) {
-        internalData.currentRow = null // 刷新当前行状态
+      if ((currentRowId && currentRowObj) && !fullAllDataRowIdData[currentRowId]) {
+        internalData.currentRowObj = null // 刷新当前行状态
+        internalData.currentRowId = null
       }
       // 行展开
       internalData.rowExpandedMaps = expandColumn ? getRecoverRowMaps(rowExpandedMaps) : {} // 刷新行展开状态
@@ -7316,7 +7334,8 @@ export default /* define-vxe-component start */ defineVxeComponent({
         const el = refElem.value
         $xeTable.clearCurrentRow()
         // $xeTable.clearCurrentColumn()
-        internalData.currentRow = row
+        internalData.currentRowObj = row
+        internalData.currentRowId = getRowid($xeTable, row)
         if (rowOpts.isCurrent || props.highlightCurrentRow) {
           if (el) {
             XEUtils.arrayEach(el.querySelectorAll(`[rowid="${getRowid($xeTable, row)}"]`), (elem) => addClass(elem, 'row--current'))
@@ -7328,16 +7347,17 @@ export default /* define-vxe-component start */ defineVxeComponent({
         return nextTick()
       },
       isCheckedByRadioRow(row) {
-        const { selectRadioRow } = reactData
-        if (row && selectRadioRow) {
-          return $xeTable.eqRow(selectRadioRow, row)
+        const { selectRadioRowId } = reactData
+        const { selectRadioRowObj } = internalData
+        if (row && selectRadioRowId && selectRadioRowObj) {
+          return selectRadioRowId === getRowid($xeTable, row)
         }
         return false
       },
       isCheckedByRadioRowKey(key) {
-        const { selectRadioRow } = reactData
-        if (selectRadioRow) {
-          return key === getRowid($xeTable, selectRadioRow)
+        const { selectRadioRowId } = reactData
+        if (selectRadioRowId) {
+          return key === selectRadioRowId
         }
         return false
       },
@@ -7370,8 +7390,10 @@ export default /* define-vxe-component start */ defineVxeComponent({
       clearCurrentRow() {
         const $xeGanttView = internalData.xeGanttView
         const el = refElem.value
-        internalData.currentRow = null
-        internalData.hoverRow = null
+        internalData.currentRowObj = null
+        internalData.currentRowId = null
+        internalData.hoverRowObj = null
+        internalData.hoverRowId = null
         if (el) {
           XEUtils.arrayEach(el.querySelectorAll('.row--current'), (elem) => removeClass(elem, 'row--current'))
         }
@@ -7384,24 +7406,24 @@ export default /* define-vxe-component start */ defineVxeComponent({
        * 用于单选行，手动清空用户的选择
        */
       clearRadioRow() {
-        reactData.selectRadioRow = null
+        reactData.selectRadioRowId = null
+        internalData.selectRadioRowObj = null
         return nextTick()
       },
       /**
        * 用于当前行，获取当前行的数据
        */
       getCurrentRecord(isFull) {
-        const { fullDataRowIdData, afterFullRowMaps, currentRow } = internalData
+        const { fullDataRowIdData, afterFullRowMaps, currentRowObj, currentRowId } = internalData
         const rowOpts = computeRowOpts.value
-        if (rowOpts.isCurrent || props.highlightCurrentRow) {
-          const rowid = getRowid($xeTable, currentRow)
+        if (currentRowId && currentRowObj && (rowOpts.isCurrent || props.highlightCurrentRow)) {
           if (isFull) {
-            if (fullDataRowIdData[rowid]) {
-              return currentRow
+            if (fullDataRowIdData[currentRowId]) {
+              return currentRowObj
             }
           } else {
-            if (afterFullRowMaps[rowid]) {
-              return currentRow
+            if (afterFullRowMaps[currentRowId]) {
+              return currentRowObj
             }
           }
         }
@@ -7411,17 +7433,16 @@ export default /* define-vxe-component start */ defineVxeComponent({
        * 用于单选行，获取当已选中的数据
        */
       getRadioRecord(isFull) {
-        const { fullDataRowIdData, afterFullRowMaps } = internalData
-        const { selectRadioRow } = reactData
-        if (selectRadioRow) {
-          const rowid = getRowid($xeTable, selectRadioRow)
+        const { selectRadioRowId } = reactData
+        const { fullDataRowIdData, afterFullRowMaps, selectRadioRowObj } = internalData
+        if (selectRadioRowId && selectRadioRowObj) {
           if (isFull) {
-            if (fullDataRowIdData[rowid]) {
-              return selectRadioRow
+            if (fullDataRowIdData[selectRadioRowId]) {
+              return selectRadioRowObj
             }
           } else {
-            if (afterFullRowMaps[rowid]) {
-              return selectRadioRow
+            if (afterFullRowMaps[selectRadioRowId]) {
+              return selectRadioRowObj
             }
           }
         }
@@ -8657,7 +8678,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
         internalData.mergeHeaderMaps = {}
         internalData.mergeHeaderCellMaps = {}
         internalData.mergeHeaderRowMaps = {}
-        internalData.mergeBodyColMaps = {}
+        internalData.mergeHeaderColMaps = {}
         reactData.mergeHeadFlag++
         return nextTick().then(() => {
           return updateStyle()
@@ -9213,7 +9234,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
         $xeTable.preventEvent(evnt, 'event.keydown', null, () => {
           const { mouseConfig, keyboardConfig, treeConfig, editConfig, highlightCurrentRow, highlightCurrentColumn } = props
           const { ctxMenuStore, editStore } = reactData
-          const { afterFullData, visibleColumn, currentRow } = internalData
+          const { afterFullData, visibleColumn, currentRowObj, currentRowId } = internalData
           const isContentMenu = computeIsContentMenu.value
           const bodyMenu = computeBodyMenu.value
           const keyboardOpts = computeKeyboardOpts.value
@@ -9302,7 +9323,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
             internalData.keyCtxTimeout = setTimeout(() => {
               internalData._keyCtx = false
             }, 1000)
-          } else if (isEnter && !isAltKey && hasEnableConf(keyboardConfig, keyboardOpts) && keyboardOpts.isEnter && (selectRow || actived.row || (treeConfig && (rowOpts.isCurrent || highlightCurrentRow) && currentRow))) {
+          } else if (isEnter && !isAltKey && hasEnableConf(keyboardConfig, keyboardOpts) && keyboardOpts.isEnter && (selectRow || actived.row || (treeConfig && (rowOpts.isCurrent || highlightCurrentRow) && (currentRowId && currentRowObj)))) {
             // 退出选中
             if (isControlKey) {
               // 如果是激活编辑状态，则取消编辑
@@ -9404,9 +9425,9 @@ export default /* define-vxe-component start */ defineVxeComponent({
                     }
                   }
                 }
-              } else if (treeConfig && (rowOpts.isCurrent || highlightCurrentRow) && currentRow) {
+              } else if (treeConfig && (rowOpts.isCurrent || highlightCurrentRow) && (currentRowId && currentRowObj)) {
                 // 如果是树形表格当前行回车移动到子节点
-                const childrens = currentRow[childrenField]
+                const childrens = currentRowObj[childrenField]
                 if (childrens && childrens.length) {
                   evnt.preventDefault()
                   const targetRow = childrens[0]
@@ -9417,7 +9438,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
                     $rowIndex: $xeTable.getVMRowIndex(targetRow)
                   }
                   $xeTable
-                    .setTreeExpand(currentRow, true)
+                    .setTreeExpand(currentRowObj, true)
                     .then(() => $xeTable.scrollToRow(targetRow))
                     .then(() => $xeTable.triggerCurrentRowEvent(evnt, params))
                 }
@@ -9577,9 +9598,9 @@ export default /* define-vxe-component start */ defineVxeComponent({
                 }
               }
             }
-          } else if (hasBackspaceKey && hasEnableConf(keyboardConfig, keyboardOpts) && treeConfig && keyboardOpts.isBack && (rowOpts.isCurrent || highlightCurrentRow) && currentRow) {
+          } else if (hasBackspaceKey && hasEnableConf(keyboardConfig, keyboardOpts) && treeConfig && keyboardOpts.isBack && (rowOpts.isCurrent || highlightCurrentRow) && (currentRowId && currentRowObj)) {
             // 如果树形表格回退键关闭当前行返回父节点
-            const { parent: parentRow } = XEUtils.findTree(internalData.afterTreeFullData, (item) => item === currentRow, { children: childrenField })
+            const { parent: parentRow } = XEUtils.findTree(internalData.afterTreeFullData, (item) => item === currentRowObj, { children: childrenField })
             if (parentRow) {
               evnt.preventDefault()
               const params = {
@@ -9758,14 +9779,16 @@ export default /* define-vxe-component start */ defineVxeComponent({
     }
 
     const clearDragStatus = () => {
-      const { dragRow, dragCol } = reactData
-      if (dragRow || dragCol) {
+      const { dragRowId, dragColId } = reactData
+      if (dragRowId || dragColId) {
         clearColDropOrigin()
         clearRowDropOrigin()
         hideDropTip()
         clearCrossTableDragStatus()
-        reactData.dragRow = null
-        reactData.dragCol = null
+        reactData.dragRowId = null
+        internalData.dragRowlObj = null
+        reactData.dragColId = null
+        internalData.dragColObj = null
       }
     }
 
@@ -9805,7 +9828,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
 
     const updateRowDropTipContent = (tdEl: HTMLElement) => {
       const { dragConfig } = props
-      const { dragRow } = reactData
+      const { dragRowlObj } = internalData
       const rowDragOpts = computeRowDragOpts.value
       const { tooltipMethod } = rowDragOpts
       const rTooltipMethod = tooltipMethod || (dragConfig ? dragConfig.rowTooltipMethod : null)
@@ -9813,7 +9836,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
       if (rTooltipMethod) {
         const rtParams = {
           $table: $xeTable,
-          row: dragRow
+          row: dragRowlObj
         }
         tipContent = `${rTooltipMethod(rtParams) || ''}`
       } else {
@@ -9848,14 +9871,14 @@ export default /* define-vxe-component start */ defineVxeComponent({
     }
 
     const updateColDropTipContent = (tdEl: HTMLElement) => {
-      const { dragCol } = reactData
+      const { dragColObj } = internalData
       const columnDragOpts = computeColumnDragOpts.value
       const { tooltipMethod } = columnDragOpts
       let tipContent = ''
       if (tooltipMethod) {
         const dtParams = {
           $table: $xeTable,
-          column: dragCol as VxeTableDefines.ColumnInfo
+          column: dragColObj as VxeTableDefines.ColumnInfo
         }
         tipContent = `${tooltipMethod(dtParams) || ''}`
       } else {
@@ -9883,6 +9906,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
       const osbHeight = overflowX ? scrollbarHeight : 0
       const tableWrapperWidth = wrapperEl.clientWidth
       const tableWrapperHeight = wrapperEl.clientHeight
+
       if (trEl) {
         const rdLineEl = refDragRowLineElem.value
         if (rdLineEl) {
@@ -9982,8 +10006,10 @@ export default /* define-vxe-component start */ defineVxeComponent({
       clearRowDropOrigin()
       clearRowAnimate(wrapperEl, dtClss)
       internalData.prevDragToChild = false
-      reactData.dragRow = null
-      reactData.dragCol = null
+      reactData.dragRowId = null
+      internalData.dragRowlObj = null
+      reactData.dragColId = null
+      internalData.dragColObj = null
     }
 
     const clearColDragData = () => {
@@ -9992,8 +10018,10 @@ export default /* define-vxe-component start */ defineVxeComponent({
       clearColDropOrigin()
       clearColAnimate(el, ['.vxe-table--column'])
       internalData.prevDragToChild = false
-      reactData.dragRow = null
-      reactData.dragCol = null
+      reactData.dragRowId = null
+      internalData.dragRowlObj = null
+      reactData.dragColId = null
+      internalData.dragColObj = null
     }
 
     /**
@@ -11941,7 +11969,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
        * 单选，行选中事件
        */
       triggerRadioRowEvent(evnt, params) {
-        const { selectRadioRow: oldValue } = reactData
+        const { selectRadioRowObj: oldValue } = internalData
         const { row } = params
         const radioOpts = computeRadioOpts.value
         const { trigger, strict, checkMethod } = radioOpts
@@ -12005,7 +12033,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
         }
       },
       triggerCurrentRowEvent(evnt, params) {
-        const { currentRow: oldValue } = internalData
+        const { currentRowObj: oldValue } = internalData
         const rowOpts = computeRowOpts.value
         const currentRowOpts = computeCurrentRowOpts.value
         const beforeRowMethod = currentRowOpts.beforeSelectMethod || (rowOpts.currentMethod as any)
@@ -12847,8 +12875,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
       },
       handleRowDragDragendEvent(evnt) {
         const { treeConfig } = props
-        const { fullAllDataRowIdData, prevDragToChild } = internalData
-        const { dragRow } = reactData
+        const { fullAllDataRowIdData, prevDragToChild, dragRowlObj } = internalData
         const treeOpts = computeTreeOpts.value
         const { lazy } = treeOpts
         const hasChildField = treeOpts.hasChild || treeOpts.hasChildField
@@ -12880,11 +12907,11 @@ export default /* define-vxe-component start */ defineVxeComponent({
             if ((lazy && hasLazyChilds) || (rowChilds && rowChilds.length)) {
               hideDropTip()
               $xeTable.setTreeExpand(prevDragRow, true).then(() => {
-                $xeTable.handleRowDragSwapEvent(evnt, true, dragRow, prevDragRow, prevDragPos, prevDragToChild)
+                $xeTable.handleRowDragSwapEvent(evnt, true, dragRowlObj, prevDragRow, prevDragPos, prevDragToChild)
               })
               return
             }
-            $xeTable.handleRowDragSwapEvent(evnt, true, dragRow, prevDragRow, prevDragPos, prevDragToChild).then(() => {
+            $xeTable.handleRowDragSwapEvent(evnt, true, dragRowlObj, prevDragRow, prevDragPos, prevDragToChild).then(() => {
               if (!$xeTable.isTreeExpandByRow(prevDragRow)) {
                 $xeTable.setTreeExpand(prevDragRow, true)
               }
@@ -12894,12 +12921,12 @@ export default /* define-vxe-component start */ defineVxeComponent({
           // 如果是懒加载节点。只加载不自动展开
           if (lazy && hasLazyChilds && isAutoLazyLoadToChild) {
             if (rowChilds && rowChilds.length) {
-              $xeTable.handleRowDragSwapEvent(evnt, true, dragRow, prevDragRow, prevDragPos, prevDragToChild)
+              $xeTable.handleRowDragSwapEvent(evnt, true, dragRowlObj, prevDragRow, prevDragPos, prevDragToChild)
               return
             }
             hideDropTip()
             $xeTable.reloadTreeExpand(prevDragRow, false).then(() => {
-              $xeTable.handleRowDragSwapEvent(evnt, true, dragRow, prevDragRow, prevDragPos, prevDragToChild)
+              $xeTable.handleRowDragSwapEvent(evnt, true, dragRowlObj, prevDragRow, prevDragPos, prevDragToChild)
             })
             return
           }
@@ -12909,18 +12936,18 @@ export default /* define-vxe-component start */ defineVxeComponent({
             return
           }
         }
-        $xeTable.handleRowDragSwapEvent(evnt, true, dragRow, prevDragRow, prevDragPos, prevDragToChild)
+        $xeTable.handleRowDragSwapEvent(evnt, true, dragRowlObj, prevDragRow, prevDragPos, prevDragToChild)
       },
       handleRowDragDragoverEvent(evnt) {
         const { treeConfig } = props
-        const { fullAllDataRowIdData } = internalData
-        const { dragRow } = reactData
+        const { dragRowId } = reactData
+        const { fullAllDataRowIdData, dragRowlObj } = internalData
         const treeOpts = computeTreeOpts.value
         const { lazy, transform, parentField } = treeOpts
         const hasChildField = treeOpts.hasChild || treeOpts.hasChildField
         const rowDragOpts = computeRowDragOpts.value
         const { isPeerDrag, isCrossDrag, isToChildDrag, isCrossTableDrag, isAutoLazyLoadToChild, isAutoExpandToChild } = rowDragOpts
-        if (!dragRow && !(isCrossTableDrag && (!treeConfig || isCrossDrag) && crossTableDragRowObj)) {
+        if (!(dragRowId && dragRowlObj) && !(isCrossTableDrag && (!treeConfig || isCrossDrag) && crossTableDragRowObj)) {
           evnt.preventDefault()
           return
         }
@@ -12961,7 +12988,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
               }
             }
           }
-          if ($xeTable.eqRow(dragRow, row) || (isControlKey && treeConfig && lazy && row[hasChildField] && rowRest && !rowRest.treeLoaded && !isAutoLazyLoadToChild && !isAutoExpandToChild) || (!isCrossDrag && treeConfig && transform && (isPeerDrag ? dragRow[parentField] !== row[parentField] : rowRest.level))) {
+          if ($xeTable.eqRow(dragRowlObj, row) || (isControlKey && treeConfig && lazy && row[hasChildField] && rowRest && !rowRest.treeLoaded && !isAutoLazyLoadToChild && !isAutoExpandToChild) || (!isCrossDrag && treeConfig && transform && (isPeerDrag ? dragRowlObj[parentField] !== row[parentField] : rowRest.level))) {
             showDropTip(evnt, trEl, null, false, dragPos)
             return
           }
@@ -12969,7 +12996,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
           dispatchEvent(
             'row-dragover',
             {
-              oldRow: dragRow,
+              oldRow: dragRowlObj,
               targetRow: row,
               dragPos
             },
@@ -12990,8 +13017,10 @@ export default /* define-vxe-component start */ defineVxeComponent({
         clearRowDropOrigin()
         if (dStartMethod && !dStartMethod(params)) {
           trEl.draggable = false
-          reactData.dragRow = null
-          reactData.dragCol = null
+          reactData.dragRowId = null
+          internalData.dragRowlObj = null
+          reactData.dragColId = null
+          internalData.dragColObj = null
           clearCrossTableDragStatus()
           hideDropTip()
           return
@@ -13000,9 +13029,11 @@ export default /* define-vxe-component start */ defineVxeComponent({
           crossTableDragRowInfo.row = row
           crossTableDragRowObj = { $oldTable: $xeTable, $newTable: null }
         }
-        reactData.dragRow = row
+        internalData.dragRowlObj = row
+        reactData.dragRowId = getRowid($xeTable, row)
+        internalData.dragColObj = null
+        reactData.dragColId = null
         reactData.isCrossDragRow = false
-        reactData.dragCol = null
         trEl.draggable = true
         updateRowDropOrigin(row)
         updateRowDropTipContent(tdEl)
@@ -13339,15 +13370,15 @@ export default /* define-vxe-component start */ defineVxeComponent({
         return Promise.resolve(errRest)
       },
       handleHeaderCellDragDragendEvent(evnt) {
-        const { dragCol } = reactData
-        const { prevDragCol, prevDragPos, prevDragToChild } = internalData
-        $xeTable.handleColDragSwapEvent(evnt, true, dragCol, prevDragCol, prevDragPos, prevDragToChild)
+        const { prevDragCol, prevDragPos, prevDragToChild, dragColObj } = internalData
+        $xeTable.handleColDragSwapEvent(evnt, true, dragColObj, prevDragCol, prevDragPos, prevDragToChild)
       },
       handleHeaderCellDragDragoverEvent(evnt) {
-        const { dragCol } = reactData
+        const { dragColId } = reactData
+        const { dragColObj } = internalData
         const columnDragOpts = computeColumnDragOpts.value
         const { isToChildDrag, isPeerDrag, isCrossDrag } = columnDragOpts
-        if (!dragCol) {
+        if (!dragColObj) {
           evnt.preventDefault()
           return
         }
@@ -13363,7 +13394,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
           internalData.prevDragToChild = !!(isCrossDrag && isToChildDrag && isControlKey)
           internalData.prevDragCol = column
           internalData.prevDragPos = dragPos
-          if (column.fixed || (dragCol && dragCol.id === column.id) || (!isCrossDrag && (isPeerDrag ? dragCol.parentId !== column.parentId : column.parentId))) {
+          if (column.fixed || (dragColObj && dragColId === column.id) || (!isCrossDrag && (isPeerDrag ? dragColObj.parentId !== column.parentId : column.parentId))) {
             showDropTip(evnt, null, thEl, false, dragPos)
             return
           }
@@ -13371,7 +13402,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
           dispatchEvent(
             'column-dragover',
             {
-              oldColumn: dragCol,
+              oldColumn: dragColObj,
               targetColumn: column,
               dragPos
             },
@@ -13419,14 +13450,18 @@ export default /* define-vxe-component start */ defineVxeComponent({
         clearColDropOrigin()
         if (dragStartMethod && !dragStartMethod(params)) {
           thEl.draggable = false
-          reactData.dragRow = null
-          reactData.dragCol = null
+          reactData.dragRowId = null
+          internalData.dragRowlObj = null
+          reactData.dragColId = null
+          internalData.dragColObj = null
           clearCrossTableDragStatus()
           hideDropTip()
           return
         }
-        reactData.dragCol = column
-        reactData.dragRow = null
+        reactData.dragRowId = null
+        internalData.dragRowlObj = null
+        reactData.dragColId = column.id
+        internalData.dragColObj = column
         thEl.draggable = true
         clearCrossTableDragStatus()
         updateColDropOrigin(column)
@@ -13437,8 +13472,10 @@ export default /* define-vxe-component start */ defineVxeComponent({
         clearColDropOrigin()
         hideDropTip()
         clearCrossTableDragStatus()
-        reactData.dragRow = null
-        reactData.dragCol = null
+        reactData.dragRowId = null
+        internalData.dragRowlObj = null
+        reactData.dragColId = null
+        internalData.dragColObj = null
       },
       handleScrollEvent(evnt, isRollY, isRollX, scrollTop, scrollLeft, params) {
         const { highlightHoverRow } = props
@@ -14305,6 +14342,9 @@ export default /* define-vxe-component start */ defineVxeComponent({
         $xeTable.setHoverRow(row)
       },
       setHoverRow(row) {
+        if (!row) {
+          return
+        }
         const $xeGanttView = internalData.xeGanttView
         $xeTable.clearHoverRow()
         const rowid = getRowid($xeTable, row)
@@ -14312,7 +14352,8 @@ export default /* define-vxe-component start */ defineVxeComponent({
         if (el) {
           XEUtils.arrayEach(el.querySelectorAll(`.vxe-body--row[rowid="${rowid}"]`), (elem) => addClass(elem, 'row--hover'))
         }
-        internalData.hoverRow = row
+        internalData.hoverRowObj = row
+        internalData.hoverRowId = rowid
         if ($xeGanttView && $xeGanttView.handleUpdateHoverRow) {
           $xeGanttView.handleUpdateHoverRow(row)
         }
@@ -14323,7 +14364,8 @@ export default /* define-vxe-component start */ defineVxeComponent({
         if (el) {
           XEUtils.arrayEach(el.querySelectorAll('.vxe-body--row.row--hover'), (elem) => removeClass(elem, 'row--hover'))
         }
-        internalData.hoverRow = null
+        internalData.hoverRowObj = null
+        internalData.hoverRowId = null
         if ($xeGanttView && $xeGanttView.handleUpdateHoverRow) {
           $xeGanttView.handleUpdateHoverRow()
         }
@@ -14481,35 +14523,37 @@ export default /* define-vxe-component start */ defineVxeComponent({
 
     const renderDragTipContents = () => {
       const { dragConfig } = props
-      const { dragRow, dragCol, dragTipText } = reactData
+      const { dragRowId, dragColId, dragTipText } = reactData
+      const { dragRowlObj, dragColObj } = internalData
       const columnDragOpts = computeColumnDragOpts.value
       const rowDragOpts = computeRowDragOpts.value
       const rowDragSlots = rowDragOpts.slots || {}
       const rTipSlot = rowDragSlots.tip || (dragConfig && dragConfig.slots ? dragConfig.slots.rowTip : null)
       const columnDragSlots = columnDragOpts.slots || {}
       const cTipSlot = columnDragSlots.tip
-      const dRow = dragRow || (rowDragOpts.isCrossTableDrag ? crossTableDragRowInfo.row : null)
+      const dRow = (dragRowId ? dragRowlObj : null) || (rowDragOpts.isCrossTableDrag ? crossTableDragRowInfo.row : null)
 
       if (dRow && rTipSlot) {
         return callSlot(rTipSlot, { row: dRow })
       }
-      if (dragCol && cTipSlot) {
-        return callSlot(cTipSlot, { column: dragCol })
+      if (dragColId && dragColObj && cTipSlot) {
+        return callSlot(cTipSlot, { column: dragColObj })
       }
       return [h('span', dragTipText)]
     }
 
     const renderDragTip = () => {
-      const { dragRow, dragCol, dragTipText } = reactData
+      const { dragRowId, dragColId, dragTipText } = reactData
+      const { dragRowlObj, dragColObj } = internalData
       const rowOpts = computeRowOpts.value
       const columnOpts = computeColumnOpts.value
       const rowDragOpts = computeRowDragOpts.value
       const columnDragOpts = computeColumnDragOpts.value
 
       if (rowOpts.drag || columnOpts.drag) {
-        const dRow = dragRow || (rowDragOpts.isCrossTableDrag ? crossTableDragRowInfo.row : null)
+        const dRow = (dragRowId ? dragRowlObj : null) || (rowDragOpts.isCrossTableDrag ? crossTableDragRowInfo.row : null)
         const isRowDrag = dRow && rowDragOpts.showDragTip
-        const isColDrag = dragCol && columnDragOpts.showDragTip
+        const isColDrag = (dragColId ? dragColObj : null) && columnDragOpts.showDragTip
         const rowDragTipSlot = slots.rowDragTip || slots['row-drag-tip']
         const columnDragTipSlot = slots.columnDragTip || slots['column-drag-tip']
 
@@ -14517,7 +14561,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
         if (isRowDrag && rowDragTipSlot) {
           custonDragTipVNs = rowDragTipSlot({ row: dRow, tipContent: dragTipText })
         } else if (isColDrag && columnDragTipSlot) {
-          custonDragTipVNs = columnDragTipSlot({ column: dragCol, tipContent: dragTipText })
+          custonDragTipVNs = columnDragTipSlot({ column: dragColObj, tipContent: dragTipText })
         }
 
         return h('div', {
@@ -14644,6 +14688,12 @@ export default /* define-vxe-component start */ defineVxeComponent({
             rowIndex,
             $rowIndex,
             _rowIndex,
+            // 单选框/复选框
+            checked: false,
+            disabled: false,
+            visible: false,
+            // 复选框
+            indeterminate: false,
             isHidden: false,
             isEdit: false,
             visibleData: [],

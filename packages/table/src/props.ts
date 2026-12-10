@@ -77,7 +77,10 @@ export const tableComponenProps = {
     type: Boolean as PropType<VxeTablePropTypes.ShowHeader>,
     default: () => getConfig().table.showHeader
   },
-  // （即将废弃）是否要高亮当前选中行
+  /**
+   * 已废弃，不建议使用，被 row-config.isCurrent 替换
+   * @deprecated
+   */
   highlightCurrentRow: {
     type: Boolean as PropType<VxeTablePropTypes.HighlightCurrentRow>,
     default: () => getConfig().table.highlightCurrentRow

@@ -1909,10 +1909,11 @@ export default /* define-vxe-component start */ defineVxeComponent({
               lockView: drawerOpts.lockView,
               resize: !!drawerOpts.resize,
               transfer: drawerOpts.transfer,
+              appendTo: drawerOpts.appendTo,
               escClosable: !!drawerOpts.escClosable,
               maskClosable: !!drawerOpts.maskClosable,
-              destroyOnClose: true,
-              showFooter: true,
+              destroyOnClose: drawerOpts.destroyOnClose,
+              showFooter: drawerOpts.showFooter,
               'onUpdate:modelValue'(value: any) {
                 customStore.visible = value
               }
@@ -1940,10 +1941,11 @@ export default /* define-vxe-component start */ defineVxeComponent({
             lockView: modalOpts.lockView,
             resize: modalOpts.resize,
             transfer: modalOpts.transfer,
+            appendTo: modalOpts.appendTo,
             escClosable: !!modalOpts.escClosable,
             maskClosable: !!modalOpts.maskClosable,
-            destroyOnClose: true,
-            showFooter: true,
+            destroyOnClose: modalOpts.destroyOnClose,
+            showFooter: modalOpts.showFooter,
             'onUpdate:modelValue'(value: any) {
               customStore.visible = value
             }

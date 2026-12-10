@@ -64,8 +64,8 @@ export default /* define-vxe-component start */ defineVxeComponent({
 
       const { fixedType } = props
       const { resizable: allResizable, columnKey, showCustomHeader, headerCellClassName, headerCellStyle, showHeaderOverflow: allColumnHeaderOverflow, headerAlign: allHeaderAlign, align: allAlign, mouseConfig } = tableProps
-      const { dragCol, scrollXLoad, scrollYLoad, overflowX, mergeHeadFlag, tableColumn, currColFlag, isAllSelected: isAllCheckboxSelected, isIndeterminate: isAllCheckboxIndeterminate } = tableReactData
-      const { fullColumnIdData, scrollXStore, mergeHeaderList, mergeHeaderCellMaps, currentCol } = tableInternalData
+      const { dragColId, scrollXLoad, scrollYLoad, overflowX, mergeHeadFlag, tableColumn, currColFlag, isAllSelected: isAllCheckboxSelected, isIndeterminate: isAllCheckboxIndeterminate } = tableReactData
+      const { fullColumnIdData, scrollXStore, mergeHeaderList, mergeHeaderCellMaps, currentCol, dragColObj } = tableInternalData
       const virtualXOpts = computeVirtualXOpts.value
       const columnOpts = computeColumnOpts.value
       const columnDragOpts = computeColumnDragOpts.value
@@ -192,7 +192,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
 
         let isVNPreEmptyStatus = false
         if (isOptimizeMode && overflowX && !isGroup && !isMergeCell) {
-          if (!dragCol || dragCol.id !== colid) {
+          if (dragColId && dragColObj ? dragColId !== colid : true) {
             if (scrollXLoad && tableColumn.length > 10 && !column.fixed && !virtualXOpts.immediate && (_columnIndex < scrollXStore.visibleStartIndex - scrollXStore.preloadSize || _columnIndex > scrollXStore.visibleEndIndex + scrollXStore.preloadSize)) {
               isVNPreEmptyStatus = true
             }
@@ -478,8 +478,8 @@ export default /* define-vxe-component start */ defineVxeComponent({
     const renderVN = () => {
       const { fixedType, fixedColumn, tableColumn } = props
       const { mouseConfig } = tableProps
-      const { isGroup, isColLoading, overflowX, scrollXLoad, dragCol } = tableReactData
-      const { visibleColumn, fullColumnIdData } = tableInternalData
+      const { isGroup, isColLoading, overflowX, scrollXLoad, dragColId } = tableReactData
+      const { visibleColumn, fullColumnIdData, dragColObj } = tableInternalData
 
       const mouseOpts = computeMouseOpts.value
       const isHeaderRenderOptimize = computeIsHeaderRenderOptimize.value
@@ -505,9 +505,9 @@ export default /* define-vxe-component start */ defineVxeComponent({
 
       if (!fixedType && !isGroup) {
         // 列拖拽
-        if (scrollXLoad && dragCol) {
+        if (scrollXLoad && (dragColId && dragColObj)) {
           if (renderColumnList.length > 2) {
-            const dCowRest = fullColumnIdData[dragCol.id]
+            const dCowRest = fullColumnIdData[dragColId]
             if (dCowRest) {
               const dcIndex = dCowRest._index
               const firstCol = renderColumnList[0]
@@ -518,11 +518,11 @@ export default /* define-vxe-component start */ defineVxeComponent({
                 const fcIndex = firstColRest._index
                 const lcIndex = lastColRest._index
                 if (dcIndex < fcIndex) {
-                  renderColumnList = [dragCol].concat(renderColumnList)
-                  renderHeaderList = [[dragCol].concat(renderHeaderList[0])].concat(renderHeaderList.slice(1))
+                  renderColumnList = [dragColObj].concat(renderColumnList)
+                  renderHeaderList = [[dragColObj].concat(renderHeaderList[0])].concat(renderHeaderList.slice(1))
                 } else if (dcIndex > lcIndex) {
-                  renderColumnList = renderColumnList.concat([dragCol])
-                  renderHeaderList = [renderHeaderList[0].concat([dragCol])].concat(renderHeaderList.slice(1))
+                  renderColumnList = renderColumnList.concat([dragColObj])
+                  renderHeaderList = [renderHeaderList[0].concat([dragColObj])].concat(renderHeaderList.slice(1))
                 }
               }
             }

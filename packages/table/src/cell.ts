@@ -812,17 +812,17 @@ export const Cell = {
     )
   },
   renderRadioCell(params: VxeTableDefines.CellRenderBodyParams & { $table: VxeTableConstructor & VxeTablePrivateMethods }) {
-    const { $table, column, isHidden } = params
+    const { $table, column, isHidden, rowid } = params
     const tableReactData = $table.reactData
     const { computeRadioOpts } = $table.getComputeMaps()
-    const { selectRadioRow } = tableReactData
+    const { selectRadioRowId } = tableReactData
     const radioOpts = computeRadioOpts.value
     const { slots } = column
     const { labelField, checkMethod, visibleMethod } = radioOpts
     const { row } = params
     const defaultSlot = slots ? slots.default : null
     const radioSlot = slots ? slots.radio : null
-    const isChecked = $table.eqRow(row, selectRadioRow)
+    const isChecked = rowid === selectRadioRowId
     const isVisible = !visibleMethod || visibleMethod({ $table, row })
     let isDisabled = !!checkMethod
     let ons
@@ -838,7 +838,12 @@ export const Cell = {
         isDisabled = !checkMethod({ $table, row })
       }
     }
-    const radioParams = { ...params, checked: isChecked, disabled: isDisabled, visible: isVisible }
+
+    const radioParams = params
+    radioParams.checked = isChecked
+    radioParams.disabled = isDisabled
+    radioParams.visible = isVisible
+
     if (radioSlot) {
       return renderCellBaseVNs(params, $table.callSlot(radioSlot, radioParams))
     }
@@ -904,7 +909,11 @@ export const Cell = {
         }
       }
     }
-    const checkboxParams = { ...params, checked: isAllCheckboxSelected, disabled: isAllCheckboxDisabled, indeterminate: isAllCheckboxIndeterminate }
+
+    const checkboxParams = params
+    checkboxParams.checked = isAllCheckboxSelected
+    checkboxParams.disabled = isAllCheckboxDisabled
+    checkboxParams.indeterminate = isAllCheckboxIndeterminate
 
     // 兼容已废弃方式
     if (getConfig().tableHeadeSlotToTitleSlot === 'obsolete') {
@@ -1002,7 +1011,13 @@ export const Cell = {
         indeterminate = !!treeIndeterminateRowMaps.has(rowid)
       }
     }
-    const checkboxParams = { ...params, checked: isChecked, disabled: isDisabled, visible: isVisible, indeterminate }
+
+    const checkboxParams = params
+    checkboxParams.checked = isChecked
+    checkboxParams.disabled = isDisabled
+    checkboxParams.visible = isVisible
+    checkboxParams.indeterminate = indeterminate
+
     if (checkboxSlot) {
       return renderCellBaseVNs(params, $table.callSlot(checkboxSlot, checkboxParams))
     }
