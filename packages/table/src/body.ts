@@ -7,7 +7,7 @@ import { updateCellTitle, getPropClass } from '../../ui/src/dom'
 import { isEnableConf, getDefaultConfig, hasEnableConf } from '../../ui/src/utils'
 import { getSlotVNs } from '../../ui/src/vn'
 
-import type { VxeTablePrivateMethods, VxeTableConstructor, VxeTableDefines, VxeComponentSlotType } from '../../../types'
+import type { VxeTablePrivateMethods, VxeTableConstructor, VxeTableDefines, VxeComponentSlotType, VxeColumnPropTypes } from '../../../types'
 
 const { getI18n, renderer, renderEmptyElement } = VxeUI
 
@@ -554,9 +554,10 @@ export default /* define-vxe-component start */ defineVxeComponent({
       const $xeGantt = $xeTable.xeGantt
 
       const { stripe, rowKey, highlightHoverRow, rowClassName, rowStyle, editConfig, treeConfig } = tableProps
-      const { hasFixedColumn, treeExpandedFlag, scrollYLoad, isAllOverflow, rowExpandedFlag, expandColumn, selectRadioRowId, pendingRowFlag, rowExpandHeightFlag, isRowGroupStatus, updateCheckboxFlag } = tableReactData
-      const { fullAllDataRowIdData, fullColumnIdData, treeExpandedMaps, pendingRowMaps, rowExpandedMaps, currentRowObj, currentRowId, selectCheckboxMaps } = tableInternalData
+      const { hasFixedColumn, treeExpandedFlag, scrollYLoad, isAllOverflow, rowExpandedFlag, expandColumn, selectRadioRowId, pendingRowFlag, rowExpandHeightFlag, isRowGroupStatus, updateCheckboxFlag, insertRowFlag } = tableReactData
+      const { fullAllDataRowIdData, fullColumnIdData, treeExpandedMaps, pendingRowMaps, rowExpandedMaps, currentRowObj, currentRowId, selectCheckboxMaps, insertRowMaps } = tableInternalData
       const checkboxOpts = computeCheckboxOpts.value
+      const { checkField: checkboxCheckField } = checkboxOpts
       const radioOpts = computeRadioOpts.value
       const treeOpts = computeTreeOpts.value
       const editOpts = computeEditOpts.value
@@ -567,6 +568,15 @@ export default /* define-vxe-component start */ defineVxeComponent({
       const rows: any[] = []
       const { handleGetRowId } = createHandleGetRowId($xeTable)
       const isDeepRow = treeConfig || isRowGroupStatus
+
+      const isFnRowStyle = rowStyle && XEUtils.isFunction(rowStyle)
+
+      let hasExpandColumnEllipsis: VxeColumnPropTypes.ShowOverflow = false
+      if (expandColumn) {
+        const { showOverflow } = expandColumn
+        hasExpandColumnEllipsis = XEUtils.eqNull(showOverflow) ? isAllOverflow : showOverflow
+      }
+
       tableData.forEach((row, $rowIndex) => {
         const rowid = handleGetRowId(row)
         const rowRest = fullAllDataRowIdData[rowid] || {}
@@ -621,7 +631,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
         let rowChildren = []
         let isNewRow = false
         if (editConfig) {
-          isNewRow = $xeTable.isInsertByRow(row)
+          isNewRow = !!insertRowFlag && insertRowMaps.has(rowid)
         }
         if (treeConfig && !scrollYLoad && !transform) {
           rowChildren = row[childrenField]
@@ -633,6 +643,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
           trOn.onDragend = $xeTable.handleRowDragDragendEvent
           trOn.onDragover = $xeTable.handleRowDragDragoverEvent
         }
+
         const trClass = [
           'vxe-body--row',
           isDeepRow ? `row--level-${rowLevel}` : '',
@@ -643,7 +654,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
             'is--expand-tree': isExpandTree,
             'row--new': isNewRow && (editOpts.showStatus || editOpts.showInsertStatus),
             'row--radio': radioOpts.highlight && selectRadioRowId === rowid,
-            'row--checked': checkboxOpts.highlight && updateCheckboxFlag && selectCheckboxMaps.has(rowid),
+            'row--checked': checkboxOpts.highlight && (checkboxCheckField ? XEUtils.get(rowRest.row, checkboxCheckField) : (updateCheckboxFlag && selectCheckboxMaps.has(rowid))),
             'row--pending': !!pendingRowFlag && !!pendingRowMaps[rowid],
             'row--group': hasRowGroupAggregate,
             'row--current': currentRowId && currentRowObj && rowid === currentRowId
@@ -659,7 +670,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
             {
               class: trClass,
               rowid: rowid,
-              style: rowStyle ? (XEUtils.isFunction(rowStyle) ? rowStyle(params) : rowStyle) : null,
+              style: isFnRowStyle ? rowStyle(params) : (rowStyle || null),
               key: rowKey || rowOpts.useKey || rowOpts.drag || columnOpts.drag || isRowGroupStatus || treeConfig ? rowid : $rowIndex,
               ...trOn
             },
@@ -705,10 +716,8 @@ export default /* define-vxe-component start */ defineVxeComponent({
             if (treeConfig) {
               cellStyle.paddingLeft = `calc(${rowLevel} * var(--vxe-ui-table-current-tree-node-indent) + 30px)`
             }
-            const { showOverflow } = expandColumn || {}
             const colid = expandColumn.id
             const colRest = fullColumnIdData[colid] || {}
-            const hasEllipsis = XEUtils.eqNull(showOverflow) ? isAllOverflow : showOverflow
             let columnIndex = -1
             let $columnIndex = -1
             let _columnIndex = -1
@@ -767,7 +776,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
                         'vxe-body--expanded-column',
                         {
                           'fixed--hidden': fixedType && !hasFixedColumn,
-                          'col--ellipsis': hasEllipsis
+                          'col--ellipsis': hasExpandColumnEllipsis
                         }
                       ],
                       colspan: tableColumn.length

@@ -6190,7 +6190,6 @@ export default /* define-vxe-component start */ defineVxeComponent({
           return null
         }
         const { headerFormatter } = column
-        const _columnIndex = $xeTable.getVTColumnIndex(column)
         let cellLabel = column.getTitle()
         if (headerFormatter) {
           let formatData: Record<string, VxeTableDefines.RowCacheFormatObj> | undefined
@@ -6209,7 +6208,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
             cellTitle: cellLabel,
             cellValue: cellLabel,
             column,
-            _columnIndex,
+            _columnIndex: $xeTable.getVTColumnIndex(column),
             columnIndex: $xeTable.getColumnIndex(column)
           }
           if (XEUtils.isString(headerFormatter)) {
@@ -6363,12 +6362,12 @@ export default /* define-vxe-component start */ defineVxeComponent({
       isInsertByRow(row) {
         const { insertRowMaps } = internalData
         const rowid = getRowid($xeTable, row)
-        return !!reactData.insertRowFlag && !!insertRowMaps.has(rowid)
+        return !!reactData.insertRowFlag && insertRowMaps.has(rowid)
       },
       isRemoveByRow(row) {
         const { removeRowMaps } = internalData
         const rowid = getRowid($xeTable, row)
-        return !!reactData.removeRowFlag && !!removeRowMaps.has(rowid)
+        return !!reactData.removeRowFlag && removeRowMaps.has(rowid)
       },
       /**
        * 删除所有新增的临时数据
@@ -7002,6 +7001,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
         const rightScrollElem = getRefElem(elemStore['right-body-scroll'])
         const xHandleEl = refScrollXHandleElem.value
         const yHandleEl = refScrollYHandleElem.value
+        const isVScrollbar = computeIsVScrollbar.value
         return new Promise<void>((resolve) => {
           // 还原滚动条位置
           if (lastScrollLeft || lastScrollTop) {
@@ -7021,8 +7021,18 @@ export default /* define-vxe-component start */ defineVxeComponent({
           setScrollLeft(bodyScrollElem, lastScrollLeft)
           setScrollLeft(headerScrollElem, lastScrollLeft)
           setScrollLeft(footerScrollElem, lastScrollLeft)
+
+          if (isVScrollbar) {
+            nextTick(() => {
+              updateThumbOffset()
+            })
+          }
+
           // 存在滚动行为未结束情况
           setTimeout(() => {
+            if (isVScrollbar) {
+              updateThumbOffset()
+            }
             internalData.intoRunScroll = false
             resolve()
           }, 10)
@@ -7148,7 +7158,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
         if (checkField) {
           return XEUtils.get(row, checkField)
         }
-        return !!updateCheckboxFlag && !!selectCheckboxMaps.has(getRowid($xeTable, row))
+        return !!updateCheckboxFlag && selectCheckboxMaps.has(getRowid($xeTable, row))
       },
       isCheckedByCheckboxRowKey(rowKey: any) {
         const { updateCheckboxFlag } = reactData
@@ -7163,16 +7173,16 @@ export default /* define-vxe-component start */ defineVxeComponent({
           }
           return false
         }
-        return !!updateCheckboxFlag && !!selectCheckboxMaps.has(rowid)
+        return !!updateCheckboxFlag && selectCheckboxMaps.has(rowid)
       },
       isIndeterminateByCheckboxRow(row) {
         const { treeIndeterminateRowMaps } = internalData
-        return !!treeIndeterminateRowMaps.has(getRowid($xeTable, row)) && !$xeTable.isCheckedByCheckboxRow(row)
+        return treeIndeterminateRowMaps.has(getRowid($xeTable, row)) && !$xeTable.isCheckedByCheckboxRow(row)
       },
       isIndeterminateByCheckboxRowKey(rowKey: any) {
         const { treeIndeterminateRowMaps } = internalData
         const rowid = encodeRowid(rowKey)
-        return !!treeIndeterminateRowMaps.has(rowid) && !$xeTable.isCheckedByCheckboxRowKey(rowid)
+        return treeIndeterminateRowMaps.has(rowid) && !$xeTable.isCheckedByCheckboxRowKey(rowid)
       },
       /**
        * 多选，切换某一行的选中状态
@@ -8386,6 +8396,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
         const rightScrollElem = getRefElem(elemStore['right-body-scroll'])
         const xHandleEl = refScrollXHandleElem.value
         const yHandleEl = refScrollYHandleElem.value
+        const isVScrollbar = computeIsVScrollbar.value
 
         internalData.intoRunScroll = true
 
@@ -8416,7 +8427,13 @@ export default /* define-vxe-component start */ defineVxeComponent({
         return new Promise<void>((resolve) => {
           setTimeout(
             () => {
+              if (isVScrollbar) {
+                updateThumbOffset()
+              }
               nextTick(() => {
+                if (isVScrollbar) {
+                  updateThumbOffset()
+                }
                 internalData.intoRunScroll = false
                 resolve()
               })
@@ -8525,6 +8542,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
         const rightScrollElem = getRefElem(elemStore['right-body-scroll'])
         const xHandleEl = refScrollXHandleElem.value
         const yHandleEl = refScrollYHandleElem.value
+        const isVScrollbar = computeIsVScrollbar.value
 
         internalData.intoRunScroll = true
 
@@ -8548,6 +8566,9 @@ export default /* define-vxe-component start */ defineVxeComponent({
         scrollYStore.visibleEndIndex = scrollYStore.visibleSize
 
         return nextTick().then(() => {
+          if (isVScrollbar) {
+            updateThumbOffset()
+          }
           internalData.lastScrollLeft = 0
           internalData.lastScrollTop = 0
           internalData.intoRunScroll = false

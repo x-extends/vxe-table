@@ -3,7 +3,7 @@ import XEUtils from 'xe-utils'
 import { VxeUI } from '@vxe-ui/core'
 import { getFuncText, isEnableConf, formatText, eqEmptyValue } from '../../ui/src/utils'
 import { updateCellTitle } from '../../ui/src/dom'
-import { createColumn, getRowid } from './util'
+import { createColumn } from './util'
 import { getSlotVNs } from '../../ui/src/vn'
 
 import type { VxeTableConstructor, VxeTableDefines, VxeTablePrivateMethods, VxeComponentSlotType } from '../../../types'
@@ -406,10 +406,6 @@ export const Cell = {
     const tableProps = $table.props
     const { editConfig } = tableProps
     const { slots, editRender, cellRender } = column
-    const isEnableEdit = editConfig && isEnableConf(editConfig)
-    const editRenderOpts = isEnableEdit && isEnableConf(editRender) ? editRender : null
-    const cellRenderOpts = isEnableConf(cellRender) ? cellRender : null
-    const renderOpts = editRenderOpts || cellRenderOpts
 
     // 兼容已废弃方式
     if (getConfig().tableHeadeSlotToTitleSlot === 'obsolete') {
@@ -419,6 +415,10 @@ export const Cell = {
       }
     }
 
+    const isEnableEdit = editConfig && isEnableConf(editConfig)
+    const editRenderOpts = isEnableEdit && isEnableConf(editRender) ? editRender : null
+    const cellRenderOpts = isEnableConf(cellRender) ? cellRender : null
+    const renderOpts = editRenderOpts || cellRenderOpts
     if (renderOpts) {
       const { computeRendererOpts } = $table.getComputeMaps()
       const rendererOpts = computeRendererOpts.value
@@ -574,14 +574,13 @@ export const Cell = {
     const { $table } = params
     const tableReactData = $table.reactData
     const tableInternalData = $table.internalData
-    const { row, level } = params
+    const { rowid, row, level } = params
     const { computeAggregateOpts } = $table.getComputeMaps()
     const { rowGroupExpandedFlag } = tableReactData
     const { rowGroupExpandedMaps } = tableInternalData
     const aggregateOpts = computeAggregateOpts.value
     const { mode, padding, showIcon, iconOpen, iconClose } = aggregateOpts
-    const rowid = getRowid($table, row)
-    const isExpand = !!rowGroupExpandedFlag && !!rowGroupExpandedMaps.has(rowid)
+    const isExpand = !!rowGroupExpandedFlag && rowGroupExpandedMaps.has(rowid)
     return h(
       'div',
       {
@@ -632,7 +631,7 @@ export const Cell = {
     const { $table, isHidden } = params
     const tableReactData = $table.reactData
     const tableInternalData = $table.internalData
-    const { row, column, level } = params
+    const { rowid, row, column, level } = params
     const { slots } = column
     const iconSlot = slots ? slots.icon : null
     if (iconSlot) {
@@ -653,7 +652,6 @@ export const Cell = {
     let isLazyLoaded = false
     const ons: Record<string, any> = {}
     if (!isHidden) {
-      const rowid = getRowid($table, row)
       isActive = !!treeExpandedFlag && !!treeExpandedMaps[rowid]
       if (lazy) {
         const rest = fullAllDataRowIdData[rowid]
@@ -839,10 +837,11 @@ export const Cell = {
       }
     }
 
-    const radioParams = params
-    radioParams.checked = isChecked
-    radioParams.disabled = isDisabled
-    radioParams.visible = isVisible
+    const radioParams = Object.assign({}, params, {
+      checked: isChecked,
+      disabled: isDisabled,
+      visible: isVisible
+    })
 
     if (radioSlot) {
       return renderCellBaseVNs(params, $table.callSlot(radioSlot, radioParams))
@@ -910,10 +909,11 @@ export const Cell = {
       }
     }
 
-    const checkboxParams = params
-    checkboxParams.checked = isAllCheckboxSelected
-    checkboxParams.disabled = isAllCheckboxDisabled
-    checkboxParams.indeterminate = isAllCheckboxIndeterminate
+    const checkboxParams = Object.assign({}, params, {
+      checked: isAllCheckboxSelected,
+      disabled: isAllCheckboxDisabled,
+      indeterminate: isAllCheckboxIndeterminate
+    })
 
     // 兼容已废弃方式
     if (getConfig().tableHeadeSlotToTitleSlot === 'obsolete') {
@@ -976,7 +976,7 @@ export const Cell = {
     )
   },
   renderCheckboxCell(params: VxeTableDefines.CellRenderBodyParams & { $table: VxeTableConstructor & VxeTablePrivateMethods }) {
-    const { $table, row, column, isHidden } = params
+    const { $table, rowid, row, column, isHidden } = params
     const tableProps = $table.props
     const tableReactData = $table.reactData
     const tableInternalData = $table.internalData
@@ -996,9 +996,8 @@ export const Cell = {
     let isVisible = true
     let isDisabled = false
     if (!isHidden) {
-      const rowid = getRowid($table, row)
       isChecked = !!updateCheckboxFlag && !!selectCheckboxMaps.get(rowid)
-      if (checkMethod && isRowGroupStatus && $table.isAggregateRecord(row)) {
+      if (checkMethod && isRowGroupStatus && row.isAggregate) {
         const childList: any[] = row[mapChildrenField || '']
         if (!childList || !childList.length || childList.every((item) => !checkMethod({ $table, row: item }))) {
           isDisabled = true
@@ -1012,11 +1011,12 @@ export const Cell = {
       }
     }
 
-    const checkboxParams = params
-    checkboxParams.checked = isChecked
-    checkboxParams.disabled = isDisabled
-    checkboxParams.visible = isVisible
-    checkboxParams.indeterminate = indeterminate
+    const checkboxParams = Object.assign({}, params, {
+      checked: isChecked,
+      disabled: isDisabled,
+      visible: isVisible,
+      indeterminate: indeterminate
+    })
 
     if (checkboxSlot) {
       return renderCellBaseVNs(params, $table.callSlot(checkboxSlot, checkboxParams))
@@ -1071,7 +1071,7 @@ export const Cell = {
     return Cell.renderDeepNodeBtn(params, Cell.renderCheckboxCell(params))
   },
   renderCheckboxCellByProp(params: VxeTableDefines.CellRenderBodyParams & { $table: VxeTableConstructor & VxeTablePrivateMethods }) {
-    const { $table, row, column, isHidden } = params
+    const { $table, rowid, row, column, isHidden } = params
     const tableProps = $table.props
     const tableReactData = $table.reactData
     const tableInternalData = $table.internalData
@@ -1092,9 +1092,8 @@ export const Cell = {
     let isVisible = true
     let isDisabled = false
     if (!isHidden) {
-      const rowid = getRowid($table, row)
       isChecked = !!updateCheckboxFlag && XEUtils.get(row, checkField)
-      if (checkMethod && isRowGroupStatus && $table.isAggregateRecord(row)) {
+      if (checkMethod && isRowGroupStatus && row.isAggregate) {
         const childList: any[] = row[mapChildrenField || '']
         if (!childList || !childList.length || childList.every((item) => !checkMethod({ $table, row: item }))) {
           isDisabled = true
@@ -1107,7 +1106,14 @@ export const Cell = {
         indeterminate = !!treeIndeterminateRowMaps.has(rowid)
       }
     }
-    const checkboxParams = { ...params, checked: isChecked, disabled: isDisabled, visible: isVisible, indeterminate }
+
+    const checkboxParams = Object.assign({}, params, {
+      checked: isChecked,
+      disabled: isDisabled,
+      visible: isVisible,
+      indeterminate: indeterminate
+    })
+
     if (checkboxSlot) {
       return renderCellBaseVNs(params, $table.callSlot(checkboxSlot, checkboxParams))
     }
@@ -1165,7 +1171,7 @@ export const Cell = {
    * 展开行
    */
   renderExpandCell(params: VxeTableDefines.CellRenderBodyParams & { $table: VxeTableConstructor & VxeTablePrivateMethods }) {
-    const { $table, isHidden, row, column } = params
+    const { $table, isHidden, rowid, row, column } = params
     const tableReactData = $table.reactData
     const tableInternalData = $table.internalData
     const { isRowGroupStatus } = tableReactData
@@ -1185,7 +1191,6 @@ export const Cell = {
       return renderCellBaseVNs(params, $table.callSlot(iconSlot, params))
     }
     if (!isHidden) {
-      const rowid = getRowid($table, row)
       isActive = !!rowExpandedMaps[rowid]
       if (lazy) {
         isLazyLoading = !!rowExpandLazyLoadedMaps.has(rowid)
