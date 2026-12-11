@@ -6276,7 +6276,6 @@ const tableMethods: any = {
       return null
     }
     const { headerFormatter } = column
-    const _columnIndex = $xeTable.getVTColumnIndex(column)
     let cellLabel = column.getTitle()
     if (headerFormatter) {
       let formatData: Record<string, VxeTableDefines.RowCacheFormatObj> | undefined
@@ -6295,7 +6294,7 @@ const tableMethods: any = {
         cellTitle: cellLabel,
         cellValue: cellLabel,
         column,
-        _columnIndex,
+        _columnIndex: $xeTable.getVTColumnIndex(column),
         columnIndex: $xeTable.getColumnIndex(column)
       }
       if (XEUtils.isString(headerFormatter)) {
@@ -6472,7 +6471,7 @@ const tableMethods: any = {
 
     const { insertRowMaps } = internalData
     const rowid = getRowid($xeTable, row)
-    return !!reactData.insertRowFlag && !!insertRowMaps.has(rowid)
+    return !!reactData.insertRowFlag && insertRowMaps.has(rowid)
   },
   isRemoveByRow(row: any) {
     const $xeTable = this as VxeTableConstructor & VxeTablePrivateMethods
@@ -6481,7 +6480,7 @@ const tableMethods: any = {
 
     const { removeRowMaps } = internalData
     const rowid = getRowid($xeTable, row)
-    return !!reactData.removeRowFlag && !!removeRowMaps.has(rowid)
+    return !!reactData.removeRowFlag && removeRowMaps.has(rowid)
   },
   /**
    * 删除所有新增的临时数据
@@ -8026,6 +8025,7 @@ const tableMethods: any = {
     const rightScrollElem = getRefElem(elemStore['right-body-scroll'])
     const xHandleEl = $xeTable.$refs.refScrollXHandleElem as HTMLDivElement
     const yHandleEl = $xeTable.$refs.refScrollYHandleElem as HTMLDivElement
+    const isVScrollbar = $xeTable.computeIsVScrollbar
     return new Promise<void>((resolve) => {
       // 还原滚动条位置
       if (lastScrollLeft || lastScrollTop) {
@@ -8045,6 +8045,16 @@ const tableMethods: any = {
       setScrollLeft(bodyScrollElem, lastScrollLeft)
       setScrollLeft(headerScrollElem, lastScrollLeft)
       setScrollLeft(footerScrollElem, lastScrollLeft)
+
+      if (isVScrollbar) {
+        $xeTable.$nextTick(() => {
+          if (isVScrollbar) {
+            $xeTable.updateThumbOffset()
+          }
+          $xeTable.updateThumbOffset()
+        })
+      }
+
       // 存在滚动行为未结束情况
       setTimeout(() => {
         internalData.intoRunScroll = false
@@ -9239,7 +9249,7 @@ const tableMethods: any = {
     if (checkField) {
       return XEUtils.get(row, checkField)
     }
-    return !!updateCheckboxFlag && !!selectCheckboxMaps.has(getRowid($xeTable, row))
+    return !!updateCheckboxFlag && selectCheckboxMaps.has(getRowid($xeTable, row))
   },
   isCheckedByCheckboxRowKey(rowKey: string) {
     const $xeTable = this as VxeTableConstructor & VxeTablePrivateMethods
@@ -9258,14 +9268,14 @@ const tableMethods: any = {
       }
       return false
     }
-    return !!updateCheckboxFlag && !!selectCheckboxMaps.has(rowid)
+    return !!updateCheckboxFlag && selectCheckboxMaps.has(rowid)
   },
   isIndeterminateByCheckboxRow(row: any) {
     const $xeTable = this as VxeTableConstructor & VxeTablePrivateMethods
     const internalData = $xeTable as unknown as TableInternalData
 
     const { treeIndeterminateRowMaps } = internalData
-    return !!treeIndeterminateRowMaps.has(getRowid($xeTable, row)) && !$xeTable.isCheckedByCheckboxRow(row)
+    return treeIndeterminateRowMaps.has(getRowid($xeTable, row)) && !$xeTable.isCheckedByCheckboxRow(row)
   },
   isIndeterminateByCheckboxRowKey(rowKey: string) {
     const $xeTable = this
@@ -9273,7 +9283,7 @@ const tableMethods: any = {
 
     const { treeIndeterminateRowMaps } = internalData
     const rowid = encodeRowid(rowKey)
-    return !!treeIndeterminateRowMaps.has(rowid) && !$xeTable.isCheckedByCheckboxRowKey(rowid)
+    return treeIndeterminateRowMaps.has(rowid) && !$xeTable.isCheckedByCheckboxRowKey(rowid)
   },
   /**
    * 切换选中
@@ -14050,6 +14060,7 @@ const tableMethods: any = {
     const rightScrollElem = getRefElem(elemStore['right-body-scroll'])
     const xHandleEl = $xeTable.$refs.refScrollXHandleElem as HTMLDivElement
     const yHandleEl = $xeTable.$refs.refScrollYHandleElem as HTMLDivElement
+    const isVScrollbar = $xeTable.computeIsVScrollbar
 
     internalData.intoRunScroll = true
 
@@ -14080,7 +14091,13 @@ const tableMethods: any = {
     return new Promise<void>((resolve) => {
       setTimeout(
         () => {
+          if (isVScrollbar) {
+            $xeTable.updateThumbOffset()
+          }
           $xeTable.$nextTick(() => {
+            if (isVScrollbar) {
+              $xeTable.updateThumbOffset()
+            }
             internalData.intoRunScroll = false
             resolve()
           })
@@ -14243,6 +14260,7 @@ const tableMethods: any = {
     const rightScrollElem = getRefElem(elemStore['right-body-scroll'])
     const xHandleEl = $xeTable.$refs.refScrollXHandleElem as HTMLDivElement
     const yHandleEl = $xeTable.$refs.refScrollYHandleElem as HTMLDivElement
+    const isVScrollbar = $xeTable.computeIsVScrollbar
 
     internalData.intoRunScroll = true
 
@@ -14266,6 +14284,9 @@ const tableMethods: any = {
     scrollYStore.visibleEndIndex = scrollYStore.visibleSize
 
     return $xeTable.$nextTick().then(() => {
+      if (isVScrollbar) {
+        $xeTable.updateThumbOffset()
+      }
       internalData.lastScrollLeft = 0
       internalData.lastScrollTop = 0
       internalData.intoRunScroll = false
