@@ -7128,16 +7128,25 @@ export default /* define-vxe-component start */ defineVxeComponent({
       },
       setCheckboxRowByKey(keys: any, options) {
         const { checked, force } = Object.assign({ force: true }, XEUtils.isBoolean(options) ? { checked: options } : options)
-        const { fullAllDataRowIdData } = internalData
+        const { currKeyField, fullAllDataRowIdData } = internalData
+        const checkboxOpts = computeCheckboxOpts.value
+        const { reserve } = checkboxOpts
         if (!XEUtils.isArray(keys)) {
           keys = [keys]
         }
-        const rows: any = []
+        const rows: any[] = []
         keys.forEach((rowKey: string) => {
           const rowid = encodeRowid(rowKey)
           const rowRest = fullAllDataRowIdData[rowid]
           if (rowRest) {
             rows.push(rowRest.row)
+          } else {
+            // 未知数据
+            if (reserve) {
+              const rowObj = {}
+              XEUtils.set(rowObj, currKeyField, rowid)
+              rows.push(rowObj)
+            }
           }
         })
         return handleCheckedCheckboxRow(rows, !!checked, force)
