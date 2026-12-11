@@ -679,8 +679,8 @@ export function createRowId(rowOpts: VxeTablePropTypes.RowConfig, row: any, keyF
   return getRowUniqueId()
 }
 
-export function hasDeepKey(rowKey: string) {
-  return rowKey.indexOf('.') > -1
+export function hasDeepKey(rowKeyField: string) {
+  return rowKeyField.indexOf('.') > -1
 }
 
 // 行主键 key
@@ -727,30 +727,30 @@ export function encodeRowid(rowVal: string | number) {
   return XEUtils.eqNull(rowVal) ? '' : encodeURIComponent(rowVal)
 }
 
-function getDeepRowIdByKey(row: any, rowKey: string | number) {
-  return XEUtils.get(row, rowKey)
+function getDeepRowIdByKey(row: any, rowKeyField: string | number) {
+  return XEUtils.get(row, rowKeyField)
 }
 
-function updateDeepRowKey(rowOpts: VxeTablePropTypes.RowConfig, row: any, rowKey: string) {
-  let rowid = encodeRowid(getDeepRowIdByKey(row, rowKey))
+function updateDeepRowKey(rowOpts: VxeTablePropTypes.RowConfig, row: any, rowKeyField: string) {
+  let rowid = encodeRowid(getDeepRowIdByKey(row, rowKeyField))
   if (eqEmptyValue(rowid)) {
-    const newRowid = createRowId(rowOpts, row, rowKey)
+    const newRowid = createRowId(rowOpts, row, rowKeyField)
     rowid = '' + newRowid
-    XEUtils.set(row, rowKey, rowid)
+    XEUtils.set(row, rowKeyField, rowid)
   }
   return rowid
 }
 
-function getFastRowIdByKey(row: any, rowKey: string) {
-  return row[rowKey]
+function getFastRowIdByKey(row: any, rowKeyField: string) {
+  return row[rowKeyField]
 }
 
-function updateFastRowKey(rowOpts: VxeTablePropTypes.RowConfig, row: any, rowKey: string) {
-  let rowid = encodeRowid(getFastRowIdByKey(row, rowKey))
+function updateFastRowKey(rowOpts: VxeTablePropTypes.RowConfig, row: any, rowKeyField: string) {
+  let rowid = encodeRowid(getFastRowIdByKey(row, rowKeyField))
   if (eqEmptyValue(rowid)) {
-    const newRowid = createRowId(rowOpts, row, rowKey)
+    const newRowid = createRowId(rowOpts, row, rowKeyField)
     rowid = '' + newRowid
-    row[rowKey] = newRowid
+    row[rowKeyField] = newRowid
   }
   return rowid
 }
