@@ -11958,7 +11958,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
               nextTick(() => {
                 handleCheckedCheckboxRow(rangeRows, true, false)
               })
-              dispatchEvent('checkbox-range-select', Object.assign({ rangeRecords: rangeRows }, params), evnt)
+              dispatchEvent('checkbox-range-select', Object.assign({}, params, { rangeRecords: rangeRows }), evnt)
             }
           }
         }
@@ -11966,19 +11966,12 @@ export default /* define-vxe-component start */ defineVxeComponent({
         if (!checkMethod || checkMethod({ $table: $xeTable, row })) {
           $xeTable.handleBatchSelectRows([row], checked)
           $xeTable.checkSelectionStatus()
-          dispatchEvent(
-            'checkbox-change',
-            Object.assign(
-              {
-                records: () => $xeTable.getCheckboxRecords(),
-                reserves: () => $xeTable.getCheckboxReserveRecords(),
-                indeterminates: () => $xeTable.getCheckboxIndeterminateRecords(),
-                checked
-              },
-              params
-            ),
-            evnt
-          )
+          dispatchEvent('checkbox-change', Object.assign({}, params, {
+            records: () => $xeTable.getCheckboxRecords(),
+            reserves: () => $xeTable.getCheckboxReserveRecords(),
+            indeterminates: () => $xeTable.getCheckboxIndeterminateRecords(),
+            checked
+          }), evnt)
         }
       },
       /**
@@ -12025,7 +12018,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
             }
           }
           if (isChange) {
-            dispatchEvent('radio-change', { oldValue, newValue, selected: !!newValue, ...params }, evnt)
+            dispatchEvent('radio-change', Object.assign({}, params, { oldValue, newValue, selected: !!newValue }), evnt)
           }
         }
       },
@@ -12277,7 +12270,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
           }
         }
         if (!triggerDrag && hasEnableConf(mouseConfig, mouseOpts) && mouseOpts.area && $xeTable.handleHeadCellAreaMouseDnEvent) {
-          $xeTable.handleHeadCellAreaMouseDnEvent(evnt, Object.assign({ cell, triggerSort, triggerFilter }, params))
+          $xeTable.handleHeadCellAreaMouseDnEvent(evnt, Object.assign({}, params, { cell, triggerSort, triggerFilter }))
         }
         $xeTable.focus()
         if ($xeTable.closeMenu) {

@@ -62,7 +62,7 @@ export default {
       errMaxRow: 'Vượt quá lượng dữ liệu tối đa được hỗ trợ {0} dòng, có thể gây lỗi',
       useNew: 'Không khuyến nghị dùng {0}, vui lòng dùng {1}',
       errorVersion: 'Phiên bản không khớp, phiên bản hiện tại {0}, phiên bản tối thiểu được hỗ trợ là {1}',
-      errMaxVersion: '版本不匹配，当前版本 {0}，最高支持版本为 {1}'
+      errMaxVersion: 'Phiên bản không khớp, phiên bản hiện tại {0}, phiên bản tối đa được hỗ trợ là {1}'
     },
     table: {
       emptyText: 'Không có dữ liệu',
@@ -348,13 +348,13 @@ export default {
         },
         weeks: {
           w: '',
-          w0: 'Chủ nhật',
-          w1: 'Thứ hai',
-          w2: 'Thứ ba',
-          w3: 'Thứ tư',
-          w4: 'Thứ năm',
-          w5: 'Thứ sáu',
-          w6: 'Thứ bảy'
+          w0: 'CN',
+          w1: 'T2',
+          w2: 'T3',
+          w3: 'T4',
+          w4: 'T5',
+          w5: 'T6',
+          w6: 'T7'
         },
         months: {
           m0: 'Tháng Một',

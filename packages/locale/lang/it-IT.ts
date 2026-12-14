@@ -17,15 +17,15 @@ export default {
       groupTag: 'Le intestazioni della colonna di raggruppamento dovrebbero usare "{0}" invece di "{1}", che può causare errori',
       scrollErrProp: 'Questo parametro "{0}" non è supportato dopo che lo scorrimento virtuale è abilitato',
       errConflicts: 'Parametro "{0}" conflitti con "{1}"',
-      modelConflicts: '绑定的字段值 "{0}" 与 "{1}" 存在冲突，将会出现错误',
+      modelConflicts: 'Il valore del campo associato "{0}" è in conflitto con "{1}", il che causerà errori',
       notSupportProp: '"{1}" non è supportato quando il parametro "{0}" è abilitato, dovrebbe essere "{2}", altrimenti si verificherà un errore',
-      reqSupportProp: '当使用 "{0}" 时，应该设置 "{1}"，否则可能会出现错误',
+      reqSupportProp: 'Quando si utilizza "{0}", è necessario impostare "{1}", altrimenti potrebbero verificarsi errori',
       notConflictProp: 'Quando si utilizza "{0}", "{1}" dovrebbe essere impostato, altrimenti potrebbero esserci conflitti funzionali',
       unableInsert: 'Non può essere inserito nella posizione specificata, si prega di verificare se i parametri sono corretti',
       useErr: "Si è verificato un errore durante l'installazione del modulo \"{0}\". L'ordine può essere errato. Il modulo dipendente deve essere installato prima della tabella",
       barUnableLink: 'La barra degli strumenti non può associare le tabelle',
       expandContent: 'Lo slot per la linea espansa dovrebbe essere "contenuto", controlla se è corretto',
-      reqComp: '缺少 "{0}" 组件，请检查是否正确安装。 https://vxeui.com/#/start/useUI/useGlobal',
+      reqComp: 'Componente "{0}" mancante. Verificare che sia installato correttamente. https://vxeui.com/#/start/useUI/useGlobal',
       reqModule: 'Manca il modulo "{0}"',
       reqProp: 'Manca il parametro "{0}" necessario, che può causare un errore',
       emptyProp: 'Il parametro "{0}" non può essere vuoto',
@@ -38,15 +38,15 @@ export default {
       notCommands: 'La direttiva globale "{0}" non esiste',
       notSlot: 'Lo slot "{0}" non esiste',
       noTree: "\"{0}\" non è supportato nella struttura dell'albero",
-      noGroup: '数据分组后不支持 "{0}"',
+      noGroup: '"{0}" non è supportato dopo il raggruppamento dei dati',
       notProp: 'Parametro non supportato "{0}"',
-      returnErr: '参数 "{0}" 的返回值期望是 "{1}" 实际是 "{2}"',
-      notSupportReturn: '当返回值为 "{0}" 时的参数应该使用用 "{1}" 而不是 "{2}"',
+      returnErr: 'Il valore di ritorno del parametro "{0}" dovrebbe essere "{1}", ma è "{2}"',
+      notSupportReturn: 'Quando il valore di ritorno è "{0}", il parametro deve usare "{1}" invece di "{2}"',
       checkProp: 'Quando il volume dei dati è troppo grande, la casella di controllo può essere balbettata. Si consiglia di impostare il parametro "{0}" per migliorare la velocità di rendering',
       coverProp: 'Il parametro "{1}" di "{0}" è ripetutamente definito, che può causare un errore',
       uniField: 'Il nome del campo "{0}" è ripetutamente definito, il che può causare un errore',
       repeatKey: 'Ripeti la chiave primaria {0} = "{1}", che può causare un errore',
-      repeatProp: '参数重复 {0}="{1}"，这可能会出现错误',
+      repeatProp: 'Parametro duplicato {0}="{1}", potrebbe causare errori',
       delFunc: 'Il metodo "{0}" è deprecato, usa "{1}"',
       delProp: 'Il parametro "{0}" è deprecato, usa "{1}"',
       delEvent: "L'evento \"{0}\" è deprecato, usa \"{1}\"",
@@ -58,11 +58,11 @@ export default {
       treeNotImp: "Le tabelle degli alberi non supportano l'importazione",
       treeCrossDrag: 'Trascina solo il primo livello',
       treeDragChild: 'I genitori non possono trascinare con i propri figli',
-      reqPlugin: '扩展插件未安装 "{1}" https://vxeui.com/other{0}/#/{1}/start/npmInstall',
+      reqPlugin: 'Il plugin di estensione "{1}" non è installato. https://vxeui.com/other{0}/#/{1}/start/npmInstall',
       errMaxRow: 'Superando il volume dei dati supportato massimo {0} righe, questo può causare un errore',
-      useNew: '不建议使用 {0}，请使用 {1}',
-      errorVersion: '版本不匹配，当前版本 {0}，最低支持版本为 {1}',
-      errMaxVersion: '版本不匹配，当前版本 {0}，最高支持版本为 {1}'
+      useNew: '{0} non è consigliato. Usare {1}',
+      errorVersion: 'Versione non corrispondente. Versione corrente {0}, versione minima supportata {1}',
+      errMaxVersion: 'Versione non corrispondente. Versione corrente {0}, versione massima supportata {1}'
     },
     table: {
       emptyText: 'Nessun dati ancora',
@@ -88,12 +88,12 @@ export default {
       customCancel: 'Cancellare',
       customRestore: 'Ripristina il valore predefinito',
       maxFixedCol: 'Il numero massimo di colonne congelate non può superare {0}',
-      maxGroupCol: '最大分组字段的数量不能超过 {0} 个',
+      maxGroupCol: 'Il numero massimo di campi raggruppati non può superare {0}',
       dragTip: 'Muovi: {0}',
       resizeColTip: 'Larghezza: {0} pixel',
       resizeRowTip: 'Altezza: {0} pixel',
       rowGroupContentTotal: '{0} ({1})',
-      menuLoading: '加载中...'
+      menuLoading: 'Caricamento...'
     },
     grid: {
       selectOneRecord: 'Seleziona almeno un record!',
@@ -105,38 +105,38 @@ export default {
       operError: "Si è verificato un errore e l'operazione non è riuscita!"
     },
     select: {
-      clear: '清除',
-      allChecked: '全选',
-      total: '已选 {0} 项',
-      close: '关闭',
+      clear: 'Cancella',
+      allChecked: 'Tutti',
+      total: '{0} selezionati',
+      close: 'Chiudi',
       search: 'ricerca',
       loadingText: 'caricamento',
       emptyText: 'Nessun dati ancora',
-      maxSize: '最大可选择的数量不能超过 {0} 个',
-      overSizeErr: '已超出最大可选数量 {0} 个，超出部分将被忽略！',
-      searchEmpty: '未匹配到数据！'
+      maxSize: 'Il numero massimo di elementi selezionabili non può superare {0}',
+      overSizeErr: "È stato superato il numero massimo selezionabile di {0}. L'eccesso verrà ignorato!",
+      searchEmpty: 'Nessun dato corrispondente!'
     },
     list: {
-      allChecked: '全选',
-      dragTip: '移动：{0}'
+      allChecked: 'Tutti',
+      dragTip: 'Sposta: {0}'
     },
     tree: {
-      searchEmpty: '未匹配到数据！',
-      dragTip: '移动：{0}'
+      searchEmpty: 'Nessun dato corrispondente!',
+      dragTip: 'Sposta: {0}'
     },
     treeSelect: {
-      clearChecked: '清除',
-      allChecked: '全选',
-      allExpand: '全部展开',
-      clearExpand: '全部收起',
-      total: '已选 {0} 项',
-      filterCount: '共找到 {0} 条记录',
-      close: '关闭',
-      search: '搜索',
-      emptyText: '暂无数据'
+      clearChecked: 'Cancella',
+      allChecked: 'Tutti',
+      allExpand: 'Espandi tutto',
+      clearExpand: 'Comprimi tutto',
+      total: '{0} selezionati',
+      filterCount: 'Trovati {0} record',
+      close: 'Chiudi',
+      search: 'Cerca',
+      emptyText: 'Nessun dato'
     },
     tableSelect: {
-      filterCount: '共找到 {0} 条记录'
+      filterCount: 'Trovati {0} record'
     },
     pager: {
       goto: 'Andare',
@@ -177,32 +177,32 @@ export default {
       cstmDragTarget: 'Muovi: {0}',
       setting: {
         colSort: 'Ordinare',
-        sortHelpTip: '点击图标开始拖动',
+        sortHelpTip: "Fai clic sull'icona per iniziare a trascinare",
         colTitle: 'Title',
         colResizable: 'Width (pixels)',
         colVisible: 'Visible',
         colFixed: 'Freeze',
         colFixedMax: 'Freeze (up to {0} columns)',
-        colAlign: '对齐方式',
-        colHeadAlign: '表头对齐方式',
-        colFootAlign: '表尾对齐方式',
+        colAlign: 'Allineamento',
+        colHeadAlign: 'Allineamento intestazione',
+        colFootAlign: 'Allineamento piè di pagina',
         fixedLeft: 'Left',
         fixedUnset: 'None',
         fixedRight: 'Right',
         alignLeft: '居左',
         alignCenter: '居中',
         alignRight: '居右',
-        moveUp: '上移',
-        moveDn: '下移',
-        putTop: '置顶',
-        putBottom: '置尾',
-        moveUpTitle: '点击向上移动',
-        moveDnTitle: '点击向下移动',
-        putTopTitle: '点击置顶',
-        putBottomTitle: '点击置尾',
-        anLeftTitle: '左对齐',
-        anCenterTitle: '居中',
-        anRightTitle: '右对齐'
+        moveUp: 'Su',
+        moveDn: 'Giù',
+        putTop: 'In alto',
+        putBottom: 'In basso',
+        moveUpTitle: 'Fare clic per spostare su',
+        moveDnTitle: 'Fare clic per spostare giù',
+        putTopTitle: 'Fare clic per spostare in alto',
+        putBottomTitle: 'Fare clic per spostare in basso',
+        anLeftTitle: 'Allinea a sinistra',
+        anCenterTitle: 'Allinea al centro',
+        anRightTitle: 'Allinea a destra'
       }
     },
     import: {
@@ -247,12 +247,12 @@ export default {
       expMode: 'Seleziona i dati',
       expCurrentColumn: 'Tutti i campi',
       expColumn: 'Seleziona il campo',
-      widthMode: '列宽设置',
-      wModeTitle: '设置打印时列宽的渲染方式',
+      widthMode: 'Impostazioni larghezza colonna',
+      wModeTitle: 'Imposta come vengono visualizzate le larghezze delle colonne in stampa',
       wdModes: {
-        default: '默认',
-        auto: '自适应（根据内容自适应列宽）',
-        scale: '等比例（根据页面比例渲染列宽）'
+        default: 'Predefinito',
+        auto: 'Auto (adatta la larghezza al contenuto)',
+        scale: 'Scala (adatta la larghezza alla scala della pagina)'
       },
       expOpts: 'Impostazioni dei parametri',
       expOptHeader: 'Intestazione',
@@ -267,10 +267,10 @@ export default {
       expMergeTitle: 'Se presenti, le cellule con strutture unite sono supportate',
       expOptAllExpand: "Espandere l'albero",
       expAllExpandTitle: 'Se esiste, è supportato per espandere tutti i dati con strutture gerarchiche',
-      expOptTreeAllExpand: '展开树',
-      expTreeAllExpandTitle: '如果存在，则自动展开所有树层级',
-      expOptRowGroupAllExpand: '展开分组',
-      expRowGroupAllExpandTitle: '如果存在，则自动展开所有分组层级',
+      expOptTreeAllExpand: 'Espandi albero',
+      expTreeAllExpandTitle: "Se presente, espande automaticamente tutti i livelli dell'albero",
+      expOptRowGroupAllExpand: 'Espandi gruppi',
+      expRowGroupAllExpandTitle: 'Se presente, espande automaticamente tutti i livelli di gruppo',
       expOptUseStyle: 'stile',
       expUseStyleTitle: 'Se presenti, le celle con stile sono supportate',
       expOptOriginal: 'Dati di origine',
@@ -311,14 +311,14 @@ export default {
       cancelFixed: 'Scongelare'
     },
     iconPicker: {
-      search: '搜索',
-      emptyText: '暂无数据'
+      search: 'Cerca',
+      emptyText: 'Nessun dato'
     },
     datePicker: {
       yearTitle: '{0} anni'
     },
     dateRangePicker: {
-      pleaseRange: '请选择开始日期与结束日期'
+      pleaseRange: 'Seleziona una data di inizio e una di fine'
     },
     input: {
       date: {
@@ -348,11 +348,11 @@ export default {
         },
         weeks: {
           w: '',
-          w0: 'Sole',
+          w0: 'Dom',
           w1: 'Lun',
           w2: 'Mar',
-          w3: 'Sposa',
-          w4: 'Thu',
+          w3: 'Mer',
+          w4: 'Gio',
           w5: 'Ven',
           w6: 'Sab'
         },
@@ -379,15 +379,15 @@ export default {
       }
     },
     calendar: {
-      yearLabel: '{0} 年',
-      monthLabel: '{0} 月'
+      yearLabel: '{0}',
+      monthLabel: '{0}'
     },
     cascader: {
-      clearChecked: '清除',
-      allChecked: '全选',
-      total: '已选 {0} 项',
-      close: '关闭',
-      search: '搜索'
+      clearChecked: 'Cancella',
+      allChecked: 'Tutti',
+      total: '{0} selezionati',
+      close: 'Chiudi',
+      search: 'Cerca'
     },
     numberInput: {
       currencySymbol: '$'
@@ -418,14 +418,14 @@ export default {
       overCountErr: 'Solo i file {0} possono essere selezionati al massimo!',
       overCountExtraErr: 'Il numero massimo di {0} è stato superato e i file in eccesso {1} verranno ignorati!',
       overSizeErr: 'La dimensione massima del file non può superare {0}!',
-      manualUpload: '点击上传',
+      manualUpload: 'Fare clic per caricare',
       reUpload: 'Ri-caricamento',
       uploadProgress: 'Caricamento {0}%',
       uploadErr: 'Caricamento non riuscito',
       uploadSuccess: 'Carica correttamente',
       moreBtnText: 'Altro ({0})',
-      moreImgBtnText: '图片（{0}）',
-      moreFileBtnText: '文件（{0}）',
+      moreImgBtnText: 'Immagini ({0})',
+      moreFileBtnText: 'File ({0})',
       viewItemTitle: 'Fare clic per visualizzare',
       morePopup: {
         readTitle: 'Visualizza elenco',
@@ -504,7 +504,7 @@ export default {
           VxeSlider: 'Slider'
         },
         row: {
-          placeholder: '控件位置'
+          placeholder: 'Posizione widget'
         }
       },
       widgetProp: {
@@ -564,7 +564,7 @@ export default {
           multiImg: 'Consenti a più immagini di caricare'
         },
         rules: {
-          required: '必填字段'
+          required: 'Campo obbligatorio'
         }
       }
     },
@@ -604,29 +604,29 @@ export default {
       }
     },
     contextMenu: {
-      loadingText: '加载中...'
+      loadingText: 'Caricamento...'
     },
     switch: {
-      onText: '打开',
-      offText: '关闭'
+      onText: 'On',
+      offText: 'Off'
     },
     gantt: {
       tFullFormat: {
-        year: '{yyyy}年',
-        quarter: '{yyyy}年第{q}季度',
-        month: '{yyyy}年{MM}月',
-        week: '{yyyy}年第{W}周',
+        year: '{yyyy}',
+        quarter: 'T{q} {yyyy}',
+        month: '{MM}/{yyyy}',
+        week: 'Settimana {W}, {yyyy}',
         day: '{yyyy}年{MM}月 {E}',
-        date: '{yyyy}年{MM}月{dd}日',
-        hour: '{yyyy}年{MM}月{dd}日{HH}时',
-        minute: '{yyyy}年{MM}月{dd}日{HH}时{mm}分',
-        second: '{yyyy}年{MM}月{dd}日{HH}时{mm}分{ss}秒'
+        date: '{dd}/{MM}/{yyyy}',
+        hour: '{HH}:{mm}',
+        minute: '{HH}:{mm}',
+        second: '{dd}/{MM}/{yyyy} {HH}:{mm}:{ss}'
       },
       tSimpleFormat: {
-        year: '{yyyy}年',
-        quarter: '{q}季度',
-        month: '{M}月',
-        week: '{W}周',
+        year: '{yyyy}',
+        quarter: 'T{q}',
+        month: '{M}',
+        week: 'Settimana {W}',
         day: '{d}',
         date: '{d}',
         hour: '{HH}',
@@ -634,10 +634,10 @@ export default {
         second: '{ss}'
       },
       stepFormat: {
-        year: '{start.yyyy}~{end.yyyy}年',
-        quarter: '{start.q}~{end.q}季度',
-        month: '{start.M}~{end.M}月',
-        week: '{start.W}~{end.W}周',
+        year: '{start.yyyy}~{end.yyyy}',
+        quarter: '{start.q}~{end.q} trimestre',
+        month: '{start.M}~{end.M}',
+        week: 'Settimana {start.W}~{end.W}',
         day: '{sE}~{eE}',
         date: '{start.d}~{end.d}',
         hour: '{start.HH}~{end.HH}',
@@ -645,22 +645,22 @@ export default {
         second: '{start.ss}~{end.ss}'
       },
       dayss: {
-        w0: '日',
-        w1: '一',
-        w2: '二',
-        w3: '三',
-        w4: '四',
-        w5: '五',
-        w6: '六'
+        w0: 'Dom',
+        w1: 'Lun',
+        w2: 'Mar',
+        w3: 'Mer',
+        w4: 'Gio',
+        w5: 'Ven',
+        w6: 'Sab'
       },
       days: {
-        w0: '日',
-        w1: '一',
-        w2: '二',
-        w3: '三',
-        w4: '四',
-        w5: '五',
-        w6: '六'
+        w0: 'Dom',
+        w1: 'Lun',
+        w2: 'Mar',
+        w3: 'Mer',
+        w4: 'Gio',
+        w5: 'Ven',
+        w6: 'Sab'
       }
     },
     plugins: {
@@ -675,8 +675,8 @@ export default {
         },
         fnr: {
           title: 'Trova e sostituisci',
-          titleFd: '查找',
-          titleRe: '替换',
+          titleFd: 'Trova',
+          titleRe: 'Sostituisci',
           findLabel: 'Trovare',
           replaceLabel: 'sostituire',
           findTitle: 'Trova cosa:',
@@ -715,21 +715,21 @@ export default {
       },
       extendPivotTable: {
         aggregation: {
-          grouping: '分组',
-          values: '值',
-          groupPlaceholder: '拖至此处进行分组',
-          valuesPlaceholder: '拖至此处进行聚合',
-          dragExistCol: '该列已存在',
-          sortHelpTip: '点击图标开始拖动'
+          grouping: 'Raggruppamento',
+          values: 'Valori',
+          groupPlaceholder: 'Trascina qui per raggruppare',
+          valuesPlaceholder: 'Trascina qui per aggregare',
+          dragExistCol: 'Questa colonna esiste già',
+          sortHelpTip: "Fai clic sull'icona per iniziare a trascinare"
         },
         aggFuncs: {
-          sum: '求和',
-          count: '计数',
-          avg: '平均值',
-          min: '最小值',
-          max: '最大值',
-          first: '首个值',
-          last: '末尾值'
+          sum: 'Somma',
+          count: 'Conteggio',
+          avg: 'Media',
+          min: 'Minimo',
+          max: 'Massimo',
+          first: 'Primo',
+          last: 'Ultimo'
         }
       },
       filterComplexInput: {
@@ -764,7 +764,7 @@ export default {
           clearFilter: 'Filtro chiaro',
           textOption: 'Filtro di testo',
           numberOption: 'Filtro numerico',
-          dateOption: '日期筛选'
+          dateOption: 'Filtro data'
         },
         popup: {
           title: 'Metodi di filtraggio personalizzati',
@@ -787,28 +787,28 @@ export default {
           include: 'Includere',
           exclude: 'Non incluso',
           between: 'Fra',
-          isAfter: '在以下日期之后',
-          eqAfter: '在以下日期之后或与之相同',
-          isBefore: '在以下日期之前',
-          eqBefore: '在以下日期之前或与之相同',
-          top10: '前10项',
-          aboveAverage: '高于平均值',
-          belowAverage: '低于平均值',
-          before: '之前',
-          after: '之后',
-          tomorrow: '明天',
-          today: '今天',
-          yesterday: '昨天',
-          nextWeek: '下周',
-          thisWeek: '本周',
-          lastWeek: '上周',
-          nextMonth: '下月',
-          thisMonth: '本月',
-          lastMonth: '上月',
-          nextYear: '明年',
-          thisYear: '今年',
-          lastYear: '去年',
-          yearToDate: '本年度截止到现在',
+          isAfter: 'È dopo',
+          eqAfter: 'È uguale o dopo',
+          isBefore: 'È prima',
+          eqBefore: 'È uguale o prima',
+          top10: 'Primi 10',
+          aboveAverage: 'Sopra la media',
+          belowAverage: 'Sotto la media',
+          before: 'Prima',
+          after: 'Dopo',
+          tomorrow: 'Domani',
+          today: 'Oggi',
+          yesterday: 'Ieri',
+          nextWeek: 'Settimana prossima',
+          thisWeek: 'Questa settimana',
+          lastWeek: 'Settimana scorsa',
+          nextMonth: 'Mese prossimo',
+          thisMonth: 'Questo mese',
+          lastMonth: 'Mese scorso',
+          nextYear: 'Anno prossimo',
+          thisYear: "Quest'anno",
+          lastYear: 'Anno scorso',
+          yearToDate: 'Da inizio anno',
           custom: 'Filtro personalizzato',
           insensitive: 'Caso insensibile',
           isSensitive: 'maiuscole e minuscole'
@@ -826,8 +826,8 @@ export default {
       },
       fnr: {
         title: 'Trova e sostituisci',
-        titleFd: '查找',
-        titleRe: '替换',
+        titleFd: 'Trova',
+        titleRe: 'Sostituisci',
         findLabel: 'Trovare',
         replaceLabel: 'sostituire',
         findTitle: 'Trova il contenuto:',
@@ -876,9 +876,9 @@ export default {
         include: 'Includere',
         exclude: 'Non incluso',
         between: 'Fra',
-        top10: '前10项',
-        aboveAverage: '高于平均值',
-        belowAverage: '低于平均值',
+        top10: 'Primi 10',
+        aboveAverage: 'Sopra la media',
+        belowAverage: 'Sotto la media',
         custom: 'Filtro personalizzato',
         insensitive: 'Caso insensibile',
         isSensitive: 'maiuscole e minuscole'
@@ -897,7 +897,7 @@ export default {
           clearFilter: 'Filtro chiaro',
           textOption: 'Filtro di testo',
           numberOption: 'Filtro numerico',
-          dateOption: '日期筛选'
+          dateOption: 'Filtro data'
         },
         popup: {
           title: 'Metodi di filtraggio personalizzati',

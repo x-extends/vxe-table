@@ -17,15 +17,15 @@ export default {
       groupTag: 'ส่วนหัวคอลัมน์การจัดกลุ่มควรใช้ "{0}" แทน "{1}" ซึ่งอาจทำให้เกิดข้อผิดพลาด',
       scrollErrProp: 'พารามิเตอร์นี้ "{0}" นี้ไม่ได้รับการสนับสนุนหลังจากเปิดใช้งานการเลื่อนเสมือนจริง',
       errConflicts: 'พารามิเตอร์ "{0}" ขัดแย้งกับ "{1}"',
-      modelConflicts: '绑定的字段值 "{0}" 与 "{1}" 存在冲突，将会出现错误',
+      modelConflicts: 'ค่าฟิลด์ที่ผูกไว้ "{0}" ขัดแย้งกับ "{1}" ซึ่งอาจทำให้เกิดข้อผิดพลาด',
       notSupportProp: '"{1}" ไม่ได้รับการสนับสนุนเมื่อเปิดใช้งานพารามิเตอร์ "{0}" มันควรจะเป็น "{2}" มิฉะนั้นจะเกิดข้อผิดพลาดเกิดขึ้น',
-      reqSupportProp: '当使用 "{0}" 时，应该设置 "{1}"，否则可能会出现错误',
+      reqSupportProp: 'เมื่อใช้ "{0}" จำเป็นต้องตั้งค่า "{1}" มิฉะนั้นอาจเกิดข้อผิดพลาด',
       notConflictProp: 'เมื่อใช้ "{0}", "{1}" ควรตั้งค่ามิฉะนั้นอาจมีความขัดแย้งในการทำงาน',
       unableInsert: 'ไม่สามารถแทรกลงในตำแหน่งที่ระบุได้โปรดตรวจสอบว่าพารามิเตอร์ถูกต้องหรือไม่',
       useErr: 'เกิดข้อผิดพลาดขณะติดตั้งโมดูล "{0}" คำสั่งซื้ออาจไม่ถูกต้อง ต้องติดตั้งโมดูลขึ้นอยู่กับก่อนตาราง',
       barUnableLink: 'แถบเครื่องมือไม่สามารถเชื่อมโยงตารางได้',
       expandContent: 'สล็อตสำหรับบรรทัดที่ขยายควรเป็น "เนื้อหา" โปรดตรวจสอบว่าถูกต้องหรือไม่',
-      reqComp: '缺少 "{0}" 组件，请检查是否正确安装。 https://vxeui.com/#/start/useUI/useGlobal',
+      reqComp: 'ไม่พบคอมโพเนนต์ "{0}" กรุณาตรวจสอบว่าติดตั้งถูกต้อง https://vxeui.com/#/start/useUI/useGlobal',
       reqModule: 'ไม่มีโมดูล "{0}"',
       reqProp: 'พารามิเตอร์ "{0}" ที่จำเป็นหายไปซึ่งอาจทำให้เกิดข้อผิดพลาด',
       emptyProp: 'พารามิเตอร์ "{0}" ไม่ได้รับอนุญาตให้ว่างเปล่า',
@@ -38,15 +38,15 @@ export default {
       notCommands: 'คำสั่งทั่วโลก "{0}" ไม่มีอยู่จริง',
       notSlot: 'สล็อต "{0}" ไม่มีอยู่จริง',
       noTree: '"{0}" ไม่รองรับในโครงสร้างต้นไม้',
-      noGroup: '数据分组后不支持 "{0}"',
+      noGroup: 'ไม่รองรับ "{0}" หลังจากจัดกลุ่มข้อมูล',
       notProp: 'พารามิเตอร์ที่ไม่ได้รับการสนับสนุน "{0}"',
-      returnErr: '参数 "{0}" 的返回值期望是 "{1}" 实际是 "{2}"',
-      notSupportReturn: '当返回值为 "{0}" 时的参数应该使用用 "{1}" 而不是 "{2}"',
+      returnErr: 'ค่าที่ส่งกลับของพารามิเตอร์ "{0}" ควรเป็น "{1}" แต่จริงคือ "{2}"',
+      notSupportReturn: 'เมื่อค่าที่ส่งกลับเป็น "{0}" พารามิเตอร์ควรใช้ "{1}" แทน "{2}"',
       checkProp: 'เมื่อปริมาณข้อมูลมีขนาดใหญ่เกินไปช่องทำเครื่องหมายอาจถูกพูดติดอ่าง ขอแนะนำให้ตั้งค่าพารามิเตอร์ "{0}" เพื่อปรับปรุงความเร็วในการแสดงผล',
       coverProp: 'พารามิเตอร์ "{1}" ของ "{0}" ถูกกำหนดซ้ำ ๆ ซึ่งอาจทำให้เกิดข้อผิดพลาด',
       uniField: 'ชื่อฟิลด์ "{0}" ถูกกำหนดซ้ำ ๆ ซึ่งอาจทำให้เกิดข้อผิดพลาด',
       repeatKey: 'ทำซ้ำคีย์หลัก {0} = "{1}" ซึ่งอาจทำให้เกิดข้อผิดพลาด',
-      repeatProp: '参数重复 {0}="{1}"，这可能会出现错误',
+      repeatProp: 'พารามิเตอร์ซ้ำ {0}="{1}" ซึ่งอาจทำให้เกิดข้อผิดพลาด',
       delFunc: 'วิธีการ "{0}" เลิกใช้โปรดใช้ "{1}"',
       delProp: 'พารามิเตอร์ "{0}" เลิกใช้โปรดใช้ "{1}"',
       delEvent: 'เหตุการณ์ "{0}" เลิกใช้โปรดใช้ "{1}"',
@@ -58,11 +58,11 @@ export default {
       treeNotImp: 'ตารางต้นไม้ไม่รองรับการนำเข้า',
       treeCrossDrag: 'ลากระดับแรกเท่านั้น',
       treeDragChild: 'พ่อแม่ไม่สามารถลากลูกของตัวเองได้',
-      reqPlugin: '扩展插件未安装 "{1}" https://vxeui.com/other{0}/#/{1}/start/npmInstall',
+      reqPlugin: 'ไม่ได้ติดตั้งปลั๊กอินส่วนขยาย "{1}" https://vxeui.com/other{0}/#/{1}/start/npmInstall',
       errMaxRow: 'เกินปริมาณข้อมูลที่รองรับสูงสุด {0} แถวซึ่งอาจทำให้เกิดข้อผิดพลาด',
-      useNew: '不建议使用 {0}，请使用 {1}',
-      errorVersion: '版本不匹配，当前版本 {0}，最低支持版本为 {1}',
-      errMaxVersion: '版本不匹配，当前版本 {0}，最高支持版本为 {1}'
+      useNew: 'ไม่แนะนำให้ใช้ {0} กรุณาใช้ {1}',
+      errorVersion: 'เวอร์ชันไม่ตรงกัน เวอร์ชันปัจจุบันคือ {0} เวอร์ชันขั้นต่ำที่รองรับคือ {1}',
+      errMaxVersion: 'เวอร์ชันไม่ตรงกัน เวอร์ชันปัจจุบันคือ {0} เวอร์ชันสูงสุดที่รองรับคือ {1}'
     },
     table: {
       emptyText: 'ยังไม่มีข้อมูล',
@@ -88,12 +88,12 @@ export default {
       customCancel: 'ยกเลิก',
       customRestore: 'กู้คืนค่าเริ่มต้น',
       maxFixedCol: 'จำนวนคอลัมน์แช่แข็งสูงสุดไม่เกิน {0}',
-      maxGroupCol: '最大分组字段的数量不能超过 {0} 个',
+      maxGroupCol: 'จำนวนฟิลด์กลุ่มสูงสุดต้องไม่เกิน {0}',
       dragTip: 'ย้าย: {0}',
       resizeColTip: 'ความกว้าง: {0} พิกเซล',
       resizeRowTip: 'ความสูง: {0} พิกเซล',
       rowGroupContentTotal: '{0} ({1})',
-      menuLoading: '加载中...'
+      menuLoading: 'กำลังโหลด...'
     },
     grid: {
       selectOneRecord: 'กรุณาเลือกอย่างน้อยหนึ่งบันทึก!',
@@ -105,38 +105,38 @@ export default {
       operError: 'เกิดข้อผิดพลาดและการดำเนินการล้มเหลว!'
     },
     select: {
-      clear: '清除',
-      allChecked: '全选',
-      total: '已选 {0} 项',
-      close: '关闭',
+      clear: 'ล้าง',
+      allChecked: 'ทั้งหมด',
+      total: 'เลือก {0} รายการ',
+      close: 'ปิด',
       search: 'ค้นหา',
       loadingText: 'การโหลด',
       emptyText: 'ยังไม่มีข้อมูล',
-      maxSize: '最大可选择的数量不能超过 {0} 个',
-      overSizeErr: '已超出最大可选数量 {0} 个，超出部分将被忽略！',
-      searchEmpty: '未匹配到数据！'
+      maxSize: 'จำนวนรายการที่เลือกได้สูงสุดต้องไม่เกิน {0}',
+      overSizeErr: 'เกินจำนวนที่เลือกได้สูงสุด {0} รายการ ส่วนเกินจะถูกละเว้น!',
+      searchEmpty: 'ไม่พบข้อมูลที่ตรงกัน!'
     },
     list: {
-      allChecked: '全选',
-      dragTip: '移动：{0}'
+      allChecked: 'ทั้งหมด',
+      dragTip: 'ย้าย: {0}'
     },
     tree: {
-      searchEmpty: '未匹配到数据！',
-      dragTip: '移动：{0}'
+      searchEmpty: 'ไม่พบข้อมูลที่ตรงกัน!',
+      dragTip: 'ย้าย: {0}'
     },
     treeSelect: {
-      clearChecked: '清除',
-      allChecked: '全选',
-      allExpand: '全部展开',
-      clearExpand: '全部收起',
-      total: '已选 {0} 项',
-      filterCount: '共找到 {0} 条记录',
-      close: '关闭',
-      search: '搜索',
-      emptyText: '暂无数据'
+      clearChecked: 'ล้าง',
+      allChecked: 'ทั้งหมด',
+      allExpand: 'ขยายทั้งหมด',
+      clearExpand: 'ยุบทั้งหมด',
+      total: 'เลือก {0} รายการ',
+      filterCount: 'พบ {0} รายการ',
+      close: 'ปิด',
+      search: 'ค้นหา',
+      emptyText: 'ไม่มีข้อมูล'
     },
     tableSelect: {
-      filterCount: '共找到 {0} 条记录'
+      filterCount: 'พบ {0} รายการ'
     },
     pager: {
       goto: 'ไป',
@@ -177,32 +177,32 @@ export default {
       cstmDragTarget: 'ย้าย: {0}',
       setting: {
         colSort: 'เรียงลำดับ',
-        sortHelpTip: '点击图标开始拖动',
+        sortHelpTip: 'คลิกไอคอนเพื่อเริ่มลาก',
         colTitle: 'Title',
         colResizable: 'Width (pixels)',
         colVisible: 'Visible',
         colFixed: 'Freeze',
         colFixedMax: 'Freeze (Max {0})',
-        colAlign: '对齐方式',
-        colHeadAlign: '表头对齐方式',
-        colFootAlign: '表尾对齐方式',
+        colAlign: 'การจัดแนว',
+        colHeadAlign: 'การจัดแนวส่วนหัว',
+        colFootAlign: 'การจัดแนวส่วนท้าย',
         fixedLeft: 'Left',
         fixedUnset: 'None',
         fixedRight: 'Right',
         alignLeft: '居左',
         alignCenter: '居中',
         alignRight: '居右',
-        moveUp: '上移',
-        moveDn: '下移',
-        putTop: '置顶',
-        putBottom: '置尾',
-        moveUpTitle: '点击向上移动',
-        moveDnTitle: '点击向下移动',
-        putTopTitle: '点击置顶',
-        putBottomTitle: '点击置尾',
-        anLeftTitle: '左对齐',
-        anCenterTitle: '居中',
-        anRightTitle: '右对齐'
+        moveUp: 'ขึ้น',
+        moveDn: 'ลง',
+        putTop: 'ไปด้านบนสุด',
+        putBottom: 'ไปด้านล่างสุด',
+        moveUpTitle: 'คลิกเพื่อเลื่อนขึ้น',
+        moveDnTitle: 'คลิกเพื่อเลื่อนลง',
+        putTopTitle: 'คลิกเพื่อย้ายไปด้านบนสุด',
+        putBottomTitle: 'คลิกเพื่อย้ายไปด้านล่างสุด',
+        anLeftTitle: 'จัดชิดซ้าย',
+        anCenterTitle: 'จัดกึ่งกลาง',
+        anRightTitle: 'จัดชิดขวา'
       }
     },
     import: {
@@ -247,12 +247,12 @@ export default {
       expMode: 'เลือกข้อมูล',
       expCurrentColumn: 'ทั้งหมดฟิลด์',
       expColumn: 'เลือกฟิลด์',
-      widthMode: '列宽设置',
-      wModeTitle: '设置打印时列宽的渲染方式',
+      widthMode: 'การตั้งค่าความกว้างคอลัมน์',
+      wModeTitle: 'ตั้งค่าวิธีแสดงความกว้างคอลัมน์เมื่อพิมพ์',
       wdModes: {
-        default: '默认',
-        auto: '自适应（根据内容自适应列宽）',
-        scale: '等比例（根据页面比例渲染列宽）'
+        default: 'ค่าเริ่มต้น',
+        auto: 'อัตโนมัติ (ปรับความกว้างตามเนื้อหา)',
+        scale: 'สเกล (แสดงความกว้างตามสเกลหน้า)'
       },
       expOpts: 'การตั้งค่าพารามิเตอร์',
       expOptHeader: 'ส่วนหัว',
@@ -267,10 +267,10 @@ export default {
       expMergeTitle: 'หากมีอยู่จะรองรับเซลล์ที่มีโครงสร้างที่ผสานเข้าด้วยกัน',
       expOptAllExpand: 'ขยายต้นไม้',
       expAllExpandTitle: 'หากมีอยู่จะได้รับการสนับสนุนเพื่อขยายข้อมูลทั้งหมดด้วยโครงสร้างแบบลำดับชั้น',
-      expOptTreeAllExpand: '展开树',
-      expTreeAllExpandTitle: '如果存在，则自动展开所有树层级',
-      expOptRowGroupAllExpand: '展开分组',
-      expRowGroupAllExpandTitle: '如果存在，则自动展开所有分组层级',
+      expOptTreeAllExpand: 'ขยายโครงสร้างต้นไม้',
+      expTreeAllExpandTitle: 'หากมี จะขยายทุกระดับของโครงสร้างต้นไม้โดยอัตโนมัติ',
+      expOptRowGroupAllExpand: 'ขยายกลุ่ม',
+      expRowGroupAllExpandTitle: 'หากมี จะขยายทุกระดับของกลุ่มโดยอัตโนมัติ',
       expOptUseStyle: 'สไตล์',
       expUseStyleTitle: 'หากมีอยู่จะรองรับเซลล์ที่มีสไตล์',
       expOptOriginal: 'แหล่งข้อมูล',
@@ -311,14 +311,14 @@ export default {
       cancelFixed: 'สูดดม'
     },
     iconPicker: {
-      search: '搜索',
-      emptyText: '暂无数据'
+      search: 'ค้นหา',
+      emptyText: 'ไม่มีข้อมูล'
     },
     datePicker: {
       yearTitle: '{0} ปี'
     },
     dateRangePicker: {
-      pleaseRange: '请选择开始日期与结束日期'
+      pleaseRange: 'กรุณาเลือกวันที่เริ่มต้นและวันที่สิ้นสุด'
     },
     input: {
       date: {
@@ -348,13 +348,13 @@ export default {
         },
         weeks: {
           w: '',
-          w0: 'ดวงอาทิตย์',
-          w1: 'จอน',
-          w2: 'อ.',
-          w3: 'แต่งงาน',
-          w4: 'เทือกเขา',
-          w5: 'วันศุกร์',
-          w6: 'นั่ง'
+          w0: 'อา',
+          w1: 'จ',
+          w2: 'อ',
+          w3: 'พ',
+          w4: 'พฤ',
+          w5: 'ศ',
+          w6: 'ส'
         },
         months: {
           m0: 'มกราคม',
@@ -379,15 +379,15 @@ export default {
       }
     },
     calendar: {
-      yearLabel: '{0} 年',
-      monthLabel: '{0} 月'
+      yearLabel: '{0}',
+      monthLabel: '{0}'
     },
     cascader: {
-      clearChecked: '清除',
-      allChecked: '全选',
-      total: '已选 {0} 项',
-      close: '关闭',
-      search: '搜索'
+      clearChecked: 'ล้าง',
+      allChecked: 'ทั้งหมด',
+      total: 'เลือก {0} รายการ',
+      close: 'ปิด',
+      search: 'ค้นหา'
     },
     numberInput: {
       currencySymbol: '$'
@@ -418,14 +418,14 @@ export default {
       overCountErr: 'สามารถเลือกไฟล์ {0} ได้อย่างมากเท่านั้น!',
       overCountExtraErr: 'เกินจำนวนสูงสุดของ {0} และไฟล์ {1} ส่วนเกินจะถูกละเว้น!',
       overSizeErr: 'ขนาดไฟล์สูงสุดไม่เกิน {0}!',
-      manualUpload: '点击上传',
+      manualUpload: 'คลิกเพื่ออัปโหลด',
       reUpload: 'อัปเดตใหม่',
       uploadProgress: 'การอัปโหลด {0}%',
       uploadErr: 'การอัปโหลดล้มเหลว',
       uploadSuccess: 'อัปโหลดสำเร็จ',
       moreBtnText: 'เพิ่มเติม ({0})',
-      moreImgBtnText: '图片（{0}）',
-      moreFileBtnText: '文件（{0}）',
+      moreImgBtnText: 'รูปภาพ ({0})',
+      moreFileBtnText: 'ไฟล์ ({0})',
       viewItemTitle: 'คลิกเพื่อดู',
       morePopup: {
         readTitle: 'รายการดู',
@@ -504,7 +504,7 @@ export default {
           VxeSlider: 'ตัวเลื่อน'
         },
         row: {
-          placeholder: '控件位置'
+          placeholder: 'ตำแหน่งคอนโทรล'
         }
       },
       widgetProp: {
@@ -564,7 +564,7 @@ export default {
           multiImg: 'อนุญาตให้อัพโหลดรูปภาพหลายภาพ'
         },
         rules: {
-          required: '必填字段'
+          required: 'ช่องจำเป็น'
         }
       }
     },
@@ -604,29 +604,29 @@ export default {
       }
     },
     contextMenu: {
-      loadingText: '加载中...'
+      loadingText: 'กำลังโหลด...'
     },
     switch: {
-      onText: '打开',
-      offText: '关闭'
+      onText: 'เปิด',
+      offText: 'ปิด'
     },
     gantt: {
       tFullFormat: {
-        year: '{yyyy}年',
-        quarter: '{yyyy}年第{q}季度',
-        month: '{yyyy}年{MM}月',
-        week: '{yyyy}年第{W}周',
+        year: '{yyyy}',
+        quarter: 'ไตรมาส {q} {yyyy}',
+        month: '{MM}/{yyyy}',
+        week: 'สัปดาห์ {W}, {yyyy}',
         day: '{yyyy}年{MM}月 {E}',
-        date: '{yyyy}年{MM}月{dd}日',
-        hour: '{yyyy}年{MM}月{dd}日{HH}时',
-        minute: '{yyyy}年{MM}月{dd}日{HH}时{mm}分',
-        second: '{yyyy}年{MM}月{dd}日{HH}时{mm}分{ss}秒'
+        date: '{dd}/{MM}/{yyyy}',
+        hour: '{HH}:{mm}',
+        minute: '{HH}:{mm}',
+        second: '{dd}/{MM}/{yyyy} {HH}:{mm}:{ss}'
       },
       tSimpleFormat: {
-        year: '{yyyy}年',
-        quarter: '{q}季度',
-        month: '{M}月',
-        week: '{W}周',
+        year: '{yyyy}',
+        quarter: 'Q{q}',
+        month: '{M}',
+        week: 'สัปดาห์ {W}',
         day: '{d}',
         date: '{d}',
         hour: '{HH}',
@@ -634,10 +634,10 @@ export default {
         second: '{ss}'
       },
       stepFormat: {
-        year: '{start.yyyy}~{end.yyyy}年',
-        quarter: '{start.q}~{end.q}季度',
-        month: '{start.M}~{end.M}月',
-        week: '{start.W}~{end.W}周',
+        year: '{start.yyyy}~{end.yyyy}',
+        quarter: 'ไตรมาส {start.q}~{end.q}',
+        month: '{start.M}~{end.M}',
+        week: 'สัปดาห์ {start.W}~{end.W}',
         day: '{sE}~{eE}',
         date: '{start.d}~{end.d}',
         hour: '{start.HH}~{end.HH}',
@@ -645,22 +645,22 @@ export default {
         second: '{start.ss}~{end.ss}'
       },
       dayss: {
-        w0: '日',
-        w1: '一',
-        w2: '二',
-        w3: '三',
-        w4: '四',
-        w5: '五',
-        w6: '六'
+        w0: 'อา.',
+        w1: 'จ.',
+        w2: 'อ.',
+        w3: 'พ.',
+        w4: 'พฤ.',
+        w5: 'ศ.',
+        w6: 'ส.'
       },
       days: {
-        w0: '日',
-        w1: '一',
-        w2: '二',
-        w3: '三',
-        w4: '四',
-        w5: '五',
-        w6: '六'
+        w0: 'อา.',
+        w1: 'จ.',
+        w2: 'อ.',
+        w3: 'พ.',
+        w4: 'พฤ.',
+        w5: 'ศ.',
+        w6: 'ส.'
       }
     },
     plugins: {
@@ -675,8 +675,8 @@ export default {
         },
         fnr: {
           title: 'ค้นหาและแทนที่',
-          titleFd: '查找',
-          titleRe: '替换',
+          titleFd: 'ค้นหา',
+          titleRe: 'แทนที่',
           findLabel: 'หา',
           replaceLabel: 'แทนที่',
           findTitle: 'ค้นหาอะไร:',
@@ -715,21 +715,21 @@ export default {
       },
       extendPivotTable: {
         aggregation: {
-          grouping: '分组',
-          values: '值',
-          groupPlaceholder: '拖至此处进行分组',
-          valuesPlaceholder: '拖至此处进行聚合',
-          dragExistCol: '该列已存在',
-          sortHelpTip: '点击图标开始拖动'
+          grouping: 'การจัดกลุ่ม',
+          values: 'ค่า',
+          groupPlaceholder: 'ลากมาที่นี่เพื่อจัดกลุ่ม',
+          valuesPlaceholder: 'ลากมาที่นี่เพื่อรวมค่า',
+          dragExistCol: 'คอลัมน์นี้มีอยู่แล้ว',
+          sortHelpTip: 'คลิกไอคอนเพื่อเริ่มลาก'
         },
         aggFuncs: {
-          sum: '求和',
-          count: '计数',
-          avg: '平均值',
-          min: '最小值',
-          max: '最大值',
-          first: '首个值',
-          last: '末尾值'
+          sum: 'ผลรวม',
+          count: 'จำนวน',
+          avg: 'ค่าเฉลี่ย',
+          min: 'ค่าต่ำสุด',
+          max: 'ค่าสูงสุด',
+          first: 'ค่าแรก',
+          last: 'ค่าสุดท้าย'
         }
       },
       filterComplexInput: {
@@ -764,7 +764,7 @@ export default {
           clearFilter: 'ตัวกรองที่ชัดเจน',
           textOption: 'ตัวกรองข้อความ',
           numberOption: 'ตัวกรองตัวเลข',
-          dateOption: '日期筛选'
+          dateOption: 'ตัวกรองวันที่'
         },
         popup: {
           title: 'วิธีการกรองที่กำหนดเอง',
@@ -787,28 +787,28 @@ export default {
           include: 'รวม',
           exclude: 'ไม่รวมอยู่',
           between: 'ระหว่าง',
-          isAfter: '在以下日期之后',
-          eqAfter: '在以下日期之后或与之相同',
-          isBefore: '在以下日期之前',
-          eqBefore: '在以下日期之前或与之相同',
-          top10: '前10项',
-          aboveAverage: '高于平均值',
-          belowAverage: '低于平均值',
-          before: '之前',
-          after: '之后',
-          tomorrow: '明天',
-          today: '今天',
-          yesterday: '昨天',
-          nextWeek: '下周',
-          thisWeek: '本周',
-          lastWeek: '上周',
-          nextMonth: '下月',
-          thisMonth: '本月',
-          lastMonth: '上月',
-          nextYear: '明年',
-          thisYear: '今年',
-          lastYear: '去年',
-          yearToDate: '本年度截止到现在',
+          isAfter: 'หลังจาก',
+          eqAfter: 'ตั้งแต่หรือหลังจาก',
+          isBefore: 'ก่อนหน้า',
+          eqBefore: 'ก่อนหรือเท่ากับ',
+          top10: '10 อันดับแรก',
+          aboveAverage: 'สูงกว่าค่าเฉลี่ย',
+          belowAverage: 'ต่ำกว่าค่าเฉลี่ย',
+          before: 'ก่อน',
+          after: 'หลัง',
+          tomorrow: 'พรุ่งนี้',
+          today: 'วันนี้',
+          yesterday: 'เมื่อวาน',
+          nextWeek: 'สัปดาห์หน้า',
+          thisWeek: 'สัปดาห์นี้',
+          lastWeek: 'สัปดาห์ที่แล้ว',
+          nextMonth: 'เดือนหน้า',
+          thisMonth: 'เดือนนี้',
+          lastMonth: 'เดือนที่แล้ว',
+          nextYear: 'ปีหน้า',
+          thisYear: 'ปีนี้',
+          lastYear: 'ปีที่แล้ว',
+          yearToDate: 'ตั้งแต่ต้นปีถึงปัจจุบัน',
           custom: 'ตัวกรองที่กำหนดเอง',
           insensitive: 'กรณีที่ไม่รู้สึก',
           isSensitive: 'ตัวพิมพ์เล็ก'
@@ -826,8 +826,8 @@ export default {
       },
       fnr: {
         title: 'ค้นหาและแทนที่',
-        titleFd: '查找',
-        titleRe: '替换',
+        titleFd: 'ค้นหา',
+        titleRe: 'แทนที่',
         findLabel: 'หา',
         replaceLabel: 'แทนที่',
         findTitle: 'ค้นหาเนื้อหา:',
@@ -876,9 +876,9 @@ export default {
         include: 'รวม',
         exclude: 'ไม่รวมอยู่',
         between: 'ระหว่าง',
-        top10: '前10项',
-        aboveAverage: '高于平均值',
-        belowAverage: '低于平均值',
+        top10: '10 อันดับแรก',
+        aboveAverage: 'สูงกว่าค่าเฉลี่ย',
+        belowAverage: 'ต่ำกว่าค่าเฉลี่ย',
         custom: 'ตัวกรองที่กำหนดเอง',
         insensitive: 'กรณีที่ไม่รู้สึก',
         isSensitive: 'ตัวพิมพ์เล็ก'
@@ -897,7 +897,7 @@ export default {
           clearFilter: 'ตัวกรองที่ชัดเจน',
           textOption: 'การกรองข้อความ',
           numberOption: 'การกรองตัวเลข',
-          dateOption: '日期筛选'
+          dateOption: 'ตัวกรองวันที่'
         },
         popup: {
           title: 'วิธีการกรองที่กำหนดเอง',

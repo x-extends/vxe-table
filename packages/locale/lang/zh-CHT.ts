@@ -62,7 +62,7 @@ export default {
       errMaxRow: '超過支援的最大資料量 {0} 列，這可能會導致出現錯誤',
       useNew: '不建議使用 {0}，請使用 {1}',
       errorVersion: '版本不匹配，當前版本 {0}，最低支援版本為 {1}',
-      errMaxVersion: '版本不匹配，当前版本 {0}，最高支持版本为 {1}'
+      errMaxVersion: '版本不匹配，目前版本 {0}，最高支援版本為 {1}'
     },
     table: {
       emptyText: '暫無資料',
@@ -195,7 +195,7 @@ export default {
         moveUp: '上移',
         moveDn: '下移',
         putTop: '置頂',
-        putBottom: '置尾',
+        putBottom: '置底',
         moveUpTitle: '點擊向上移動',
         moveDnTitle: '點擊向下移動',
         putTopTitle: '點擊置頂',
@@ -258,7 +258,7 @@ export default {
       expOptHeader: '表頭',
       expHeaderTitle: '是否需要表頭',
       expOptFooter: '表尾',
-      expFooterTitle: '是否需要表尾',
+      expFooterTitle: '是否需要表尾？',
       expOptColgroup: '分組表頭',
       expOptTitle: '欄標題',
       expTitleTitle: '是否為欄標題，否則顯示為欄的欄位名',
@@ -428,7 +428,7 @@ export default {
       moreFileBtnText: '檔案（{0}）',
       viewItemTitle: '點擊查看',
       morePopup: {
-        readTitle: '查看列表',
+        readTitle: '檢視列表',
         imageTitle: '上傳圖片',
         fileTitle: '上傳檔案'
       }
@@ -504,7 +504,7 @@ export default {
           VxeSlider: '滑桿'
         },
         row: {
-          placeholder: '控件位置'
+          placeholder: '控制項位置'
         }
       },
       widgetProp: {
@@ -706,7 +706,7 @@ export default {
             row: '列：{0}',
             col: '欄：{0}'
           },
-          empty: '(空值)',
+          empty: '(空白)',
           reError: '無效的正規表達式',
           recordCount: '已找到 {0} 個儲存格',
           notCell: '找不到匹配的儲存格',
@@ -725,11 +725,11 @@ export default {
         aggFuncs: {
           sum: '求和',
           count: '計數',
-          avg: '平均值',
-          min: '最小值',
-          max: '最大值',
+          avg: '平均',
+          min: '最小',
+          max: '最大',
           first: '首個值',
-          last: '末尾值'
+          last: '最後'
         }
       },
       filterComplexInput: {
@@ -789,7 +789,7 @@ export default {
           between: '介於',
           isAfter: '在以下日期之後',
           eqAfter: '在以下日期之後或與之相同',
-          isBefore: '在以下日期之前',
+          isBefore: '在此之前',
           eqBefore: '在以下日期之前或與之相同',
           top10: '前10項',
           aboveAverage: '高於平均值',
@@ -853,7 +853,7 @@ export default {
           cell: '儲存格',
           value: '值'
         },
-        empty: '(空值)',
+        empty: '(空白)',
         reError: '無效的正規表達式',
         recordCount: '已找到 {0} 個儲存格',
         notCell: '找不到匹配的儲存格',

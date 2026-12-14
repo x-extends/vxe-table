@@ -17,15 +17,15 @@ export default {
       groupTag: 'Az oszlopfejlécek csoportosításának a "{0}" -et használni kell a "{1}" helyett, amely hibákat okozhat',
       scrollErrProp: 'Ezt a "{0}" paramétert a virtuális görgetés engedélyezése után nem támogatják',
       errConflicts: 'A "{0}" paraméter konfliktusok "{1}"',
-      modelConflicts: '绑定的字段值 "{0}" 与 "{1}" 存在冲突，将会出现错误',
+      modelConflicts: 'A kötött mezőérték "{0}" ütközik ezzel: "{1}", ami hibát okozhat',
       notSupportProp: 'A "{1}" nem támogatott, ha a "{0}" paraméter engedélyezve van, "{2}" -nek kell lennie, különben hiba lép fel',
-      reqSupportProp: '当使用 "{0}" 时，应该设置 "{1}"，否则可能会出现错误',
+      reqSupportProp: 'A(z) "{0}" használatakor a(z) "{1}" beállítása szükséges, különben hiba léphet fel',
       notConflictProp: 'A "{0}" használatakor a "{1}" -et be kell állítani, különben funkcionális konfliktusok merülhetnek fel',
       unableInsert: 'Nem lehet beilleszteni a megadott helyre, kérjük, ellenőrizze, hogy a paraméterek helyesek -e',
       useErr: 'Hiba történt a "{0}" modul telepítése során. A sorrend helytelen lehet. A függő modult a táblázat előtt kell telepíteni',
       barUnableLink: 'Az eszköztár nem társíthatja a táblákat',
       expandContent: 'A kibővített vonal résidőnek "tartalomnak" kell lennie, kérjük, ellenőrizze, hogy helyes -e',
-      reqComp: '缺少 "{0}" 组件，请检查是否正确安装。 https://vxeui.com/#/start/useUI/useGlobal',
+      reqComp: 'Hiányzó "{0}" komponens. Ellenőrizze, hogy helyesen van-e telepítve. https://vxeui.com/#/start/useUI/useGlobal',
       reqModule: 'Hiányzik a "{0}" modul',
       reqProp: 'Hiányzik a szükséges "{0}" paraméter, amely hibát okozhat',
       emptyProp: 'A "{0}" paraméter nem szabad üres lenni',
@@ -38,15 +38,15 @@ export default {
       notCommands: 'A "{0}" globális irányelv nem létezik',
       notSlot: 'A "{0}" rés nem létezik',
       noTree: 'A "{0}" nem támogatott a faszerkezetben',
-      noGroup: '数据分组后不支持 "{0}"',
+      noGroup: 'A(z) "{0}" nem támogatott adatcsoportosítás után',
       notProp: 'Nem támogatott paraméter "{0}"',
-      returnErr: '参数 "{0}" 的返回值期望是 "{1}" 实际是 "{2}"',
-      notSupportReturn: '当返回值为 "{0}" 时的参数应该使用用 "{1}" 而不是 "{2}"',
+      returnErr: 'A(z) "{0}" paraméter visszatérési értékének "{1}" kell lennie, de a tényleges érték "{2}"',
+      notSupportReturn: 'Ha a visszatérési érték "{0}", a paraméternek "{1}" értéket kell használnia a(z) "{2}" helyett',
       checkProp: 'Ha az adatmennyiség túl nagy, akkor a jelölőnégyzet dadoghat. Javasoljuk, hogy állítsa be a "{0}" paramétert a megjelenítési sebesség javítása érdekében',
       coverProp: 'A "{1}" paramétert a "{0}" paramétere többször meghatározza, ami hibát okozhat',
       uniField: 'A "{0}" mező nevét többször definiálják, ami hibát okozhat',
       repeatKey: 'Ismételje meg az elsődleges gombot {0} = "{1}", amely hibát okozhat',
-      repeatProp: '参数重复 {0}="{1}"，这可能会出现错误',
+      repeatProp: 'Ismétlődő paraméter {0}="{1}", ami hibát okozhat',
       delFunc: 'A "{0}" módszer elavult, kérjük, használja a "{1}" módszert',
       delProp: 'A "{0}" paraméter elavult, kérjük, használja a "{1}" paramétert',
       delEvent: 'A "{0}" esemény elavult, kérjük, használja a "{1}" eseményt',
@@ -58,11 +58,11 @@ export default {
       treeNotImp: 'A faasztalok nem támogatják az importot',
       treeCrossDrag: 'Csak húzza az első szintet',
       treeDragChild: 'A szülők nem tudnak elhúzni a saját gyermekeiket',
-      reqPlugin: '扩展插件未安装 "{1}" https://vxeui.com/other{0}/#/{1}/start/npmInstall',
+      reqPlugin: 'A(z) "{1}" bővítmény nincs telepítve. https://vxeui.com/other{0}/#/{1}/start/npmInstall',
       errMaxRow: 'A maximális támogatott adatmennyiség {0} sorok túllépése, ez hibát okozhat',
-      useNew: '不建议使用 {0}，请使用 {1}',
-      errorVersion: '版本不匹配，当前版本 {0}，最低支持版本为 {1}',
-      errMaxVersion: '版本不匹配，当前版本 {0}，最高支持版本为 {1}'
+      useNew: 'A(z) {0} nem ajánlott. Kérjük, használja ezt: {1}',
+      errorVersion: 'Verzióeltérés. Jelenlegi verzió: {0}, minimálisan támogatott verzió: {1}',
+      errMaxVersion: 'Verzióeltérés. Jelenlegi verzió: {0}, maximálisan támogatott verzió: {1}'
     },
     table: {
       emptyText: 'Még nincs adat',
@@ -88,12 +88,12 @@ export default {
       customCancel: 'Töröl',
       customRestore: 'Visszaállítja az alapértelmezettet',
       maxFixedCol: 'A fagyasztott oszlopok maximális száma nem haladhatja meg a {0}',
-      maxGroupCol: '最大分组字段的数量不能超过 {0} 个',
+      maxGroupCol: 'A csoportosított mezők maximális száma nem haladhatja meg a(z) {0} értéket',
       dragTip: 'Mozgás: {0}',
       resizeColTip: 'Szélesség: {0} pixelek',
       resizeRowTip: 'Magasság: {0} pixelek',
       rowGroupContentTotal: '{0} ({1})',
-      menuLoading: '加载中...'
+      menuLoading: 'Betöltés...'
     },
     grid: {
       selectOneRecord: 'Kérjük, válasszon legalább egy rekordot!',
@@ -105,38 +105,38 @@ export default {
       operError: 'Hiba történt, és a művelet meghibásodott!'
     },
     select: {
-      clear: '清除',
-      allChecked: '全选',
-      total: '已选 {0} 项',
-      close: '关闭',
+      clear: 'Törlés',
+      allChecked: 'Összes',
+      total: '{0} kiválasztva',
+      close: 'Bezárás',
       search: 'keresés',
       loadingText: 'terhelés',
       emptyText: 'Még nincs adat',
-      maxSize: '最大可选择的数量不能超过 {0} 个',
-      overSizeErr: '已超出最大可选数量 {0} 个，超出部分将被忽略！',
-      searchEmpty: '未匹配到数据！'
+      maxSize: 'A kiválasztható elemek maximális száma nem haladhatja meg a(z) {0} értéket',
+      overSizeErr: 'A maximális kiválasztható szám ({0}) túllépve. A többlet figyelmen kívül lesz hagyva!',
+      searchEmpty: 'Nincs találat!'
     },
     list: {
-      allChecked: '全选',
-      dragTip: '移动：{0}'
+      allChecked: 'Összes',
+      dragTip: 'Mozgatás: {0}'
     },
     tree: {
-      searchEmpty: '未匹配到数据！',
-      dragTip: '移动：{0}'
+      searchEmpty: 'Nincs találat!',
+      dragTip: 'Mozgatás: {0}'
     },
     treeSelect: {
-      clearChecked: '清除',
-      allChecked: '全选',
-      allExpand: '全部展开',
-      clearExpand: '全部收起',
-      total: '已选 {0} 项',
-      filterCount: '共找到 {0} 条记录',
-      close: '关闭',
-      search: '搜索',
-      emptyText: '暂无数据'
+      clearChecked: 'Törlés',
+      allChecked: 'Összes',
+      allExpand: 'Összes kibontása',
+      clearExpand: 'Összes összecsukása',
+      total: '{0} kiválasztva',
+      filterCount: '{0} rekord található',
+      close: 'Bezárás',
+      search: 'Keresés',
+      emptyText: 'Nincs adat'
     },
     tableSelect: {
-      filterCount: '共找到 {0} 条记录'
+      filterCount: '{0} rekord található'
     },
     pager: {
       goto: 'Megy',
@@ -177,32 +177,32 @@ export default {
       cstmDragTarget: 'Mozgás: {0}',
       setting: {
         colSort: 'Fajta',
-        sortHelpTip: '点击图标开始拖动',
+        sortHelpTip: 'Kattintson az ikonra a húzás megkezdéséhez',
         colTitle: 'Title',
         colResizable: 'Width (pixels)',
         colVisible: 'Visible',
         colFixed: 'Freeze',
         colFixedMax: 'Freeze (Max {0})',
-        colAlign: '对齐方式',
-        colHeadAlign: '表头对齐方式',
-        colFootAlign: '表尾对齐方式',
+        colAlign: 'Igazítás',
+        colHeadAlign: 'Fejléc igazítása',
+        colFootAlign: 'Lábléc igazítása',
         fixedLeft: 'Left',
         fixedUnset: 'None',
         fixedRight: 'Right',
         alignLeft: '居左',
         alignCenter: '居中',
         alignRight: '居右',
-        moveUp: '上移',
-        moveDn: '下移',
-        putTop: '置顶',
-        putBottom: '置尾',
-        moveUpTitle: '点击向上移动',
-        moveDnTitle: '点击向下移动',
-        putTopTitle: '点击置顶',
-        putBottomTitle: '点击置尾',
-        anLeftTitle: '左对齐',
-        anCenterTitle: '居中',
-        anRightTitle: '右对齐'
+        moveUp: 'Fel',
+        moveDn: 'Le',
+        putTop: 'Legfelülre',
+        putBottom: 'Legalulra',
+        moveUpTitle: 'Kattintson a felfelé mozgatáshoz',
+        moveDnTitle: 'Kattintson a lefelé mozgatáshoz',
+        putTopTitle: 'Kattintson a legfelülre helyezéshez',
+        putBottomTitle: 'Kattintson a legalulra helyezéshez',
+        anLeftTitle: 'Balra igazítás',
+        anCenterTitle: 'Középre igazítás',
+        anRightTitle: 'Jobbra igazítás'
       }
     },
     import: {
@@ -247,12 +247,12 @@ export default {
       expMode: 'Válassza ki az adatokat',
       expCurrentColumn: 'Minden mező',
       expColumn: 'Válassza ki a mezőt',
-      widthMode: '列宽设置',
-      wModeTitle: '设置打印时列宽的渲染方式',
+      widthMode: 'Oszlopszélesség beállítások',
+      wModeTitle: 'Adja meg, hogyan jelenjenek meg az oszlopszélességek nyomtatáskor',
       wdModes: {
-        default: '默认',
-        auto: '自适应（根据内容自适应列宽）',
-        scale: '等比例（根据页面比例渲染列宽）'
+        default: 'Alapértelmezett',
+        auto: 'Automatikus (tartalomhoz igazítás)',
+        scale: 'Méretezés (oldalméretarány szerint)'
       },
       expOpts: 'Paraméterbeállítások',
       expOptHeader: 'Fejléc',
@@ -267,10 +267,10 @@ export default {
       expMergeTitle: 'Ha van jelen, az egyesített struktúrákkal rendelkező sejtek támogatottak',
       expOptAllExpand: 'Bővítse a fát',
       expAllExpandTitle: 'Ha létezik, akkor támogatott, hogy az összes adatot hierarchikus struktúrákkal bővítse',
-      expOptTreeAllExpand: '展开树',
-      expTreeAllExpandTitle: '如果存在，则自动展开所有树层级',
-      expOptRowGroupAllExpand: '展开分组',
-      expRowGroupAllExpandTitle: '如果存在，则自动展开所有分组层级',
+      expOptTreeAllExpand: 'Fa kibontása',
+      expTreeAllExpandTitle: 'Ha be van állítva, automatikusan kibontja a fa minden szintjét',
+      expOptRowGroupAllExpand: 'Csoportok kibontása',
+      expRowGroupAllExpandTitle: 'Ha be van állítva, automatikusan kibontja a csoportok minden szintjét',
       expOptUseStyle: 'stílus',
       expUseStyleTitle: 'Ha van jelen, akkor a stílusú sejtek támogatottak',
       expOptOriginal: 'Forrásadatok',
@@ -311,14 +311,14 @@ export default {
       cancelFixed: 'Kiolvaszt'
     },
     iconPicker: {
-      search: '搜索',
-      emptyText: '暂无数据'
+      search: 'Keresés',
+      emptyText: 'Nincs adat'
     },
     datePicker: {
       yearTitle: '{0} Évek'
     },
     dateRangePicker: {
-      pleaseRange: '请选择开始日期与结束日期'
+      pleaseRange: 'Válasszon kezdő és záró dátumot'
     },
     input: {
       date: {
@@ -348,13 +348,13 @@ export default {
         },
         weeks: {
           w: '',
-          w0: 'Nap',
-          w1: 'Mon',
-          w2: 'Kedd',
-          w3: 'Házasodik',
-          w4: 'Csütörtökön',
-          w5: 'Péntek',
-          w6: 'Ült'
+          w0: 'V',
+          w1: 'H',
+          w2: 'K',
+          w3: 'Sze',
+          w4: 'Cs',
+          w5: 'P',
+          w6: 'Szo'
         },
         months: {
           m0: 'január',
@@ -379,15 +379,15 @@ export default {
       }
     },
     calendar: {
-      yearLabel: '{0} 年',
-      monthLabel: '{0} 月'
+      yearLabel: '{0}',
+      monthLabel: '{0}'
     },
     cascader: {
-      clearChecked: '清除',
-      allChecked: '全选',
-      total: '已选 {0} 项',
-      close: '关闭',
-      search: '搜索'
+      clearChecked: 'Törlés',
+      allChecked: 'Összes',
+      total: '{0} kiválasztva',
+      close: 'Bezárás',
+      search: 'Keresés'
     },
     numberInput: {
       currencySymbol: '$'
@@ -418,14 +418,14 @@ export default {
       overCountErr: 'Csak a {0} fájlok választhatók legfeljebb!',
       overCountExtraErr: 'A {0} maximális számát túllépték, és a {1} felesleges fájlokat figyelmen kívül hagyják!',
       overSizeErr: 'A maximális fájlméret nem haladhatja meg a {0}!',
-      manualUpload: '点击上传',
+      manualUpload: 'Kattintson a feltöltéshez',
       reUpload: 'Újból feltölt',
       uploadProgress: 'Feltöltés {0}%',
       uploadErr: 'A feltöltés sikertelen',
       uploadSuccess: 'Töltse fel sikeresen',
       moreBtnText: 'Tovább ({0})',
-      moreImgBtnText: '图片（{0}）',
-      moreFileBtnText: '文件（{0}）',
+      moreImgBtnText: 'Képek ({0})',
+      moreFileBtnText: 'Fájlok ({0})',
       viewItemTitle: 'Kattintson a megtekintéshez',
       morePopup: {
         readTitle: 'Lista megtekintése',
@@ -504,7 +504,7 @@ export default {
           VxeSlider: 'csúszó'
         },
         row: {
-          placeholder: '控件位置'
+          placeholder: 'Vezérlő pozíciója'
         }
       },
       widgetProp: {
@@ -564,7 +564,7 @@ export default {
           multiImg: 'Hagyja több kép feltöltését'
         },
         rules: {
-          required: '必填字段'
+          required: 'Kötelező mező'
         }
       }
     },
@@ -604,29 +604,29 @@ export default {
       }
     },
     contextMenu: {
-      loadingText: '加载中...'
+      loadingText: 'Betöltés...'
     },
     switch: {
-      onText: '打开',
-      offText: '关闭'
+      onText: 'Be',
+      offText: 'Ki'
     },
     gantt: {
       tFullFormat: {
-        year: '{yyyy}年',
-        quarter: '{yyyy}年第{q}季度',
-        month: '{yyyy}年{MM}月',
-        week: '{yyyy}年第{W}周',
+        year: '{yyyy}',
+        quarter: '{yyyy}. {q}. negyedév',
+        month: '{yyyy}.{MM}.',
+        week: '{yyyy}. {W}. hét',
         day: '{yyyy}年{MM}月 {E}',
-        date: '{yyyy}年{MM}月{dd}日',
-        hour: '{yyyy}年{MM}月{dd}日{HH}时',
-        minute: '{yyyy}年{MM}月{dd}日{HH}时{mm}分',
-        second: '{yyyy}年{MM}月{dd}日{HH}时{mm}分{ss}秒'
+        date: '{yyyy}.{MM}.{dd}.',
+        hour: '{HH}:{mm}',
+        minute: '{HH}:{mm}',
+        second: '{yyyy}.{MM}.{dd}. {HH}:{mm}:{ss}'
       },
       tSimpleFormat: {
-        year: '{yyyy}年',
-        quarter: '{q}季度',
-        month: '{M}月',
-        week: '{W}周',
+        year: '{yyyy}',
+        quarter: '{q}. negyedév',
+        month: '{M}.',
+        week: '{W}. hét',
         day: '{d}',
         date: '{d}',
         hour: '{HH}',
@@ -634,10 +634,10 @@ export default {
         second: '{ss}'
       },
       stepFormat: {
-        year: '{start.yyyy}~{end.yyyy}年',
-        quarter: '{start.q}~{end.q}季度',
-        month: '{start.M}~{end.M}月',
-        week: '{start.W}~{end.W}周',
+        year: '{start.yyyy}~{end.yyyy}',
+        quarter: '{start.q}~{end.q}. negyedév',
+        month: '{start.M}~{end.M}.',
+        week: '{start.W}~{end.W}. hét',
         day: '{sE}~{eE}',
         date: '{start.d}~{end.d}',
         hour: '{start.HH}~{end.HH}',
@@ -645,22 +645,22 @@ export default {
         second: '{start.ss}~{end.ss}'
       },
       dayss: {
-        w0: '日',
-        w1: '一',
-        w2: '二',
-        w3: '三',
-        w4: '四',
-        w5: '五',
-        w6: '六'
+        w0: 'Vas',
+        w1: 'Hét',
+        w2: 'Kedd',
+        w3: 'Sze',
+        w4: 'Csüt',
+        w5: 'Pén',
+        w6: 'Szo'
       },
       days: {
-        w0: '日',
-        w1: '一',
-        w2: '二',
-        w3: '三',
-        w4: '四',
-        w5: '五',
-        w6: '六'
+        w0: 'Vas',
+        w1: 'Hét',
+        w2: 'Kedd',
+        w3: 'Sze',
+        w4: 'Csüt',
+        w5: 'Pén',
+        w6: 'Szo'
       }
     },
     plugins: {
@@ -675,8 +675,8 @@ export default {
         },
         fnr: {
           title: 'Keresse meg és cserélje ki',
-          titleFd: '查找',
-          titleRe: '替换',
+          titleFd: 'Keresés',
+          titleRe: 'Csere',
           findLabel: 'Lelet',
           replaceLabel: 'cserél',
           findTitle: 'Találd meg, mit:',
@@ -715,21 +715,21 @@ export default {
       },
       extendPivotTable: {
         aggregation: {
-          grouping: '分组',
-          values: '值',
-          groupPlaceholder: '拖至此处进行分组',
-          valuesPlaceholder: '拖至此处进行聚合',
-          dragExistCol: '该列已存在',
-          sortHelpTip: '点击图标开始拖动'
+          grouping: 'Csoportosítás',
+          values: 'Értékek',
+          groupPlaceholder: 'Húzza ide a csoportosításhoz',
+          valuesPlaceholder: 'Húzza ide az összesítéshez',
+          dragExistCol: 'Ez az oszlop már létezik',
+          sortHelpTip: 'Kattintson az ikonra a húzás megkezdéséhez'
         },
         aggFuncs: {
-          sum: '求和',
-          count: '计数',
-          avg: '平均值',
-          min: '最小值',
-          max: '最大值',
-          first: '首个值',
-          last: '末尾值'
+          sum: 'Összeg',
+          count: 'Darabszám',
+          avg: 'Átlag',
+          min: 'Minimum',
+          max: 'Maximum',
+          first: 'Első',
+          last: 'Utolsó'
         }
       },
       filterComplexInput: {
@@ -764,7 +764,7 @@ export default {
           clearFilter: 'Átlátszó szűrő',
           textOption: 'Szöveges szűrő',
           numberOption: 'Numerikus szűrő',
-          dateOption: '日期筛选'
+          dateOption: 'Dátumszűrő'
         },
         popup: {
           title: 'Egyedi szűrési módszerek',
@@ -787,28 +787,28 @@ export default {
           include: 'Tartalmaz',
           exclude: 'Nem tartozik bele',
           between: 'Között',
-          isAfter: '在以下日期之后',
-          eqAfter: '在以下日期之后或与之相同',
-          isBefore: '在以下日期之前',
-          eqBefore: '在以下日期之前或与之相同',
-          top10: '前10项',
-          aboveAverage: '高于平均值',
-          belowAverage: '低于平均值',
-          before: '之前',
-          after: '之后',
-          tomorrow: '明天',
-          today: '今天',
-          yesterday: '昨天',
-          nextWeek: '下周',
-          thisWeek: '本周',
-          lastWeek: '上周',
-          nextMonth: '下月',
-          thisMonth: '本月',
-          lastMonth: '上月',
-          nextYear: '明年',
-          thisYear: '今年',
-          lastYear: '去年',
-          yearToDate: '本年度截止到现在',
+          isAfter: 'Későbbi mint',
+          eqAfter: 'Egyenlő vagy későbbi mint',
+          isBefore: 'Korábbi mint',
+          eqBefore: 'Egyenlő vagy korábbi mint',
+          top10: 'Top 10',
+          aboveAverage: 'Átlag felett',
+          belowAverage: 'Átlag alatt',
+          before: 'Előtte',
+          after: 'Utána',
+          tomorrow: 'Holnap',
+          today: 'Ma',
+          yesterday: 'Tegnap',
+          nextWeek: 'Következő hét',
+          thisWeek: 'Ez a hét',
+          lastWeek: 'Múlt hét',
+          nextMonth: 'Következő hónap',
+          thisMonth: 'Ez a hónap',
+          lastMonth: 'Múlt hónap',
+          nextYear: 'Következő év',
+          thisYear: 'Idén',
+          lastYear: 'Tavaly',
+          yearToDate: 'Év elejétől máig',
           custom: 'Egyedi szűrő',
           insensitive: 'Esettanulmány',
           isSensitive: 'tokos érzékeny'
@@ -826,8 +826,8 @@ export default {
       },
       fnr: {
         title: 'Keresse meg és cserélje ki',
-        titleFd: '查找',
-        titleRe: '替换',
+        titleFd: 'Keresés',
+        titleRe: 'Csere',
         findLabel: 'Lelet',
         replaceLabel: 'cserél',
         findTitle: 'Keressen tartalmat:',
@@ -876,9 +876,9 @@ export default {
         include: 'Tartalmaz',
         exclude: 'Nem tartozik bele',
         between: 'Között',
-        top10: '前10项',
-        aboveAverage: '高于平均值',
-        belowAverage: '低于平均值',
+        top10: 'Top 10',
+        aboveAverage: 'Átlag felett',
+        belowAverage: 'Átlag alatt',
         custom: 'Egyedi szűrő',
         insensitive: 'Esettanulmány',
         isSensitive: 'tokos érzékeny'
@@ -897,7 +897,7 @@ export default {
           clearFilter: 'Átlátszó szűrő',
           textOption: 'Szöveges szűrés',
           numberOption: 'Numerikus szűrés',
-          dateOption: '日期筛选'
+          dateOption: 'Dátumszűrő'
         },
         popup: {
           title: 'Egyedi szűrési módszerek',
