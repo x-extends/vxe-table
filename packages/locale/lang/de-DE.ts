@@ -62,7 +62,7 @@ export default {
       errMaxRow: 'Die maximal unterstützte Datenmenge von {0} Zeilen wurde überschritten, dies kann Fehler verursachen',
       useNew: 'Die Verwendung von {0} wird nicht empfohlen, bitte verwenden Sie {1}',
       errorVersion: 'Versionskonflikt, aktuelle Version {0}, mindestens unterstützte Version ist {1}',
-      errMaxVersion: '版本不匹配，当前版本 {0}，最高支持版本为 {1}'
+      errMaxVersion: 'Versionskonflikt, aktuelle Version {0}, maximal unterstützte Version ist {1}'
     },
     table: {
       emptyText: 'Keine Daten',
@@ -348,13 +348,13 @@ export default {
         },
         weeks: {
           w: '',
-          w0: 'Sonntag',
-          w1: 'Montag',
-          w2: 'Dienstag',
-          w3: 'Mittwoch',
-          w4: 'Donnerstag',
-          w5: 'Freitag',
-          w6: 'Samstag'
+          w0: 'So',
+          w1: 'Mo',
+          w2: 'Di',
+          w3: 'Mi',
+          w4: 'Do',
+          w5: 'Fr',
+          w6: 'Sa'
         },
         months: {
           m0: 'Januar',

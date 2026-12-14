@@ -9596,7 +9596,7 @@ const tableMethods: any = {
           $xeTable.$nextTick(() => {
             handleCheckedCheckboxRow($xeTable, rangeRows, true, false)
           })
-          $xeTable.dispatchEvent('checkbox-range-select', Object.assign({ rangeRecords: rangeRows }, params), evnt)
+          $xeTable.dispatchEvent('checkbox-range-select', Object.assign({}, params, { rangeRecords: rangeRows }), evnt)
         }
       }
     }
@@ -9604,19 +9604,12 @@ const tableMethods: any = {
     if (!checkMethod || checkMethod({ $table: $xeTable, row })) {
       $xeTable.handleBatchSelectRows([row], checked)
       $xeTable.checkSelectionStatus()
-      $xeTable.dispatchEvent(
-        'checkbox-change',
-        Object.assign(
-          {
-            records: () => $xeTable.getCheckboxRecords(),
-            reserves: () => $xeTable.getCheckboxReserveRecords(),
-            indeterminates: () => $xeTable.getCheckboxIndeterminateRecords(),
-            checked
-          },
-          params
-        ),
-        evnt
-      )
+      $xeTable.dispatchEvent('checkbox-change', Object.assign({}, params, {
+        records: () => $xeTable.getCheckboxRecords(),
+        reserves: () => $xeTable.getCheckboxReserveRecords(),
+        indeterminates: () => $xeTable.getCheckboxIndeterminateRecords(),
+        checked
+      }), evnt)
     }
   },
   /**
@@ -10092,7 +10085,7 @@ const tableMethods: any = {
         }
       }
       if (isChange) {
-        $xeTable.dispatchEvent('radio-change', { oldValue, newValue, selected: !!newValue, ...params }, evnt)
+        $xeTable.dispatchEvent('radio-change', Object.assign({}, params, { oldValue, newValue, selected: !!newValue }), evnt)
       }
     }
   },
@@ -10752,7 +10745,7 @@ const tableMethods: any = {
       }
     }
     if (!triggerDrag && hasEnableConf(mouseConfig, mouseOpts) && mouseOpts.area && $xeTable.handleHeadCellAreaMouseDnEvent) {
-      $xeTable.handleHeadCellAreaMouseDnEvent(evnt, Object.assign({ cell, triggerSort, triggerFilter }, params))
+      $xeTable.handleHeadCellAreaMouseDnEvent(evnt, Object.assign({}, params, { cell, triggerSort, triggerFilter }))
     }
     $xeTable.focus()
     if ($xeTable.closeMenu) {

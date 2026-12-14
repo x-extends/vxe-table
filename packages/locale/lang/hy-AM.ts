@@ -17,15 +17,15 @@ export default {
       groupTag: '分组列头应该使用 "{0}" 而不是 "{1}"，这可能会出现错误',
       scrollErrProp: '启用虚拟滚动后不支持该参数 "{0}"',
       errConflicts: '参数 "{0}" 与 "{1}" 有冲突',
-      modelConflicts: '绑定的字段值 "{0}" 与 "{1}" 存在冲突，将会出现错误',
+      modelConflicts: 'Կապված դաշտի "{0}" արժեքը հակասում է "{1}"-ին, ինչը կարող է սխալներ առաջացնել',
       notSupportProp: '当启用参数 "{0}" 时不支持 "{1}"，应该为 "{2}"，否则将会出现错误',
-      reqSupportProp: '当使用 "{0}" 时，应该设置 "{1}"，否则可能会出现错误',
+      reqSupportProp: '"{0}" օգտագործելիս պետք է սահմանվի "{1}", հակառակ դեպքում կարող են սխալներ առաջանալ',
       notConflictProp: '当使用 "{0}" 时，应该设置 "{1}"，否则可能会存在功能冲突',
       unableInsert: '无法插入到指定位置，请检查参数是否正确',
       useErr: '安装 "{0}" 模块时发生错误，可能顺序不正确，依赖的模块需要在 Table 之前安装',
       barUnableLink: '工具栏无法关联表格',
       expandContent: '展开行的插槽应该是 "content"，请检查是否正确',
-      reqComp: '缺少 "{0}" 组件，请检查是否正确安装。 https://vxeui.com/#/start/useUI/useGlobal',
+      reqComp: '"{0}" բաղադրիչը բացակայում է։ Ստուգեք, որ այն ճիշտ տեղադրված է։ https://vxeui.com/#/start/useUI/useGlobal',
       reqModule: '缺少 "{0}" 模块',
       reqProp: '缺少必要的 "{0}" 参数，这可能会导致出现错误',
       emptyProp: '参数 "{0}" 不允许为空',
@@ -38,15 +38,15 @@ export default {
       notCommands: '全局指令 "{0}" 不存在',
       notSlot: '插槽 "{0}" 不存在',
       noTree: '树结构不支持 "{0}"',
-      noGroup: '数据分组后不支持 "{0}"',
+      noGroup: 'Տվյալների խմբավորումից հետո "{0}"-ը չի աջակցվում',
       notProp: '不支持的参数 "{0}"',
-      returnErr: '参数 "{0}" 的返回值期望是 "{1}" 实际是 "{2}"',
-      notSupportReturn: '当返回值为 "{0}" 时的参数应该使用用 "{1}" 而不是 "{2}"',
+      returnErr: '"{0}" պարամետրի վերադարձվող արժեքը պետք է լինի "{1}", բայց իրականում "{2}" է',
+      notSupportReturn: 'Երբ վերադարձվող արժեքը "{0}" է, պարամետրը պետք է օգտագործի "{1}" "{2}"-ի փոխարեն',
       checkProp: '当数据量过大时可能会导致复选框卡顿，建议设置参数 "{0}" 提升渲染速度',
       coverProp: '"{0}" 的参数 "{1}" 重复定义，这可能会出现错误',
       uniField: '字段名 "{0}" 重复定义，这可能会出现错误',
       repeatKey: '主键重复 {0}="{1}"，这可能会出现错误',
-      repeatProp: '参数重复 {0}="{1}"，这可能会出现错误',
+      repeatProp: 'Կրկնվող պարամետր {0}="{1}", ինչը կարող է սխալներ առաջացնել',
       delFunc: '方法 "{0}" 已废弃，请使用 "{1}"',
       delProp: '参数 "{0}" 已废弃，请使用 "{1}"',
       delEvent: '事件 "{0}" 已废弃，请使用 "{1}"',
@@ -58,14 +58,14 @@ export default {
       treeNotImp: '树表格不支持导入',
       treeCrossDrag: '只能拖拽第一层级',
       treeDragChild: '父级不能拖拽到自己的子级中',
-      reqPlugin: '扩展插件未安装 "{1}" https://vxeui.com/other{0}/#/{1}/start/npmInstall',
+      reqPlugin: '"{1}" ընդլայնման հավելումը տեղադրված չէ։ https://vxeui.com/other{0}/#/{1}/start/npmInstall',
       errMaxRow: '超过支持的最大数据量 {0} 行，这可能会导致出现错误',
-      useNew: '不建议使用 {0}，请使用 {1}',
-      errorVersion: '版本不匹配，当前版本 {0}，最低支持版本为 {1}',
-      errMaxVersion: '版本不匹配，当前版本 {0}，最高支持版本为 {1}'
+      useNew: '{0}-ը խորհուրդ չի տրվում։ Խնդրում ենք օգտագործել {1}',
+      errorVersion: 'Տարբերակի անհամապատասխանություն։ Ընթացիկ տարբերակը {0} է, նվազագույն աջակցվող տարբերակը՝ {1}',
+      errMaxVersion: 'Տարբերակի անհամապատասխանություն։ Ընթացիկ տարբերակը {0} է, առավելագույն աջակցվող տարբերակը՝ {1}'
     },
     table: {
-      emptyText: '暂无数据',
+      emptyText: 'Տվյալներ չկան',
       allTitle: '全选/取消',
       seqTitle: '#',
       actionTitle: '操作',
@@ -88,12 +88,12 @@ export default {
       customCancel: '取消',
       customRestore: '恢复默认',
       maxFixedCol: '最大冻结列的数量不能超过 {0} 个',
-      maxGroupCol: '最大分组字段的数量不能超过 {0} 个',
-      dragTip: '移动：{0}',
+      maxGroupCol: 'Խմբավորված դաշտերի առավելագույն քանակը չի կարող գերազանցել {0}-ը',
+      dragTip: 'Տեղափոխել՝ {0}',
       resizeColTip: '宽：{0} 像素',
       resizeRowTip: '高：{0} 像素',
       rowGroupContentTotal: '{0}（{1}）',
-      menuLoading: '加载中...'
+      menuLoading: 'Բեռնվում է...'
     },
     grid: {
       selectOneRecord: '请至少选择一条记录！',
@@ -105,38 +105,38 @@ export default {
       operError: '发生错误，操作失败！'
     },
     select: {
-      clear: '清除',
-      allChecked: '全选',
-      total: '已选 {0} 项',
-      close: '关闭',
-      search: '搜索',
-      loadingText: '加载中...',
-      emptyText: '暂无数据',
-      maxSize: '最大可选择的数量不能超过 {0} 个',
-      overSizeErr: '已超出最大可选数量 {0} 个，超出部分将被忽略！',
-      searchEmpty: '未匹配到数据！'
+      clear: 'Մաքրել',
+      allChecked: 'Բոլորը',
+      total: 'Ընտրված է {0}',
+      close: 'Փակել',
+      search: 'Որոնել',
+      loadingText: 'Բեռնվում է...',
+      emptyText: 'Տվյալներ չկան',
+      maxSize: 'Ընտրվող տարրերի առավելագույն քանակը չի կարող գերազանցել {0}-ը',
+      overSizeErr: 'Ընտրման առավելագույն քանակը {0} գերազանցվել է։ Ավելորդը կանտեսվի։',
+      searchEmpty: 'Համապատասխան տվյալներ չեն գտնվել։'
     },
     list: {
-      allChecked: '全选',
-      dragTip: '移动：{0}'
+      allChecked: 'Բոլորը',
+      dragTip: 'Տեղափոխել՝ {0}'
     },
     tree: {
-      searchEmpty: '未匹配到数据！',
-      dragTip: '移动：{0}'
+      searchEmpty: 'Համապատասխան տվյալներ չեն գտնվել։',
+      dragTip: 'Տեղափոխել՝ {0}'
     },
     treeSelect: {
-      clearChecked: '清除',
-      allChecked: '全选',
-      allExpand: '全部展开',
-      clearExpand: '全部收起',
-      total: '已选 {0} 项',
-      filterCount: '共找到 {0} 条记录',
-      close: '关闭',
-      search: '搜索',
-      emptyText: '暂无数据'
+      clearChecked: 'Մաքրել',
+      allChecked: 'Բոլորը',
+      allExpand: 'Բացել բոլորը',
+      clearExpand: 'Ծալել բոլորը',
+      total: 'Ընտրված է {0}',
+      filterCount: 'Գտնվել է {0} գրառում',
+      close: 'Փակել',
+      search: 'Որոնել',
+      emptyText: 'Տվյալներ չկան'
     },
     tableSelect: {
-      filterCount: '共找到 {0} 条记录'
+      filterCount: 'Գտնվել է {0} գրառում'
     },
     pager: {
       goto: '前往',
@@ -163,10 +163,10 @@ export default {
     button: {
       confirm: '确认',
       cancel: '取消',
-      clear: '清除'
+      clear: 'Մաքրել'
     },
     filter: {
-      search: '搜索'
+      search: 'Որոնել'
     },
     custom: {
       cstmTitle: '个性化设置',
@@ -177,32 +177,32 @@ export default {
       cstmDragTarget: '移动：{0}',
       setting: {
         colSort: '排序',
-        sortHelpTip: '点击图标开始拖动',
+        sortHelpTip: 'Սեղմեք պատկերակը՝ քաշումը սկսելու համար',
         colTitle: '列标题',
         colResizable: '列宽（像素）',
         colVisible: '是否显示',
         colFixed: '冻结列',
         colFixedMax: '冻结列（{0}）',
-        colAlign: '对齐方式',
-        colHeadAlign: '表头对齐方式',
-        colFootAlign: '表尾对齐方式',
+        colAlign: 'Հավասարեցում',
+        colHeadAlign: 'Վերնագրի հավասարեցում',
+        colFootAlign: 'Ստորագիրի հավասարեցում',
         fixedLeft: '左侧',
         fixedUnset: '无',
         fixedRight: '右侧',
         alignLeft: '居左',
         alignCenter: '居中',
         alignRight: '居右',
-        moveUp: '上移',
-        moveDn: '下移',
-        putTop: '置顶',
-        putBottom: '置尾',
-        moveUpTitle: '点击向上移动',
-        moveDnTitle: '点击向下移动',
-        putTopTitle: '点击置顶',
-        putBottomTitle: '点击置尾',
-        anLeftTitle: '左对齐',
-        anCenterTitle: '居中',
-        anRightTitle: '右对齐'
+        moveUp: 'Վերև',
+        moveDn: 'Ներքև',
+        putTop: 'Ամենավերև',
+        putBottom: 'Ամենաներքև',
+        moveUpTitle: 'Սեղմեք՝ վերև տեղափոխելու համար',
+        moveDnTitle: 'Սեղմեք՝ ներքև տեղափոխելու համար',
+        putTopTitle: 'Սեղմեք՝ ամենավերև տեղափոխելու համար',
+        putBottomTitle: 'Սեղմեք՝ ամենաներքև տեղափոխելու համար',
+        anLeftTitle: 'Հավասարեցնել ձախ',
+        anCenterTitle: 'Հավասարեցնել կենտրոնում',
+        anRightTitle: 'Հավասարեցնել աջ'
       }
     },
     import: {
@@ -247,12 +247,12 @@ export default {
       expMode: '选择数据',
       expCurrentColumn: '全部字段',
       expColumn: '选择字段',
-      widthMode: '列宽设置',
-      wModeTitle: '设置打印时列宽的渲染方式',
+      widthMode: 'Սյունակի լայնության կարգավորումներ',
+      wModeTitle: 'Սահմանեք, թե ինչպես ցուցադրվեն սյունակների լայնությունները տպելիս',
       wdModes: {
-        default: '默认',
-        auto: '自适应（根据内容自适应列宽）',
-        scale: '等比例（根据页面比例渲染列宽）'
+        default: 'Լռելյայն',
+        auto: 'Ավտո (հարմարեցնել բովանդակությանը)',
+        scale: 'Մասշտաբ (ըստ էջի մասշտաբի)'
       },
       expOpts: '参数设置',
       expOptHeader: '表头',
@@ -267,10 +267,10 @@ export default {
       expMergeTitle: '如果存在，则支持带有合并结构的单元格',
       expOptAllExpand: '展开树',
       expAllExpandTitle: '如果存在，则支持将带有层级结构的数据全部展开',
-      expOptTreeAllExpand: '展开树',
-      expTreeAllExpandTitle: '如果存在，则自动展开所有树层级',
-      expOptRowGroupAllExpand: '展开分组',
-      expRowGroupAllExpandTitle: '如果存在，则自动展开所有分组层级',
+      expOptTreeAllExpand: 'Բացել ծառը',
+      expTreeAllExpandTitle: 'Եթե առկա է, ավտոմատ կբացի ծառի բոլոր մակարդակները',
+      expOptRowGroupAllExpand: 'Բացել խմբերը',
+      expRowGroupAllExpandTitle: 'Եթե առկա է, ավտոմատ կբացի խմբերի բոլոր մակարդակները',
       expOptUseStyle: '样式',
       expUseStyleTitle: '如果存在，则支持带样式的单元格',
       expOptOriginal: '源数据',
@@ -284,12 +284,12 @@ export default {
       zoomMin: '最小化',
       zoomIn: '最大化',
       zoomOut: '还原',
-      close: '关闭',
+      close: 'Փակել',
       miniMaxSize: '最小化窗口的数量不能超过 {0} 个',
       footPropErr: 'show-footer 仅用于启用表尾，需配合 show-confirm-button | show-cancel-button | 插槽使用'
     },
     drawer: {
-      close: '关闭'
+      close: 'Փակել'
     },
     form: {
       folding: '收起',
@@ -311,14 +311,14 @@ export default {
       cancelFixed: '取消冻结列'
     },
     iconPicker: {
-      search: '搜索',
-      emptyText: '暂无数据'
+      search: 'Որոնել',
+      emptyText: 'Տվյալներ չկան'
     },
     datePicker: {
       yearTitle: '{0} 年'
     },
     dateRangePicker: {
-      pleaseRange: '请选择开始日期与结束日期'
+      pleaseRange: 'Խնդրում ենք ընտրել սկսման և ավարտի ամսաթվերը'
     },
     input: {
       date: {
@@ -348,13 +348,13 @@ export default {
         },
         weeks: {
           w: '',
-          w0: '周日',
-          w1: '周一',
-          w2: '周二',
-          w3: '周三',
-          w4: '周四',
-          w5: '周五',
-          w6: '周六'
+          w0: 'Կիր',
+          w1: 'Երկ',
+          w2: 'Երք',
+          w3: 'Չրք',
+          w4: 'Հնգ',
+          w5: 'Ուրբ',
+          w6: 'Շբթ'
         },
         months: {
           m0: '一月',
@@ -379,15 +379,15 @@ export default {
       }
     },
     calendar: {
-      yearLabel: '{0} 年',
-      monthLabel: '{0} 月'
+      yearLabel: '{0}',
+      monthLabel: '{0}'
     },
     cascader: {
-      clearChecked: '清除',
-      allChecked: '全选',
-      total: '已选 {0} 项',
-      close: '关闭',
-      search: '搜索'
+      clearChecked: 'Մաքրել',
+      allChecked: 'Բոլորը',
+      total: 'Ընտրված է {0}',
+      close: 'Փակել',
+      search: 'Որոնել'
     },
     numberInput: {
       currencySymbol: '$'
@@ -418,14 +418,14 @@ export default {
       overCountErr: '最多只能选择{0}个文件！',
       overCountExtraErr: '已超出最大数量{0}个，超出的{1}个文件将被忽略！',
       overSizeErr: '文件大小最大不能超过{0}！',
-      manualUpload: '点击上传',
+      manualUpload: 'Սեղմեք՝ վերբեռնելու համար',
       reUpload: '重新上传',
       uploadProgress: '上传中 {0}%',
       uploadErr: '上传失败',
       uploadSuccess: '上传成功',
       moreBtnText: '更多（{0}）',
-      moreImgBtnText: '图片（{0}）',
-      moreFileBtnText: '文件（{0}）',
+      moreImgBtnText: 'Նկարներ ({0})',
+      moreFileBtnText: 'Ֆայլեր ({0})',
       viewItemTitle: '点击查看',
       morePopup: {
         readTitle: '查看列表',
@@ -437,7 +437,7 @@ export default {
       defText: '暂无数据'
     },
     colorPicker: {
-      clear: '清除',
+      clear: 'Մաքրել',
       confirm: '确认',
       copySuccess: '已复制到剪贴板：{0}',
       hex: 'HEX'
@@ -504,7 +504,7 @@ export default {
           VxeSlider: '滑块'
         },
         row: {
-          placeholder: '控件位置'
+          placeholder: 'Վիդջեթի դիրք'
         }
       },
       widgetProp: {
@@ -564,7 +564,7 @@ export default {
           multiImg: '允许上传多张图片'
         },
         rules: {
-          required: '必填字段'
+          required: 'Պարտադիր դաշտ'
         }
       }
     },
@@ -604,29 +604,29 @@ export default {
       }
     },
     contextMenu: {
-      loadingText: '加载中...'
+      loadingText: 'Բեռնվում է...'
     },
     switch: {
-      onText: '打开',
-      offText: '关闭'
+      onText: 'Միաց.',
+      offText: 'Անջ.'
     },
     gantt: {
       tFullFormat: {
-        year: '{yyyy}年',
-        quarter: '{yyyy}年第{q}季度',
-        month: '{yyyy}年{MM}月',
-        week: '{yyyy}年第{W}周',
+        year: '{yyyy}',
+        quarter: '{yyyy} թ. {q} եռամսյակ',
+        month: '{MM}/{yyyy}',
+        week: '{yyyy} թ. {W} շաբաթ',
         day: '{yyyy}年{MM}月 {E}',
-        date: '{yyyy}年{MM}月{dd}日',
-        hour: '{yyyy}年{MM}月{dd}日{HH}时',
-        minute: '{yyyy}年{MM}月{dd}日{HH}时{mm}分',
-        second: '{yyyy}年{MM}月{dd}日{HH}时{mm}分{ss}秒'
+        date: '{dd}.{MM}.{yyyy}',
+        hour: '{HH}:{mm}',
+        minute: '{HH}:{mm}',
+        second: '{dd}.{MM}.{yyyy} {HH}:{mm}:{ss}'
       },
       tSimpleFormat: {
-        year: '{yyyy}年',
-        quarter: '{q}季度',
-        month: '{M}月',
-        week: '{W}周',
+        year: '{yyyy}',
+        quarter: '{q} եռամս.',
+        month: '{M}',
+        week: '{W} շաբաթ',
         day: '{d}',
         date: '{d}',
         hour: '{HH}',
@@ -634,10 +634,10 @@ export default {
         second: '{ss}'
       },
       stepFormat: {
-        year: '{start.yyyy}~{end.yyyy}年',
-        quarter: '{start.q}~{end.q}季度',
-        month: '{start.M}~{end.M}月',
-        week: '{start.W}~{end.W}周',
+        year: '{start.yyyy}~{end.yyyy}',
+        quarter: '{start.q}~{end.q} եռամսյակ',
+        month: '{start.M}~{end.M}',
+        week: '{start.W}~{end.W} շաբաթ',
         day: '{sE}~{eE}',
         date: '{start.d}~{end.d}',
         hour: '{start.HH}~{end.HH}',
@@ -645,22 +645,22 @@ export default {
         second: '{start.ss}~{end.ss}'
       },
       dayss: {
-        w0: '日',
-        w1: '一',
-        w2: '二',
-        w3: '三',
-        w4: '四',
-        w5: '五',
-        w6: '六'
+        w0: 'Կիր',
+        w1: 'Երկ',
+        w2: 'Երք',
+        w3: 'Չրք',
+        w4: 'Հնգ',
+        w5: 'Ուրբ',
+        w6: 'Շբթ'
       },
       days: {
-        w0: '日',
-        w1: '一',
-        w2: '二',
-        w3: '三',
-        w4: '四',
-        w5: '五',
-        w6: '六'
+        w0: 'Կիր',
+        w1: 'Երկ',
+        w2: 'Երք',
+        w3: 'Չրք',
+        w4: 'Հնգ',
+        w5: 'Ուրբ',
+        w6: 'Շբթ'
       }
     },
     plugins: {
@@ -675,8 +675,8 @@ export default {
         },
         fnr: {
           title: '查找和替换',
-          titleFd: '查找',
-          titleRe: '替换',
+          titleFd: 'Գտնել',
+          titleRe: 'Փոխարինել',
           findLabel: '查找',
           replaceLabel: '替换',
           findTitle: '查找内容：',
@@ -715,21 +715,21 @@ export default {
       },
       extendPivotTable: {
         aggregation: {
-          grouping: '分组',
-          values: '值',
-          groupPlaceholder: '拖至此处进行分组',
-          valuesPlaceholder: '拖至此处进行聚合',
-          dragExistCol: '该列已存在',
-          sortHelpTip: '点击图标开始拖动'
+          grouping: 'Խմբավորում',
+          values: 'Արժեքներ',
+          groupPlaceholder: 'Քաշեք այստեղ՝ խմբավորելու համար',
+          valuesPlaceholder: 'Քաշեք այստեղ՝ ամփոփելու համար',
+          dragExistCol: 'Այս սյունակը արդեն գոյություն ունի',
+          sortHelpTip: 'Սեղմեք պատկերակը՝ քաշումը սկսելու համար'
         },
         aggFuncs: {
-          sum: '求和',
-          count: '计数',
-          avg: '平均值',
-          min: '最小值',
-          max: '最大值',
-          first: '首个值',
-          last: '末尾值'
+          sum: 'Գումար',
+          count: 'Քանակ',
+          avg: 'Միջին',
+          min: 'Նվազագույն',
+          max: 'Առավելագույն',
+          first: 'Առաջին',
+          last: 'Վերջին'
         }
       },
       filterComplexInput: {
@@ -764,7 +764,7 @@ export default {
           clearFilter: '清除筛选',
           textOption: '文本筛选',
           numberOption: '数值筛选',
-          dateOption: '日期筛选'
+          dateOption: 'Ամսաթվի ֆիլտր'
         },
         popup: {
           title: '自定义筛选的方式',
@@ -787,28 +787,28 @@ export default {
           include: '包含',
           exclude: '不包含',
           between: '介于',
-          isAfter: '在以下日期之后',
-          eqAfter: '在以下日期之后或与之相同',
-          isBefore: '在以下日期之前',
-          eqBefore: '在以下日期之前或与之相同',
-          top10: '前10项',
-          aboveAverage: '高于平均值',
-          belowAverage: '低于平均值',
-          before: '之前',
-          after: '之后',
-          tomorrow: '明天',
-          today: '今天',
-          yesterday: '昨天',
-          nextWeek: '下周',
-          thisWeek: '本周',
-          lastWeek: '上周',
-          nextMonth: '下月',
-          thisMonth: '本月',
-          lastMonth: '上月',
-          nextYear: '明年',
-          thisYear: '今年',
-          lastYear: '去年',
-          yearToDate: '本年度截止到现在',
+          isAfter: 'Հետո է',
+          eqAfter: 'Հավասար կամ հետո',
+          isBefore: 'Մինչև է',
+          eqBefore: 'Հավասար կամ մինչև',
+          top10: 'Թոփ 10',
+          aboveAverage: 'Միջինից բարձր',
+          belowAverage: 'Միջինից ցածր',
+          before: 'Մինչև',
+          after: 'Հետո',
+          tomorrow: 'Վաղը',
+          today: 'Այսօր',
+          yesterday: 'Երեկ',
+          nextWeek: 'Հաջորդ շաբաթ',
+          thisWeek: 'Այս շաբաթ',
+          lastWeek: 'Անցած շաբաթ',
+          nextMonth: 'Հաջորդ ամիս',
+          thisMonth: 'Այս ամիս',
+          lastMonth: 'Անցած ամիս',
+          nextYear: 'Հաջորդ տարի',
+          thisYear: 'Այս տարի',
+          lastYear: 'Անցած տարի',
+          yearToDate: 'Տարվա սկզբից մինչ այսօր',
           custom: '自定义筛选',
           insensitive: '不区分大小写',
           isSensitive: '区分大小写'
@@ -826,8 +826,8 @@ export default {
       },
       fnr: {
         title: '查找和替换',
-        titleFd: '查找',
-        titleRe: '替换',
+        titleFd: 'Գտնել',
+        titleRe: 'Փոխարինել',
         findLabel: '查找',
         replaceLabel: '替换',
         findTitle: '查找内容：',
@@ -861,7 +861,7 @@ export default {
       }
     },
     renderer: {
-      search: '搜索',
+      search: 'Որոնել',
       cases: {
         equal: '等于',
         unequal: '不等于',
@@ -876,9 +876,9 @@ export default {
         include: '包含',
         exclude: '不包含',
         between: '介于',
-        top10: '前10项',
-        aboveAverage: '高于平均值',
-        belowAverage: '低于平均值',
+        top10: 'Թոփ 10',
+        aboveAverage: 'Միջինից բարձր',
+        belowAverage: 'Միջինից ցածր',
         custom: '自定义筛选',
         insensitive: '不区分大小写',
         isSensitive: '区分大小写'
@@ -897,7 +897,7 @@ export default {
           clearFilter: '清除筛选',
           textOption: '文本筛选',
           numberOption: '数值筛选',
-          dateOption: '日期筛选'
+          dateOption: 'Ամսաթվի ֆիլտր'
         },
         popup: {
           title: '自定义筛选的方式',

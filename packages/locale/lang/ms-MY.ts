@@ -17,15 +17,15 @@ export default {
       groupTag: 'Mengumpulkan tajuk lajur harus menggunakan "{0}" bukannya "{1}", yang boleh menyebabkan kesilapan',
       scrollErrProp: 'Parameter ini "{0}" tidak disokong selepas menatal maya diaktifkan',
       errConflicts: 'Parameter "{0}" Konflik dengan "{1}"',
-      modelConflicts: '绑定的字段值 "{0}" 与 "{1}" 存在冲突，将会出现错误',
+      modelConflicts: 'Nilai medan terikat "{0}" bertentangan dengan "{1}", yang akan menyebabkan ralat',
       notSupportProp: '"{1}" tidak disokong apabila parameter "{0}" diaktifkan, ia harus "{2}", jika tidak, ralat akan berlaku',
-      reqSupportProp: '当使用 "{0}" 时，应该设置 "{1}"，否则可能会出现错误',
+      reqSupportProp: 'Apabila menggunakan "{0}", "{1}" mesti ditetapkan, jika tidak ralat mungkin berlaku',
       notConflictProp: 'Apabila menggunakan "{0}", "{1}" harus ditetapkan, jika tidak ada konflik fungsional',
       unableInsert: 'Tidak dapat dimasukkan ke lokasi yang ditentukan, sila periksa sama ada parameternya betul',
       useErr: 'Ralat berlaku semasa memasang modul "{0}". Perintah itu mungkin tidak betul. Modul bergantung perlu dipasang sebelum jadual',
       barUnableLink: 'Bar alat tidak dapat mengaitkan jadual',
       expandContent: 'Slot untuk garis yang diperluas mestilah "kandungan", sila periksa sama ada betul',
-      reqComp: '缺少 "{0}" 组件，请检查是否正确安装。 https://vxeui.com/#/start/useUI/useGlobal',
+      reqComp: 'Komponen "{0}" tiada. Sila semak sama ada ia dipasang dengan betul. https://vxeui.com/#/start/useUI/useGlobal',
       reqModule: 'Hilang "{0}" modul',
       reqProp: 'Parameter yang diperlukan "{0}" hilang, yang boleh menyebabkan kesilapan',
       emptyProp: 'Parameter "{0}" tidak dibenarkan kosong',
@@ -38,15 +38,15 @@ export default {
       notCommands: 'Arahan global "{0}" tidak wujud',
       notSlot: 'Slot "{0}" tidak wujud',
       noTree: '"{0}" tidak disokong dalam struktur pokok',
-      noGroup: '数据分组后不支持 "{0}"',
+      noGroup: '"{0}" tidak disokong selepas pengumpulan data',
       notProp: 'Parameter yang tidak disokong "{0}"',
-      returnErr: '参数 "{0}" 的返回值期望是 "{1}" 实际是 "{2}"',
-      notSupportReturn: '当返回值为 "{0}" 时的参数应该使用用 "{1}" 而不是 "{2}"',
+      returnErr: 'Nilai pulangan parameter "{0}" dijangka "{1}" tetapi sebenarnya "{2}"',
+      notSupportReturn: 'Apabila nilai pulangan ialah "{0}", parameter mesti menggunakan "{1}" dan bukan "{2}"',
       checkProp: 'Apabila jumlah data terlalu besar, kotak semak boleh digagalkan. Adalah disyorkan untuk menetapkan parameter "{0}" untuk meningkatkan kelajuan rendering',
       coverProp: 'Parameter "{1}" dari "{0}" ditakrifkan berulang kali, yang boleh menyebabkan ralat',
       uniField: 'Nama medan "{0}" ditakrifkan berulang kali, yang boleh menyebabkan ralat',
       repeatKey: 'Ulangi kunci utama {0} = "{1}", yang boleh menyebabkan ralat',
-      repeatProp: '参数重复 {0}="{1}"，这可能会出现错误',
+      repeatProp: 'Parameter pendua {0}="{1}", yang mungkin menyebabkan ralat',
       delFunc: 'Kaedah "{0}" ditolak, sila gunakan "{1}"',
       delProp: 'Parameter "{0}" ditolak, sila gunakan "{1}"',
       delEvent: 'Acara "{0}" ditolak, sila gunakan "{1}"',
@@ -58,11 +58,11 @@ export default {
       treeNotImp: 'Meja pokok tidak menyokong import',
       treeCrossDrag: 'Hanya seret tahap pertama',
       treeDragChild: 'Ibu bapa tidak boleh menyeret anak mereka sendiri',
-      reqPlugin: '扩展插件未安装 "{1}" https://vxeui.com/other{0}/#/{1}/start/npmInstall',
+      reqPlugin: 'Pemalam sambungan "{1}" tidak dipasang. https://vxeui.com/other{0}/#/{1}/start/npmInstall',
       errMaxRow: 'Melebihi baris data yang disokong maksimum {0} baris, ini boleh menyebabkan ralat',
-      useNew: '不建议使用 {0}，请使用 {1}',
-      errorVersion: '版本不匹配，当前版本 {0}，最低支持版本为 {1}',
-      errMaxVersion: '版本不匹配，当前版本 {0}，最高支持版本为 {1}'
+      useNew: '{0} tidak disyorkan. Sila gunakan {1}',
+      errorVersion: 'Versi tidak sepadan. Versi semasa ialah {0}, versi minimum yang disokong ialah {1}',
+      errMaxVersion: 'Versi tidak sepadan. Versi semasa ialah {0}, versi maksimum yang disokong ialah {1}'
     },
     table: {
       emptyText: 'Belum ada data',
@@ -88,12 +88,12 @@ export default {
       customCancel: 'Batalkan',
       customRestore: 'Pulihkan lalai',
       maxFixedCol: 'Bilangan lajur beku maksimum tidak dapat melebihi {0}',
-      maxGroupCol: '最大分组字段的数量不能超过 {0} 个',
+      maxGroupCol: 'Bilangan maksimum medan kumpulan tidak boleh melebihi {0}',
       dragTip: 'Bergerak: {0}',
       resizeColTip: 'Lebar: {0} piksel',
       resizeRowTip: 'Tinggi: {0} piksel',
       rowGroupContentTotal: '{0}（{1}）',
-      menuLoading: '加载中...'
+      menuLoading: 'Memuatkan...'
     },
     grid: {
       selectOneRecord: 'Sila pilih sekurang -kurangnya satu rekod!',
@@ -105,38 +105,38 @@ export default {
       operError: 'Kesalahan berlaku dan operasi gagal!'
     },
     select: {
-      clear: '清除',
-      allChecked: '全选',
-      total: '已选 {0} 项',
-      close: '关闭',
+      clear: 'Kosongkan',
+      allChecked: 'Semua',
+      total: '{0} dipilih',
+      close: 'Tutup',
       search: 'cari',
       loadingText: 'Memuatkan',
       emptyText: 'Belum ada data',
-      maxSize: '最大可选择的数量不能超过 {0} 个',
-      overSizeErr: '已超出最大可选数量 {0} 个，超出部分将被忽略！',
-      searchEmpty: '未匹配到数据！'
+      maxSize: 'Bilangan maksimum item yang boleh dipilih tidak boleh melebihi {0}',
+      overSizeErr: 'Bilangan maksimum pilihan {0} telah dilebihi. Lebihan akan diabaikan!',
+      searchEmpty: 'Tiada data sepadan!'
     },
     list: {
-      allChecked: '全选',
-      dragTip: '移动：{0}'
+      allChecked: 'Semua',
+      dragTip: 'Alih: {0}'
     },
     tree: {
-      searchEmpty: '未匹配到数据！',
-      dragTip: '移动：{0}'
+      searchEmpty: 'Tiada data sepadan!',
+      dragTip: 'Alih: {0}'
     },
     treeSelect: {
-      clearChecked: '清除',
-      allChecked: '全选',
-      allExpand: '全部展开',
-      clearExpand: '全部收起',
-      total: '已选 {0} 项',
-      filterCount: '共找到 {0} 条记录',
-      close: '关闭',
-      search: '搜索',
-      emptyText: '暂无数据'
+      clearChecked: 'Kosongkan',
+      allChecked: 'Semua',
+      allExpand: 'Kembangkan semua',
+      clearExpand: 'Runtuhkan semua',
+      total: '{0} dipilih',
+      filterCount: '{0} rekod ditemui',
+      close: 'Tutup',
+      search: 'Cari',
+      emptyText: 'Tiada data'
     },
     tableSelect: {
-      filterCount: '共找到 {0} 条记录'
+      filterCount: '{0} rekod ditemui'
     },
     pager: {
       goto: 'Pergi',
@@ -177,32 +177,32 @@ export default {
       cstmDragTarget: 'Bergerak: {0}',
       setting: {
         colSort: 'Menyusun',
-        sortHelpTip: '点击图标开始拖动',
+        sortHelpTip: 'Klik ikon untuk mula menyeret',
         colTitle: 'Title',
         colResizable: 'Width (pixels)',
         colVisible: 'Visible',
         colFixed: 'Freeze',
         colFixedMax: 'Freeze (Max {0})',
-        colAlign: '对齐方式',
-        colHeadAlign: '表头对齐方式',
-        colFootAlign: '表尾对齐方式',
+        colAlign: 'Penjajaran',
+        colHeadAlign: 'Penjajaran pengepala',
+        colFootAlign: 'Penjajaran pengaki',
         fixedLeft: 'Left',
         fixedUnset: 'None',
         fixedRight: 'Right',
         alignLeft: '居左',
         alignCenter: '居中',
         alignRight: '居右',
-        moveUp: '上移',
-        moveDn: '下移',
-        putTop: '置顶',
-        putBottom: '置尾',
-        moveUpTitle: '点击向上移动',
-        moveDnTitle: '点击向下移动',
-        putTopTitle: '点击置顶',
-        putBottomTitle: '点击置尾',
-        anLeftTitle: '左对齐',
-        anCenterTitle: '居中',
-        anRightTitle: '右对齐'
+        moveUp: 'Ke atas',
+        moveDn: 'Ke bawah',
+        putTop: 'Ke paling atas',
+        putBottom: 'Ke paling bawah',
+        moveUpTitle: 'Klik untuk alih ke atas',
+        moveDnTitle: 'Klik untuk alih ke bawah',
+        putTopTitle: 'Klik untuk alih ke paling atas',
+        putBottomTitle: 'Klik untuk alih ke paling bawah',
+        anLeftTitle: 'Jajar kiri',
+        anCenterTitle: 'Jajar tengah',
+        anRightTitle: 'Jajar kanan'
       }
     },
     import: {
@@ -247,12 +247,12 @@ export default {
       expMode: 'Pilih data',
       expCurrentColumn: 'Semua bidang',
       expColumn: 'Pilih medan',
-      widthMode: '列宽设置',
-      wModeTitle: '设置打印时列宽的渲染方式',
+      widthMode: 'Tetapan lebar lajur',
+      wModeTitle: 'Tetapkan cara lebar lajur dipaparkan semasa mencetak',
       wdModes: {
-        default: '默认',
-        auto: '自适应（根据内容自适应列宽）',
-        scale: '等比例（根据页面比例渲染列宽）'
+        default: 'Lalai',
+        auto: 'Auto (laraskan lebar lajur berdasarkan kandungan)',
+        scale: 'Skala (paparkan lebar lajur mengikut skala halaman)'
       },
       expOpts: 'Tetapan parameter',
       expOptHeader: 'Header',
@@ -267,10 +267,10 @@ export default {
       expMergeTitle: 'Sekiranya ada, sel -sel dengan struktur yang digabungkan disokong',
       expOptAllExpand: 'Kembangkan pokok',
       expAllExpandTitle: 'Sekiranya wujud, ia disokong untuk mengembangkan semua data dengan struktur hierarki',
-      expOptTreeAllExpand: '展开树',
-      expTreeAllExpandTitle: '如果存在，则自动展开所有树层级',
-      expOptRowGroupAllExpand: '展开分组',
-      expRowGroupAllExpandTitle: '如果存在，则自动展开所有分组层级',
+      expOptTreeAllExpand: 'Kembangkan pepohon',
+      expTreeAllExpandTitle: 'Jika ada, kembangkan semua peringkat pepohon secara automatik',
+      expOptRowGroupAllExpand: 'Kembangkan kumpulan',
+      expRowGroupAllExpandTitle: 'Jika ada, kembangkan semua peringkat kumpulan secara automatik',
       expOptUseStyle: 'gaya',
       expUseStyleTitle: 'Sekiranya ada, sel dengan gaya disokong',
       expOptOriginal: 'Data sumber',
@@ -311,14 +311,14 @@ export default {
       cancelFixed: 'Lajur yang tidak jelas'
     },
     iconPicker: {
-      search: '搜索',
-      emptyText: '暂无数据'
+      search: 'Cari',
+      emptyText: 'Tiada data'
     },
     datePicker: {
       yearTitle: '{0} tahun'
     },
     dateRangePicker: {
-      pleaseRange: '请选择开始日期与结束日期'
+      pleaseRange: 'Sila pilih tarikh mula dan tarikh tamat'
     },
     input: {
       date: {
@@ -348,13 +348,13 @@ export default {
         },
         weeks: {
           w: '',
-          w0: 'Ahad',
-          w1: 'pada hari Isnin',
-          w2: 'Selasa',
-          w3: 'Rabu',
-          w4: 'Khamis',
-          w5: 'Jumaat',
-          w6: 'Sabtu'
+          w0: 'Ahd',
+          w1: 'Isn',
+          w2: 'Sel',
+          w3: 'Rab',
+          w4: 'Kha',
+          w5: 'Jum',
+          w6: 'Sab'
         },
         months: {
           m0: 'Januari',
@@ -379,15 +379,15 @@ export default {
       }
     },
     calendar: {
-      yearLabel: '{0} 年',
-      monthLabel: '{0} 月'
+      yearLabel: '{0}',
+      monthLabel: '{0}'
     },
     cascader: {
-      clearChecked: '清除',
-      allChecked: '全选',
-      total: '已选 {0} 项',
-      close: '关闭',
-      search: '搜索'
+      clearChecked: 'Kosongkan',
+      allChecked: 'Semua',
+      total: '{0} dipilih',
+      close: 'Tutup',
+      search: 'Cari'
     },
     numberInput: {
       currencySymbol: '$'
@@ -418,14 +418,14 @@ export default {
       overCountErr: 'Hanya {0} fail boleh dipilih paling banyak!',
       overCountExtraErr: 'Jumlah maksimum {0} telah melebihi, dan lebihan fail {1} ​​akan diabaikan!',
       overSizeErr: 'Saiz fail maksimum tidak boleh melebihi {0}!',
-      manualUpload: '点击上传',
+      manualUpload: 'Klik untuk muat naik',
       reUpload: 'Muat naik semula',
       uploadProgress: 'Memuat naik {0}%',
       uploadErr: 'Muat naik gagal',
       uploadSuccess: 'Muat naik dengan jayanya',
       moreBtnText: 'Lebih ({0})',
-      moreImgBtnText: '图片（{0}）',
-      moreFileBtnText: '文件（{0}）',
+      moreImgBtnText: 'Imej ({0})',
+      moreFileBtnText: 'Fail ({0})',
       viewItemTitle: 'Klik untuk Lihat',
       morePopup: {
         readTitle: 'Lihat senarai',
@@ -504,7 +504,7 @@ export default {
           VxeSlider: 'slider'
         },
         row: {
-          placeholder: '控件位置'
+          placeholder: 'Kedudukan kawalan'
         }
       },
       widgetProp: {
@@ -564,7 +564,7 @@ export default {
           multiImg: 'Benarkan pelbagai gambar dimuat naik'
         },
         rules: {
-          required: '必填字段'
+          required: 'Medan wajib'
         }
       }
     },
@@ -604,29 +604,29 @@ export default {
       }
     },
     contextMenu: {
-      loadingText: '加载中...'
+      loadingText: 'Memuatkan...'
     },
     switch: {
-      onText: '打开',
-      offText: '关闭'
+      onText: 'Hidup',
+      offText: 'Mati'
     },
     gantt: {
       tFullFormat: {
-        year: '{yyyy}年',
-        quarter: '{yyyy}年第{q}季度',
-        month: '{yyyy}年{MM}月',
-        week: '{yyyy}年第{W}周',
+        year: '{yyyy}',
+        quarter: 'S{q} {yyyy}',
+        month: '{MM}/{yyyy}',
+        week: 'Minggu {W}, {yyyy}',
         day: '{yyyy}年{MM}月 {E}',
-        date: '{yyyy}年{MM}月{dd}日',
-        hour: '{yyyy}年{MM}月{dd}日{HH}时',
-        minute: '{yyyy}年{MM}月{dd}日{HH}时{mm}分',
-        second: '{yyyy}年{MM}月{dd}日{HH}时{mm}分{ss}秒'
+        date: '{dd}/{MM}/{yyyy}',
+        hour: '{HH}:{mm}',
+        minute: '{HH}:{mm}',
+        second: '{dd}/{MM}/{yyyy} {HH}:{mm}:{ss}'
       },
       tSimpleFormat: {
-        year: '{yyyy}年',
-        quarter: '{q}季度',
-        month: '{M}月',
-        week: '{W}周',
+        year: '{yyyy}',
+        quarter: 'S{q}',
+        month: '{M}',
+        week: 'Minggu {W}',
         day: '{d}',
         date: '{d}',
         hour: '{HH}',
@@ -634,10 +634,10 @@ export default {
         second: '{ss}'
       },
       stepFormat: {
-        year: '{start.yyyy}~{end.yyyy}年',
-        quarter: '{start.q}~{end.q}季度',
-        month: '{start.M}~{end.M}月',
-        week: '{start.W}~{end.W}周',
+        year: '{start.yyyy}~{end.yyyy}',
+        quarter: 'Suku {start.q}~{end.q}',
+        month: '{start.M}~{end.M}',
+        week: 'Minggu {start.W}~{end.W}',
         day: '{sE}~{eE}',
         date: '{start.d}~{end.d}',
         hour: '{start.HH}~{end.HH}',
@@ -645,22 +645,22 @@ export default {
         second: '{start.ss}~{end.ss}'
       },
       dayss: {
-        w0: '日',
-        w1: '一',
-        w2: '二',
-        w3: '三',
-        w4: '四',
-        w5: '五',
-        w6: '六'
+        w0: 'Ahd',
+        w1: 'Isn',
+        w2: 'Sel',
+        w3: 'Rab',
+        w4: 'Kha',
+        w5: 'Jum',
+        w6: 'Sab'
       },
       days: {
-        w0: '日',
-        w1: '一',
-        w2: '二',
-        w3: '三',
-        w4: '四',
-        w5: '五',
-        w6: '六'
+        w0: 'Ahd',
+        w1: 'Isn',
+        w2: 'Sel',
+        w3: 'Rab',
+        w4: 'Kha',
+        w5: 'Jum',
+        w6: 'Sab'
       }
     },
     plugins: {
@@ -675,8 +675,8 @@ export default {
         },
         fnr: {
           title: 'Cari dan ganti',
-          titleFd: '查找',
-          titleRe: '替换',
+          titleFd: 'Cari',
+          titleRe: 'Ganti',
           findLabel: 'Cari',
           replaceLabel: 'menggantikan',
           findTitle: 'Cari Kandungan:',
@@ -715,21 +715,21 @@ export default {
       },
       extendPivotTable: {
         aggregation: {
-          grouping: '分组',
-          values: '值',
-          groupPlaceholder: '拖至此处进行分组',
-          valuesPlaceholder: '拖至此处进行聚合',
-          dragExistCol: '该列已存在',
-          sortHelpTip: '点击图标开始拖动'
+          grouping: 'Pengumpulan',
+          values: 'Nilai',
+          groupPlaceholder: 'Seret ke sini untuk kumpulan',
+          valuesPlaceholder: 'Seret ke sini untuk agregat',
+          dragExistCol: 'Lajur ini sudah wujud',
+          sortHelpTip: 'Klik ikon untuk mula menyeret'
         },
         aggFuncs: {
-          sum: '求和',
-          count: '计数',
-          avg: '平均值',
-          min: '最小值',
-          max: '最大值',
-          first: '首个值',
-          last: '末尾值'
+          sum: 'Jumlah',
+          count: 'Kiraan',
+          avg: 'Purata',
+          min: 'Minimum',
+          max: 'Maksimum',
+          first: 'Pertama',
+          last: 'Terakhir'
         }
       },
       filterComplexInput: {
@@ -764,7 +764,7 @@ export default {
           clearFilter: 'Penapis jelas',
           textOption: 'Penapisan teks',
           numberOption: 'Penapisan berangka',
-          dateOption: '日期筛选'
+          dateOption: 'Penapis tarikh'
         },
         popup: {
           title: 'Kaedah penapisan tersuai',
@@ -787,28 +787,28 @@ export default {
           include: 'Termasuk',
           exclude: 'Tidak termasuk',
           between: 'Antara',
-          isAfter: '在以下日期之后',
-          eqAfter: '在以下日期之后或与之相同',
-          isBefore: '在以下日期之前',
-          eqBefore: '在以下日期之前或与之相同',
-          top10: '前10项',
-          aboveAverage: '高于平均值',
-          belowAverage: '低于平均值',
-          before: '之前',
-          after: '之后',
-          tomorrow: '明天',
-          today: '今天',
-          yesterday: '昨天',
-          nextWeek: '下周',
-          thisWeek: '本周',
-          lastWeek: '上周',
-          nextMonth: '下月',
-          thisMonth: '本月',
-          lastMonth: '上月',
-          nextYear: '明年',
-          thisYear: '今年',
-          lastYear: '去年',
-          yearToDate: '本年度截止到现在',
+          isAfter: 'Selepas',
+          eqAfter: 'Pada atau selepas',
+          isBefore: 'Sebelum',
+          eqBefore: 'Pada atau sebelum',
+          top10: '10 teratas',
+          aboveAverage: 'Di atas purata',
+          belowAverage: 'Di bawah purata',
+          before: 'Sebelum',
+          after: 'Selepas',
+          tomorrow: 'Esok',
+          today: 'Hari ini',
+          yesterday: 'Semalam',
+          nextWeek: 'Minggu depan',
+          thisWeek: 'Minggu ini',
+          lastWeek: 'Minggu lepas',
+          nextMonth: 'Bulan depan',
+          thisMonth: 'Bulan ini',
+          lastMonth: 'Bulan lepas',
+          nextYear: 'Tahun depan',
+          thisYear: 'Tahun ini',
+          lastYear: 'Tahun lepas',
+          yearToDate: 'Tahun sehingga kini',
           custom: 'Penapisan tersuai',
           insensitive: 'Kes tidak sensitif',
           isSensitive: 'kes sensitif'
@@ -826,8 +826,8 @@ export default {
       },
       fnr: {
         title: 'Cari dan ganti',
-        titleFd: '查找',
-        titleRe: '替换',
+        titleFd: 'Cari',
+        titleRe: 'Ganti',
         findLabel: 'Cari',
         replaceLabel: 'menggantikan',
         findTitle: 'Cari Kandungan:',
@@ -876,9 +876,9 @@ export default {
         include: 'Termasuk',
         exclude: 'Tidak termasuk',
         between: 'Antara',
-        top10: '前10项',
-        aboveAverage: '高于平均值',
-        belowAverage: '低于平均值',
+        top10: '10 teratas',
+        aboveAverage: 'Di atas purata',
+        belowAverage: 'Di bawah purata',
         custom: 'Penapisan tersuai',
         insensitive: 'Kes tidak sensitif',
         isSensitive: 'kes sensitif'
@@ -897,7 +897,7 @@ export default {
           clearFilter: 'Penapis jelas',
           textOption: 'Penapisan teks',
           numberOption: 'Penapisan berangka',
-          dateOption: '日期筛选'
+          dateOption: 'Penapis tarikh'
         },
         popup: {
           title: 'Kaedah penapisan tersuai',

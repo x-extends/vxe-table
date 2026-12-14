@@ -19,13 +19,13 @@ export default {
       errConflicts: '매개 변수 "{0}" "{1}"과 충돌합니다.',
       modelConflicts: '바운드 필드 값 "{0}"및 "{1}"사이에 충돌이 발생하며 오류가 발생합니다.',
       notSupportProp: '"{1}"은 "{0}"매개 변수가 활성화 될 때 지원되지 않습니다. "{2}"이어야합니다. 그렇지 않으면 오류가 발생합니다.',
-      reqSupportProp: '当使用 "{0}" 时，应该设置 "{1}"，否则可能会出现错误',
+      reqSupportProp: '"{0}"을(를) 사용할 때는 "{1}"을(를) 설정해야 합니다. 그렇지 않으면 오류가 발생할 수 있습니다',
       notConflictProp: '"{0}"을 사용하는 경우 "{1}"을 설정해야합니다. 그렇지 않으면 기능적 충돌이있을 수 있습니다.',
       unableInsert: '지정된 위치에 삽입 할 수 없으므로 매개 변수가 올바른지 확인하십시오.',
       useErr: '"{0}"모듈을 설치하는 동안 오류가 발생했습니다. 주문이 잘못 될 수 있습니다. 종속 모듈은 테이블 전에 설치해야합니다',
       barUnableLink: '툴바는 테이블을 연결할 수 없습니다',
       expandContent: '확장 라인의 슬롯은 "콘텐츠"여야합니다. 올바른지 확인하십시오.',
-      reqComp: '缺少 "{0}" 组件，请检查是否正确安装。 https://vxeui.com/#/start/useUI/useGlobal',
+      reqComp: '"{0}" 구성 요소가 없습니다. 올바르게 설치되었는지 확인하세요. https://vxeui.com/#/start/useUI/useGlobal',
       reqModule: '"{0}"모듈 누락',
       reqProp: '필요한 "{0}"매개 변수가 누락되어 오류가 발생할 수 있습니다.',
       emptyProp: '매개 변수 "{0}"은 비어 있지 않습니다',
@@ -40,13 +40,13 @@ export default {
       noTree: '"{0}"은 트리 구조에서 지원되지 않습니다',
       noGroup: '데이터 그룹화 후 "{0}"은 지원되지 않습니다',
       notProp: '지원되지 않는 매개 변수 "{0}"',
-      returnErr: '参数 "{0}" 的返回值期望是 "{1}" 实际是 "{2}"',
-      notSupportReturn: '当返回值为 "{0}" 时的参数应该使用用 "{1}" 而不是 "{2}"',
+      returnErr: '매개변수 "{0}"의 반환값은 "{1}"이어야 하지만 실제 값은 "{2}"입니다',
+      notSupportReturn: '반환값이 "{0}"인 경우 매개변수는 "{2}" 대신 "{1}"을(를) 사용해야 합니다',
       checkProp: '데이터 볼륨이 너무 커지면 확인란이 말더듬 될 수 있습니다. 렌더링 속도를 향상시키기 위해 매개 변수 "{0}"를 설정하는 것이 좋습니다.',
       coverProp: '"{0}"의 매개 변수 "{1}"이 반복적으로 정의되어 오류가 발생할 수 있습니다.',
       uniField: '필드 이름 "{0}"은 반복적으로 정의되어 오류가 발생할 수 있습니다.',
       repeatKey: '기본 키 {0} = "{1}"을 반복하여 오류가 발생할 수 있습니다.',
-      repeatProp: '参数重复 {0}="{1}"，这可能会出现错误',
+      repeatProp: '매개변수 {0}="{1}"이(가) 중복되었습니다. 오류가 발생할 수 있습니다',
       delFunc: '메소드 "{0}"는 더 이상 사용되지 않습니다. "{1}"을 사용하십시오.',
       delProp: '매개 변수 "{0}"은 더 이상 사용되지 않습니다. "{1}"을 사용하십시오.',
       delEvent: '이벤트 "{0}"는 더 이상 사용되지 않습니다. "{1}"을 사용하십시오.',
@@ -58,11 +58,11 @@ export default {
       treeNotImp: '트리 테이블은 가져 오기를 지원하지 않습니다',
       treeCrossDrag: '첫 번째 레벨 만 드래그하십시오',
       treeDragChild: '부모는 자신의 자녀에게 끌 수 없습니다',
-      reqPlugin: '扩展插件未安装 "{1}" https://vxeui.com/other{0}/#/{1}/start/npmInstall',
+      reqPlugin: '확장 플러그인 "{1}"이(가) 설치되지 않았습니다. https://vxeui.com/other{0}/#/{1}/start/npmInstall',
       errMaxRow: '최대 지원되는 데이터 볼륨 {0} 행을 초과하면 오류가 발생할 수 있습니다.',
       useNew: '{0} 권장되지 않습니다. {1}을 사용하십시오.',
-      errorVersion: '版本不匹配，当前版本 {0}，最低支持版本为 {1}',
-      errMaxVersion: '版本不匹配，当前版本 {0}，最高支持版本为 {1}'
+      errorVersion: '버전이 일치하지 않습니다. 현재 버전 {0}, 최소 지원 버전은 {1}입니다',
+      errMaxVersion: '버전이 일치하지 않습니다. 현재 버전 {0}, 최대 지원 버전은 {1}입니다'
     },
     table: {
       emptyText: '아직 데이터가 없습니다',
@@ -93,7 +93,7 @@ export default {
       resizeColTip: '너비 : {0} 픽셀',
       resizeRowTip: '높음 : {0} 픽셀',
       rowGroupContentTotal: '{0}（{1}）',
-      menuLoading: '加载中...'
+      menuLoading: '로딩 중...'
     },
     grid: {
       selectOneRecord: '하나 이상의 레코드를 선택하십시오!',
@@ -107,8 +107,8 @@ export default {
     select: {
       clear: '분명한',
       allChecked: '모두를 선택하십시오',
-      total: '已选 {0} 项',
-      close: '关闭',
+      total: '{0}개 선택됨',
+      close: '닫기',
       search: '찾다',
       loadingText: '로딩',
       emptyText: '아직 데이터가 없습니다',
@@ -117,26 +117,26 @@ export default {
       searchEmpty: '데이터가 일치하지 않습니다!'
     },
     list: {
-      allChecked: '全选',
-      dragTip: '移动：{0}'
+      allChecked: '전체',
+      dragTip: '이동: {0}'
     },
     tree: {
       searchEmpty: '데이터가 일치하지 않습니다!',
-      dragTip: '移动：{0}'
+      dragTip: '이동: {0}'
     },
     treeSelect: {
       clearChecked: '분명한',
       allChecked: '모두를 선택하십시오',
       allExpand: '모든 것을 확장하십시오',
       clearExpand: '모두 닫으십시오',
-      total: '已选 {0} 项',
-      filterCount: '共找到 {0} 条记录',
-      close: '关闭',
+      total: '{0}개 선택됨',
+      filterCount: '{0}개의 레코드를 찾았습니다',
+      close: '닫기',
       search: '찾다',
       emptyText: '아직 데이터가 없습니다'
     },
     tableSelect: {
-      filterCount: '共找到 {0} 条记录'
+      filterCount: '{0}개의 레코드를 찾았습니다'
     },
     pager: {
       goto: '가다',
@@ -177,32 +177,32 @@ export default {
       cstmDragTarget: '움직임 : {0}',
       setting: {
         colSort: '종류',
-        sortHelpTip: '点击图标开始拖动',
+        sortHelpTip: '아이콘을 클릭하여 드래그를 시작하세요',
         colTitle: 'Title',
         colResizable: 'Width (pixels)',
         colVisible: 'Visible',
         colFixed: 'Freeze',
         colFixedMax: 'Freeze (Max {0})',
-        colAlign: '对齐方式',
-        colHeadAlign: '表头对齐方式',
-        colFootAlign: '表尾对齐方式',
+        colAlign: '정렬',
+        colHeadAlign: '헤더 정렬',
+        colFootAlign: '바닥글 정렬',
         fixedLeft: 'Left',
         fixedUnset: 'None',
         fixedRight: 'Right',
         alignLeft: '居左',
         alignCenter: '居中',
         alignRight: '居右',
-        moveUp: '上移',
-        moveDn: '下移',
-        putTop: '置顶',
-        putBottom: '置尾',
-        moveUpTitle: '点击向上移动',
-        moveDnTitle: '点击向下移动',
-        putTopTitle: '点击置顶',
-        putBottomTitle: '点击置尾',
-        anLeftTitle: '左对齐',
-        anCenterTitle: '居中',
-        anRightTitle: '右对齐'
+        moveUp: '위로 이동',
+        moveDn: '아래로 이동',
+        putTop: '맨 위로',
+        putBottom: '맨 아래로',
+        moveUpTitle: '클릭하여 위로 이동',
+        moveDnTitle: '클릭하여 아래로 이동',
+        putTopTitle: '클릭하여 맨 위로 이동',
+        putBottomTitle: '클릭하여 맨 아래로 이동',
+        anLeftTitle: '왼쪽 정렬',
+        anCenterTitle: '가운데 정렬',
+        anRightTitle: '오른쪽 정렬'
       }
     },
     import: {
@@ -247,12 +247,12 @@ export default {
       expMode: '데이터를 선택하십시오',
       expCurrentColumn: '모든 필드',
       expColumn: '필드를 선택하십시오',
-      widthMode: '列宽设置',
-      wModeTitle: '设置打印时列宽的渲染方式',
+      widthMode: '열 너비 설정',
+      wModeTitle: '인쇄 시 열 너비 렌더링 방식을 설정합니다',
       wdModes: {
-        default: '默认',
-        auto: '自适应（根据内容自适应列宽）',
-        scale: '等比例（根据页面比例渲染列宽）'
+        default: '기본값',
+        auto: '자동 (내용에 따라 열 너비 조정)',
+        scale: '배율 (페이지 배율에 따라 열 너비 렌더링)'
       },
       expOpts: '매개 변수 설정',
       expOptHeader: '헤더',
@@ -267,10 +267,10 @@ export default {
       expMergeTitle: '존재하는 경우, 병합 된 구조를 갖는 세포가지지된다',
       expOptAllExpand: '나무를 확장하십시오',
       expAllExpandTitle: '존재하는 경우 계층 구조로 모든 데이터를 확장하도록 지원됩니다.',
-      expOptTreeAllExpand: '展开树',
-      expTreeAllExpandTitle: '如果存在，则自动展开所有树层级',
-      expOptRowGroupAllExpand: '展开分组',
-      expRowGroupAllExpandTitle: '如果存在，则自动展开所有分组层级',
+      expOptTreeAllExpand: '트리 펼치기',
+      expTreeAllExpandTitle: '설정하면 모든 트리 수준을 자동으로 펼칩니다',
+      expOptRowGroupAllExpand: '그룹 펼치기',
+      expRowGroupAllExpandTitle: '설정하면 모든 그룹 수준을 자동으로 펼칩니다',
       expOptUseStyle: '스타일',
       expUseStyleTitle: '존재하는 경우 스타일이있는 셀이 지원됩니다',
       expOptOriginal: '소스 데이터',
@@ -311,8 +311,8 @@ export default {
       cancelFixed: '열매 열이 없습니다'
     },
     iconPicker: {
-      search: '搜索',
-      emptyText: '暂无数据'
+      search: '검색',
+      emptyText: '데이터 없음'
     },
     datePicker: {
       yearTitle: '{0} 년'
@@ -348,13 +348,13 @@ export default {
         },
         weeks: {
           w: '',
-          w0: '일요일',
-          w1: '월요일',
-          w2: '화요일',
-          w3: '수요일',
-          w4: '목요일',
-          w5: '금요일',
-          w6: '토요일'
+          w0: '일',
+          w1: '월',
+          w2: '화',
+          w3: '수',
+          w4: '목',
+          w5: '금',
+          w6: '토'
         },
         months: {
           m0: '1월',
@@ -379,15 +379,15 @@ export default {
       }
     },
     calendar: {
-      yearLabel: '{0} 年',
-      monthLabel: '{0} 月'
+      yearLabel: '{0}년',
+      monthLabel: '{0}월'
     },
     cascader: {
-      clearChecked: '清除',
-      allChecked: '全选',
-      total: '已选 {0} 项',
-      close: '关闭',
-      search: '搜索'
+      clearChecked: '지우기',
+      allChecked: '전체',
+      total: '{0}개 선택됨',
+      close: '닫기',
+      search: '검색'
     },
     numberInput: {
       currencySymbol: '$'
@@ -424,8 +424,8 @@ export default {
       uploadErr: '업로드 실패',
       uploadSuccess: '성공적으로 업로드하십시오',
       moreBtnText: 'more ({0})',
-      moreImgBtnText: '图片（{0}）',
-      moreFileBtnText: '文件（{0}）',
+      moreImgBtnText: '이미지 ({0})',
+      moreFileBtnText: '파일 ({0})',
       viewItemTitle: '보려면 클릭하십시오',
       morePopup: {
         readTitle: '목록을보십시오',
@@ -504,7 +504,7 @@ export default {
           VxeSlider: '슬라이더'
         },
         row: {
-          placeholder: '控件位置'
+          placeholder: '컨트롤 위치'
         }
       },
       widgetProp: {
@@ -564,7 +564,7 @@ export default {
           multiImg: '여러 사진을 업로드 할 수 있습니다'
         },
         rules: {
-          required: '必填字段'
+          required: '필수 항목'
         }
       }
     },
@@ -604,29 +604,29 @@ export default {
       }
     },
     contextMenu: {
-      loadingText: '加载中...'
+      loadingText: '로딩 중...'
     },
     switch: {
-      onText: '打开',
-      offText: '关闭'
+      onText: '켜짐',
+      offText: '꺼짐'
     },
     gantt: {
       tFullFormat: {
-        year: '{yyyy}年',
-        quarter: '{yyyy}年第{q}季度',
-        month: '{yyyy}年{MM}月',
-        week: '{yyyy}年第{W}周',
+        year: '{yyyy}년',
+        quarter: '{yyyy}년 {q}분기',
+        month: '{yyyy}년 {MM}월',
+        week: '{yyyy}년 {W}주',
         day: '{yyyy}年{MM}月 {E}',
-        date: '{yyyy}年{MM}月{dd}日',
-        hour: '{yyyy}年{MM}月{dd}日{HH}时',
-        minute: '{yyyy}年{MM}月{dd}日{HH}时{mm}分',
-        second: '{yyyy}年{MM}月{dd}日{HH}时{mm}分{ss}秒'
+        date: '{yyyy}년 {MM}월 {dd}일',
+        hour: '{HH}:{mm}',
+        minute: '{HH}:{mm}',
+        second: '{yyyy}년 {MM}월 {dd}일 {HH}:{mm}:{ss}'
       },
       tSimpleFormat: {
-        year: '{yyyy}年',
-        quarter: '{q}季度',
-        month: '{M}月',
-        week: '{W}周',
+        year: '{yyyy}년',
+        quarter: '{q}분기',
+        month: '{M}월',
+        week: '{W}주',
         day: '{d}',
         date: '{d}',
         hour: '{HH}',
@@ -634,10 +634,10 @@ export default {
         second: '{ss}'
       },
       stepFormat: {
-        year: '{start.yyyy}~{end.yyyy}年',
-        quarter: '{start.q}~{end.q}季度',
-        month: '{start.M}~{end.M}月',
-        week: '{start.W}~{end.W}周',
+        year: '{start.yyyy}~{end.yyyy}년',
+        quarter: '{start.q}~{end.q}분기',
+        month: '{start.M}~{end.M}월',
+        week: '{start.W}~{end.W}주',
         day: '{sE}~{eE}',
         date: '{start.d}~{end.d}',
         hour: '{start.HH}~{end.HH}',
@@ -645,22 +645,22 @@ export default {
         second: '{start.ss}~{end.ss}'
       },
       dayss: {
-        w0: '日',
-        w1: '一',
-        w2: '二',
-        w3: '三',
-        w4: '四',
-        w5: '五',
-        w6: '六'
+        w0: '일',
+        w1: '월',
+        w2: '화',
+        w3: '수',
+        w4: '목',
+        w5: '금',
+        w6: '토'
       },
       days: {
-        w0: '日',
-        w1: '一',
-        w2: '二',
-        w3: '三',
-        w4: '四',
-        w5: '五',
-        w6: '六'
+        w0: '일',
+        w1: '월',
+        w2: '화',
+        w3: '수',
+        w4: '목',
+        w5: '금',
+        w6: '토'
       }
     },
     plugins: {
@@ -675,8 +675,8 @@ export default {
         },
         fnr: {
           title: '찾아 교체하십시오',
-          titleFd: '查找',
-          titleRe: '替换',
+          titleFd: '찾기',
+          titleRe: '바꾸기',
           findLabel: '찾다',
           replaceLabel: '바꾸다',
           findTitle: '내용 찾기 :',
@@ -720,7 +720,7 @@ export default {
           groupPlaceholder: '여기로 끌어 그룹화하십시오',
           valuesPlaceholder: '집계를 위해 여기를 끌어냅니다',
           dragExistCol: '이 열은 이미 존재합니다',
-          sortHelpTip: '点击图标开始拖动'
+          sortHelpTip: '아이콘을 클릭하여 드래그를 시작하세요'
         },
         aggFuncs: {
           sum: '합계를 요청하십시오',
@@ -764,7 +764,7 @@ export default {
           clearFilter: '클리어 필터',
           textOption: '텍스트 필터링',
           numberOption: '수치 필터링',
-          dateOption: '日期筛选'
+          dateOption: '날짜 필터'
         },
         popup: {
           title: '사용자 정의 필터링 방법',
@@ -787,28 +787,28 @@ export default {
           include: '포함하다',
           exclude: '포함되지 않습니다',
           between: '사이',
-          isAfter: '在以下日期之后',
-          eqAfter: '在以下日期之后或与之相同',
-          isBefore: '在以下日期之前',
-          eqBefore: '在以下日期之前或与之相同',
-          top10: '前10项',
-          aboveAverage: '高于平均值',
-          belowAverage: '低于平均值',
-          before: '之前',
-          after: '之后',
-          tomorrow: '明天',
-          today: '今天',
-          yesterday: '昨天',
-          nextWeek: '下周',
-          thisWeek: '本周',
-          lastWeek: '上周',
-          nextMonth: '下月',
-          thisMonth: '本月',
-          lastMonth: '上月',
-          nextYear: '明年',
-          thisYear: '今年',
-          lastYear: '去年',
-          yearToDate: '本年度截止到现在',
+          isAfter: '이후',
+          eqAfter: '같거나 이후',
+          isBefore: '이전',
+          eqBefore: '같거나 이전',
+          top10: '상위 10',
+          aboveAverage: '평균 초과',
+          belowAverage: '평균 미만',
+          before: '이전',
+          after: '이후',
+          tomorrow: '내일',
+          today: '오늘',
+          yesterday: '어제',
+          nextWeek: '다음 주',
+          thisWeek: '이번 주',
+          lastWeek: '지난 주',
+          nextMonth: '다음 달',
+          thisMonth: '이번 달',
+          lastMonth: '지난 달',
+          nextYear: '내년',
+          thisYear: '올해',
+          lastYear: '작년',
+          yearToDate: '올해 누계',
           custom: '사용자 정의 필터링',
           insensitive: '케이스 둔감',
           isSensitive: '사례에 민감합니다'
@@ -826,8 +826,8 @@ export default {
       },
       fnr: {
         title: '찾아 교체하십시오',
-        titleFd: '查找',
-        titleRe: '替换',
+        titleFd: '찾기',
+        titleRe: '바꾸기',
         findLabel: '찾다',
         replaceLabel: '바꾸다',
         findTitle: '내용 찾기 :',
@@ -876,9 +876,9 @@ export default {
         include: '포함하다',
         exclude: '포함되지 않습니다',
         between: '사이',
-        top10: '前10项',
-        aboveAverage: '高于平均值',
-        belowAverage: '低于平均值',
+        top10: '상위 10',
+        aboveAverage: '평균 초과',
+        belowAverage: '평균 미만',
         custom: '사용자 정의 필터링',
         insensitive: '케이스 둔감',
         isSensitive: '사례에 민감합니다'
@@ -897,7 +897,7 @@ export default {
           clearFilter: '클리어 필터',
           textOption: '텍스트 필터링',
           numberOption: '수치 필터링',
-          dateOption: '日期筛选'
+          dateOption: '날짜 필터'
         },
         popup: {
           title: '사용자 정의 필터링 방법',

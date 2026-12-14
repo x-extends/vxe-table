@@ -62,7 +62,7 @@ export default {
       errMaxRow: 'Melebihi jumlah data maksimum yang didukung {0} baris, ini dapat menyebabkan kesalahan',
       useNew: 'Tidak disarankan menggunakan {0}, gunakan {1}',
       errorVersion: 'Versi tidak cocok, versi saat ini {0}, versi minimum yang didukung adalah {1}',
-      errMaxVersion: '版本不匹配，当前版本 {0}，最高支持版本为 {1}'
+      errMaxVersion: 'Versi tidak cocok, versi saat ini {0}, versi maksimum yang didukung adalah {1}'
     },
     table: {
       emptyText: 'Tidak ada data',
@@ -348,13 +348,13 @@ export default {
         },
         weeks: {
           w: '',
-          w0: 'Minggu',
-          w1: 'Senin',
-          w2: 'Selasa',
-          w3: 'Rabu',
-          w4: 'Kamis',
-          w5: 'Jumat',
-          w6: 'Sabtu'
+          w0: 'Min',
+          w1: 'Sen',
+          w2: 'Sel',
+          w3: 'Rab',
+          w4: 'Kam',
+          w5: 'Jum',
+          w6: 'Sab'
         },
         months: {
           m0: 'Januari',

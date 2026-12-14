@@ -17,15 +17,15 @@ export default {
       groupTag: 'Gruppering av kolonneoverskrifter bør bruke "{0}" i stedet for "{1}", som kan forårsake feil',
       scrollErrProp: 'Denne parameteren "{0}" støttes ikke etter at virtuell rulling er aktivert',
       errConflicts: 'Parameter "{0}" Konflikter med "{1}"',
-      modelConflicts: '绑定的字段值 "{0}" 与 "{1}" 存在冲突，将会出现错误',
+      modelConflicts: 'Den bundne feltverdien "{0}" konflikter med "{1}", noe som vil forårsake feil',
       notSupportProp: '"{1}" støttes ikke når parameteren "{0}" er aktivert, den skal være "{2}", ellers vil det oppstå en feil',
-      reqSupportProp: '当使用 "{0}" 时，应该设置 "{1}"，否则可能会出现错误',
+      reqSupportProp: 'Når "{0}" brukes, må "{1}" angis, ellers kan det oppstå feil',
       notConflictProp: 'Når du bruker "{0}", "{1}" skal settes, ellers kan det være funksjonelle konflikter',
       unableInsert: 'Kan ikke settes inn på det spesifiserte stedet, vennligst sjekk om parametrene er riktige',
       useErr: 'En feil oppstod mens du installerte "{0}" -modulen. Bestillingen kan være feil. Den avhengige modulen må installeres før tabellen',
       barUnableLink: 'Verktøylinjen kan ikke knytte bord',
       expandContent: 'Sporet for den utvidede linjen skal være "innhold", sjekk om det er riktig',
-      reqComp: '缺少 "{0}" 组件，请检查是否正确安装。 https://vxeui.com/#/start/useUI/useGlobal',
+      reqComp: 'Mangler "{0}"-komponenten. Kontroller at den er riktig installert. https://vxeui.com/#/start/useUI/useGlobal',
       reqModule: 'Mangler "{0}" -modul',
       reqProp: 'Den nødvendige "{0}" -parameteren mangler, noe som kan forårsake en feil',
       emptyProp: 'Parameter "{0}" har ikke lov til å være tom',
@@ -38,15 +38,15 @@ export default {
       notCommands: 'Det globale direktivet "{0}" eksisterer ikke',
       notSlot: 'Slot "{0}" eksisterer ikke',
       noTree: '"{0}" støttes ikke i trestrukturen',
-      noGroup: '数据分组后不支持 "{0}"',
+      noGroup: '"{0}" støttes ikke etter datagruppering',
       notProp: 'Ikke støttet parameter "{0}"',
-      returnErr: '参数 "{0}" 的返回值期望是 "{1}" 实际是 "{2}"',
-      notSupportReturn: '当返回值为 "{0}" 时的参数应该使用用 "{1}" 而不是 "{2}"',
+      returnErr: 'Returverdien for parameteren "{0}" forventes å være "{1}", men er faktisk "{2}"',
+      notSupportReturn: 'Når returverdien er "{0}", skal parameteren bruke "{1}" i stedet for "{2}"',
       checkProp: 'Når datavolumet er for stort, kan avmerkingsboksen være stammet. Det anbefales å angi parameteren "{0}" for å forbedre gjengivelseshastigheten',
       coverProp: 'Parameteren "{1}" av "{0}" er gjentatte ganger definert, noe som kan forårsake en feil',
       uniField: 'Feltnavnet "{0}" er gjentatte ganger definert, noe som kan forårsake en feil',
       repeatKey: 'Gjenta den primære tasten {0} = "{1}", som kan forårsake en feil',
-      repeatProp: '参数重复 {0}="{1}"，这可能会出现错误',
+      repeatProp: 'Duplisert parameter {0}="{1}", som kan forårsake feil',
       delFunc: 'Metode "{0}" er utdatert, bruk "{1}"',
       delProp: 'Parameter "{0}" er utdatert, bruk "{1}"',
       delEvent: 'Hendelse "{0}" er utdatert, bruk "{1}"',
@@ -58,11 +58,11 @@ export default {
       treeNotImp: 'Treetabeller støtter ikke import',
       treeCrossDrag: 'Bare dra det første nivået',
       treeDragChild: 'Foreldre kan ikke dra til sine egne barn',
-      reqPlugin: '扩展插件未安装 "{1}" https://vxeui.com/other{0}/#/{1}/start/npmInstall',
+      reqPlugin: 'Utvidelsespluginen "{1}" er ikke installert. https://vxeui.com/other{0}/#/{1}/start/npmInstall',
       errMaxRow: 'Overskridende det maksimale støttede datavolumet {0} Rader, dette kan føre til en feil',
-      useNew: '不建议使用 {0}，请使用 {1}',
-      errorVersion: '版本不匹配，当前版本 {0}，最低支持版本为 {1}',
-      errMaxVersion: '版本不匹配，当前版本 {0}，最高支持版本为 {1}'
+      useNew: '{0} anbefales ikke. Bruk {1}',
+      errorVersion: 'Versjonskonflikt. Gjeldende versjon er {0}, minimum støttet versjon er {1}',
+      errMaxVersion: 'Versjonskonflikt. Gjeldende versjon er {0}, maksimum støttet versjon er {1}'
     },
     table: {
       emptyText: 'Ingen data ennå',
@@ -88,12 +88,12 @@ export default {
       customCancel: 'Kansellere',
       customRestore: 'Gjenopprett standard',
       maxFixedCol: 'Det maksimale antall frosne kolonner kan ikke overstige {0}',
-      maxGroupCol: '最大分组字段的数量不能超过 {0} 个',
+      maxGroupCol: 'Maksimalt antall grupperte felt kan ikke overstige {0}',
       dragTip: 'Flytt: {0}',
       resizeColTip: 'Bredde: {0} piksler',
       resizeRowTip: 'Høyde: {0} piksler',
       rowGroupContentTotal: '{0} ({1})',
-      menuLoading: '加载中...'
+      menuLoading: 'Laster...'
     },
     grid: {
       selectOneRecord: 'Velg minst en post!',
@@ -105,38 +105,38 @@ export default {
       operError: 'Det oppsto en feil og operasjonen mislyktes!'
     },
     select: {
-      clear: '清除',
-      allChecked: '全选',
-      total: '已选 {0} 项',
-      close: '关闭',
+      clear: 'Tøm',
+      allChecked: 'Alle',
+      total: '{0} valgt',
+      close: 'Lukk',
       search: 'søk',
       loadingText: 'lasting',
       emptyText: 'Ingen data ennå',
-      maxSize: '最大可选择的数量不能超过 {0} 个',
-      overSizeErr: '已超出最大可选数量 {0} 个，超出部分将被忽略！',
-      searchEmpty: '未匹配到数据！'
+      maxSize: 'Maksimalt antall valgbare elementer kan ikke overstige {0}',
+      overSizeErr: 'Maksimalt antall valg {0} er overskredet. Overskuddet vil bli ignorert!',
+      searchEmpty: 'Ingen treff!'
     },
     list: {
-      allChecked: '全选',
-      dragTip: '移动：{0}'
+      allChecked: 'Alle',
+      dragTip: 'Flytt: {0}'
     },
     tree: {
-      searchEmpty: '未匹配到数据！',
-      dragTip: '移动：{0}'
+      searchEmpty: 'Ingen treff!',
+      dragTip: 'Flytt: {0}'
     },
     treeSelect: {
-      clearChecked: '清除',
-      allChecked: '全选',
-      allExpand: '全部展开',
-      clearExpand: '全部收起',
-      total: '已选 {0} 项',
-      filterCount: '共找到 {0} 条记录',
-      close: '关闭',
-      search: '搜索',
-      emptyText: '暂无数据'
+      clearChecked: 'Tøm',
+      allChecked: 'Alle',
+      allExpand: 'Utvid alle',
+      clearExpand: 'Skjul alle',
+      total: '{0} valgt',
+      filterCount: '{0} poster funnet',
+      close: 'Lukk',
+      search: 'Søk',
+      emptyText: 'Ingen data'
     },
     tableSelect: {
-      filterCount: '共找到 {0} 条记录'
+      filterCount: '{0} poster funnet'
     },
     pager: {
       goto: 'Gå',
@@ -177,32 +177,32 @@ export default {
       cstmDragTarget: 'Flytt: {0}',
       setting: {
         colSort: 'Sortere',
-        sortHelpTip: '点击图标开始拖动',
+        sortHelpTip: 'Klikk på ikonet for å starte draing',
         colTitle: 'Title',
         colResizable: 'Width (pixels)',
         colVisible: 'Visible',
         colFixed: 'Freeze',
         colFixedMax: 'Freeze (Max {0})',
-        colAlign: '对齐方式',
-        colHeadAlign: '表头对齐方式',
-        colFootAlign: '表尾对齐方式',
+        colAlign: 'Justering',
+        colHeadAlign: 'Justering i topptekst',
+        colFootAlign: 'Justering i bunntekst',
         fixedLeft: 'Left',
         fixedUnset: 'None',
         fixedRight: 'Right',
         alignLeft: '居左',
         alignCenter: '居中',
         alignRight: '居右',
-        moveUp: '上移',
-        moveDn: '下移',
-        putTop: '置顶',
-        putBottom: '置尾',
-        moveUpTitle: '点击向上移动',
-        moveDnTitle: '点击向下移动',
-        putTopTitle: '点击置顶',
-        putBottomTitle: '点击置尾',
-        anLeftTitle: '左对齐',
-        anCenterTitle: '居中',
-        anRightTitle: '右对齐'
+        moveUp: 'Opp',
+        moveDn: 'Ned',
+        putTop: 'Til toppen',
+        putBottom: 'Til bunnen',
+        moveUpTitle: 'Klikk for å flytte opp',
+        moveDnTitle: 'Klikk for å flytte ned',
+        putTopTitle: 'Klikk for å flytte til toppen',
+        putBottomTitle: 'Klikk for å flytte til bunnen',
+        anLeftTitle: 'Venstrejuster',
+        anCenterTitle: 'Midtstill',
+        anRightTitle: 'Høyrejuster'
       }
     },
     import: {
@@ -247,12 +247,12 @@ export default {
       expMode: 'Velg data',
       expCurrentColumn: 'Alle felt',
       expColumn: 'Velg felt',
-      widthMode: '列宽设置',
-      wModeTitle: '设置打印时列宽的渲染方式',
+      widthMode: 'Kolonnebreddeinnstillinger',
+      wModeTitle: 'Angi hvordan kolonnebredder gjengis ved utskrift',
       wdModes: {
-        default: '默认',
-        auto: '自适应（根据内容自适应列宽）',
-        scale: '等比例（根据页面比例渲染列宽）'
+        default: 'Standard',
+        auto: 'Auto (juster kolonnebredder etter innhold)',
+        scale: 'Skaler (gjengi kolonnebredder etter sideskala)'
       },
       expOpts: 'Parameterinnstillinger',
       expOptHeader: 'Header',
@@ -267,10 +267,10 @@ export default {
       expMergeTitle: 'Hvis de er til stede, støttes celler med sammenslåtte strukturer',
       expOptAllExpand: 'Utvid treet',
       expAllExpandTitle: 'Hvis det eksisterer, støttes den for å utvide alle data med hierarkiske strukturer',
-      expOptTreeAllExpand: '展开树',
-      expTreeAllExpandTitle: '如果存在，则自动展开所有树层级',
-      expOptRowGroupAllExpand: '展开分组',
-      expRowGroupAllExpandTitle: '如果存在，则自动展开所有分组层级',
+      expOptTreeAllExpand: 'Utvid tre',
+      expTreeAllExpandTitle: 'Hvis til stede, utvid alle trenivåer automatisk',
+      expOptRowGroupAllExpand: 'Utvid grupper',
+      expRowGroupAllExpandTitle: 'Hvis til stede, utvid alle gruppenivåer automatisk',
       expOptUseStyle: 'stil',
       expUseStyleTitle: 'Hvis de er til stede, støttes celler med stil',
       expOptOriginal: 'Kildedata',
@@ -311,14 +311,14 @@ export default {
       cancelFixed: 'Frigjøre'
     },
     iconPicker: {
-      search: '搜索',
-      emptyText: '暂无数据'
+      search: 'Søk',
+      emptyText: 'Ingen data'
     },
     datePicker: {
       yearTitle: '{0} år'
     },
     dateRangePicker: {
-      pleaseRange: '请选择开始日期与结束日期'
+      pleaseRange: 'Velg en startdato og en sluttdato'
     },
     input: {
       date: {
@@ -348,13 +348,13 @@ export default {
         },
         weeks: {
           w: '',
-          w0: 'Sol',
+          w0: 'Søn',
           w1: 'Man',
           w2: 'Tir',
           w3: 'Ons',
-          w4: 'Thu',
+          w4: 'Tor',
           w5: 'Fre',
-          w6: 'Lørdag'
+          w6: 'Lør'
         },
         months: {
           m0: 'januar',
@@ -379,15 +379,15 @@ export default {
       }
     },
     calendar: {
-      yearLabel: '{0} 年',
-      monthLabel: '{0} 月'
+      yearLabel: '{0}',
+      monthLabel: '{0}'
     },
     cascader: {
-      clearChecked: '清除',
-      allChecked: '全选',
-      total: '已选 {0} 项',
-      close: '关闭',
-      search: '搜索'
+      clearChecked: 'Tøm',
+      allChecked: 'Alle',
+      total: '{0} valgt',
+      close: 'Lukk',
+      search: 'Søk'
     },
     numberInput: {
       currencySymbol: '$'
@@ -418,14 +418,14 @@ export default {
       overCountErr: 'Bare {0} filer kan velges på det meste!',
       overCountExtraErr: 'Det maksimale antallet {0} er overskredet, og overskuddet {1} filer vil bli ignorert!',
       overSizeErr: 'Maksimal filstørrelse kan ikke overstige {0}!',
-      manualUpload: '点击上传',
+      manualUpload: 'Klikk for å laste opp',
       reUpload: 'Last opp på nytt',
       uploadProgress: 'Last opp {0}%',
       uploadErr: 'Opplasting mislyktes',
       uploadSuccess: 'Last opp vellykket',
       moreBtnText: 'Mer ({0})',
-      moreImgBtnText: '图片（{0}）',
-      moreFileBtnText: '文件（{0}）',
+      moreImgBtnText: 'Bilder ({0})',
+      moreFileBtnText: 'Filer ({0})',
       viewItemTitle: 'Klikk for å se',
       morePopup: {
         readTitle: 'Vis liste',
@@ -504,7 +504,7 @@ export default {
           VxeSlider: 'glidebryteren'
         },
         row: {
-          placeholder: '控件位置'
+          placeholder: 'Kontrollposisjon'
         }
       },
       widgetProp: {
@@ -564,7 +564,7 @@ export default {
           multiImg: 'La flere bilder laste opp'
         },
         rules: {
-          required: '必填字段'
+          required: 'Obligatorisk felt'
         }
       }
     },
@@ -604,29 +604,29 @@ export default {
       }
     },
     contextMenu: {
-      loadingText: '加载中...'
+      loadingText: 'Laster...'
     },
     switch: {
-      onText: '打开',
-      offText: '关闭'
+      onText: 'På',
+      offText: 'Av'
     },
     gantt: {
       tFullFormat: {
-        year: '{yyyy}年',
-        quarter: '{yyyy}年第{q}季度',
-        month: '{yyyy}年{MM}月',
-        week: '{yyyy}年第{W}周',
+        year: '{yyyy}',
+        quarter: 'K{q} {yyyy}',
+        month: '{MM}/{yyyy}',
+        week: 'Uke {W}, {yyyy}',
         day: '{yyyy}年{MM}月 {E}',
-        date: '{yyyy}年{MM}月{dd}日',
-        hour: '{yyyy}年{MM}月{dd}日{HH}时',
-        minute: '{yyyy}年{MM}月{dd}日{HH}时{mm}分',
-        second: '{yyyy}年{MM}月{dd}日{HH}时{mm}分{ss}秒'
+        date: '{dd}.{MM}.{yyyy}',
+        hour: '{HH}:{mm}',
+        minute: '{HH}:{mm}',
+        second: '{dd}.{MM}.{yyyy} {HH}:{mm}:{ss}'
       },
       tSimpleFormat: {
-        year: '{yyyy}年',
-        quarter: '{q}季度',
-        month: '{M}月',
-        week: '{W}周',
+        year: '{yyyy}',
+        quarter: 'K{q}',
+        month: '{M}',
+        week: 'Uke {W}',
         day: '{d}',
         date: '{d}',
         hour: '{HH}',
@@ -634,10 +634,10 @@ export default {
         second: '{ss}'
       },
       stepFormat: {
-        year: '{start.yyyy}~{end.yyyy}年',
-        quarter: '{start.q}~{end.q}季度',
-        month: '{start.M}~{end.M}月',
-        week: '{start.W}~{end.W}周',
+        year: '{start.yyyy}~{end.yyyy}',
+        quarter: '{start.q}~{end.q}. kvartal',
+        month: '{start.M}~{end.M}',
+        week: 'Uke {start.W}~{end.W}',
         day: '{sE}~{eE}',
         date: '{start.d}~{end.d}',
         hour: '{start.HH}~{end.HH}',
@@ -645,22 +645,22 @@ export default {
         second: '{start.ss}~{end.ss}'
       },
       dayss: {
-        w0: '日',
-        w1: '一',
-        w2: '二',
-        w3: '三',
-        w4: '四',
-        w5: '五',
-        w6: '六'
+        w0: 'Søn',
+        w1: 'Man',
+        w2: 'Tir',
+        w3: 'Ons',
+        w4: 'Tor',
+        w5: 'Fre',
+        w6: 'Lør'
       },
       days: {
-        w0: '日',
-        w1: '一',
-        w2: '二',
-        w3: '三',
-        w4: '四',
-        w5: '五',
-        w6: '六'
+        w0: 'Søn',
+        w1: 'Man',
+        w2: 'Tir',
+        w3: 'Ons',
+        w4: 'Tor',
+        w5: 'Fre',
+        w6: 'Lør'
       }
     },
     plugins: {
@@ -675,8 +675,8 @@ export default {
         },
         fnr: {
           title: 'Finn og erstatt',
-          titleFd: '查找',
-          titleRe: '替换',
+          titleFd: 'Finn',
+          titleRe: 'Erstatt',
           findLabel: 'Finne',
           replaceLabel: 'erstatte',
           findTitle: 'Finn hva:',
@@ -715,21 +715,21 @@ export default {
       },
       extendPivotTable: {
         aggregation: {
-          grouping: '分组',
-          values: '值',
-          groupPlaceholder: '拖至此处进行分组',
-          valuesPlaceholder: '拖至此处进行聚合',
-          dragExistCol: '该列已存在',
-          sortHelpTip: '点击图标开始拖动'
+          grouping: 'Gruppering',
+          values: 'Verdier',
+          groupPlaceholder: 'Dra hit for å gruppere',
+          valuesPlaceholder: 'Dra hit for å aggregere',
+          dragExistCol: 'Denne kolonnen finnes allerede',
+          sortHelpTip: 'Klikk på ikonet for å starte draing'
         },
         aggFuncs: {
-          sum: '求和',
-          count: '计数',
-          avg: '平均值',
-          min: '最小值',
-          max: '最大值',
-          first: '首个值',
-          last: '末尾值'
+          sum: 'Sum',
+          count: 'Antall',
+          avg: 'Gjennomsnitt',
+          min: 'Min',
+          max: 'Maks',
+          first: 'Første',
+          last: 'Siste'
         }
       },
       filterComplexInput: {
@@ -764,7 +764,7 @@ export default {
           clearFilter: 'Klart filter',
           textOption: 'Tekstfilter',
           numberOption: 'Numerisk filter',
-          dateOption: '日期筛选'
+          dateOption: 'Datofilter'
         },
         popup: {
           title: 'Tilpassede filtreringsmetoder',
@@ -787,28 +787,28 @@ export default {
           include: 'Inkludere',
           exclude: 'Ikke inkludert',
           between: 'Mellom',
-          isAfter: '在以下日期之后',
-          eqAfter: '在以下日期之后或与之相同',
-          isBefore: '在以下日期之前',
-          eqBefore: '在以下日期之前或与之相同',
-          top10: '前10项',
-          aboveAverage: '高于平均值',
-          belowAverage: '低于平均值',
-          before: '之前',
-          after: '之后',
-          tomorrow: '明天',
-          today: '今天',
-          yesterday: '昨天',
-          nextWeek: '下周',
-          thisWeek: '本周',
-          lastWeek: '上周',
-          nextMonth: '下月',
-          thisMonth: '本月',
-          lastMonth: '上月',
-          nextYear: '明年',
-          thisYear: '今年',
-          lastYear: '去年',
-          yearToDate: '本年度截止到现在',
+          isAfter: 'Er etter',
+          eqAfter: 'Er på eller etter',
+          isBefore: 'Er før',
+          eqBefore: 'Er på eller før',
+          top10: 'Topp 10',
+          aboveAverage: 'Over gjennomsnittet',
+          belowAverage: 'Under gjennomsnittet',
+          before: 'Før',
+          after: 'Etter',
+          tomorrow: 'I morgen',
+          today: 'I dag',
+          yesterday: 'I går',
+          nextWeek: 'Neste uke',
+          thisWeek: 'Denne uken',
+          lastWeek: 'Forrige uke',
+          nextMonth: 'Neste måned',
+          thisMonth: 'Denne måneden',
+          lastMonth: 'Forrige måned',
+          nextYear: 'Neste år',
+          thisYear: 'I år',
+          lastYear: 'I fjor',
+          yearToDate: 'Hittil i år',
           custom: 'Tilpasset filter',
           insensitive: 'Sak ufølsom',
           isSensitive: 'sak følsom'
@@ -826,8 +826,8 @@ export default {
       },
       fnr: {
         title: 'Finn og erstatt',
-        titleFd: '查找',
-        titleRe: '替换',
+        titleFd: 'Finn',
+        titleRe: 'Erstatt',
         findLabel: 'Finne',
         replaceLabel: 'erstatte',
         findTitle: 'Finn innhold:',
@@ -876,9 +876,9 @@ export default {
         include: 'Inkludere',
         exclude: 'Ikke inkludert',
         between: 'Mellom',
-        top10: '前10项',
-        aboveAverage: '高于平均值',
-        belowAverage: '低于平均值',
+        top10: 'Topp 10',
+        aboveAverage: 'Over gjennomsnittet',
+        belowAverage: 'Under gjennomsnittet',
         custom: 'Tilpasset filter',
         insensitive: 'Sak ufølsom',
         isSensitive: 'sak følsom'
@@ -897,7 +897,7 @@ export default {
           clearFilter: 'Klart filter',
           textOption: 'Tekstfiltrering',
           numberOption: 'Numerisk filtrering',
-          dateOption: '日期筛选'
+          dateOption: 'Datofilter'
         },
         popup: {
           title: 'Tilpassede filtreringsmetoder',
