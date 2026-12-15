@@ -1223,32 +1223,20 @@ export default {
       const props = $xeTable
 
       const tooltipOpts = $xeTable.computeTooltipOpts
-      return Object.assign(
-        {},
-        getConfig().tooltip,
-        {
-          enterable: tooltipOpts.enterable,
-          defaultPlacement: tooltipOpts.defaultPlacement
-        },
-        getConfig().table.headerTooltipConfig,
-        props.headerTooltipConfig
-      )
+      return Object.assign({}, getConfig().tooltip, {
+        enterable: tooltipOpts.enterable,
+        defaultPlacement: tooltipOpts.defaultPlacement
+      }, getConfig().table.headerTooltipConfig, props.headerTooltipConfig)
     },
     computeFooterTooltipOpts() {
       const $xeTable = this as VxeTableConstructor & VxeTablePrivateMethods
       const props = $xeTable
 
       const tooltipOpts = $xeTable.computeTooltipOpts
-      return Object.assign(
-        {},
-        getConfig().tooltip,
-        {
-          enterable: tooltipOpts.enterable,
-          defaultPlacement: tooltipOpts.defaultPlacement
-        },
-        getConfig().table.footerTooltipConfig,
-        props.footerTooltipConfig
-      )
+      return Object.assign({}, getConfig().tooltip, {
+        enterable: tooltipOpts.enterable,
+        defaultPlacement: tooltipOpts.defaultPlacement
+      }, getConfig().table.footerTooltipConfig, props.footerTooltipConfig)
     },
     computeTableTipConfig() {
       const $xeTable = this as VxeTableConstructor & VxeTablePrivateMethods
@@ -3067,15 +3055,30 @@ export default {
         h('div', {}, [
           /**
            * 提示相关
+           * 后续可能废弃
            */
           VxeUITooltipComponent
             ? h(VxeUITooltipComponent, {
               key: 'ctp',
               ref: 'refCommTooltip',
               props: {
-                isArrow: false,
-                enterable: false,
-                useScrollbar: isVScrollbar
+                theme: tableTipConfig.theme,
+                isArrow: tableTipConfig.isArrow,
+                enterable: tableTipConfig.enterable,
+                enterDelay: tableTipConfig.enterDelay,
+                leaveDelay: tableTipConfig.leaveDelay,
+                width: tableTipConfig.width,
+                height: tableTipConfig.height,
+                minWidth: tableTipConfig.minWidth,
+                minHeight: tableTipConfig.minHeight,
+                maxWidth: tableTipConfig.maxWidth,
+                maxHeight: tableTipConfig.maxHeight,
+                placement: tableTipConfig.placement,
+                appendTo: tableTipConfig.appendTo,
+                zIndex: tableTipConfig.zIndex,
+                defaultPlacement: tableTipConfig.defaultPlacement,
+                popupClassName: tableTipConfig.popupClassName,
+                useScrollbar: tableTipConfig.useScrollbar
               }
             })
             : renderEmptyElement($xeTable),
@@ -3088,6 +3091,7 @@ export default {
               ref: 'refTooltip',
               props: {
                 theme: tableTipConfig.theme,
+                isArrow: tableTipConfig.isArrow,
                 enterable: tableTipConfig.enterable,
                 enterDelay: tableTipConfig.enterDelay,
                 leaveDelay: tableTipConfig.leaveDelay,
@@ -3101,6 +3105,8 @@ export default {
                 maxWidth: tableTipConfig.maxWidth,
                 maxHeight: tableTipConfig.maxHeight,
                 placement: tableTipConfig.placement,
+                appendTo: tableTipConfig.appendTo,
+                zIndex: tableTipConfig.zIndex,
                 defaultPlacement: tableTipConfig.defaultPlacement,
                 popupClassName: tableTipConfig.popupClassName,
                 useScrollbar: tableTipConfig.useScrollbar
@@ -3146,6 +3152,7 @@ export default {
             : renderEmptyElement($xeTable),
           /**
            * 校验提示
+           * 后续可能废弃
            */
           VxeUITooltipComponent && this.editRules && validOpts.showErrorMessage && (validOpts.message === 'default' ? !height : validOpts.message === 'tooltip')
             ? h(VxeUITooltipComponent, {
