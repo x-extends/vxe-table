@@ -477,30 +477,18 @@ export default /* define-vxe-component start */ defineVxeComponent({
 
     const computeHeaderTooltipOpts = computed(() => {
       const tooltipOpts = computeTooltipOpts.value
-      return Object.assign(
-        {},
-        getConfig().tooltip,
-        {
-          enterable: tooltipOpts.enterable,
-          defaultPlacement: tooltipOpts.defaultPlacement
-        },
-        getConfig().table.headerTooltipConfig,
-        props.headerTooltipConfig
-      )
+      return Object.assign({}, getConfig().tooltip, {
+        enterable: tooltipOpts.enterable,
+        defaultPlacement: tooltipOpts.defaultPlacement
+      }, getConfig().table.headerTooltipConfig, props.headerTooltipConfig)
     })
 
     const computeFooterTooltipOpts = computed(() => {
       const tooltipOpts = computeTooltipOpts.value
-      return Object.assign(
-        {},
-        getConfig().tooltip,
-        {
-          enterable: tooltipOpts.enterable,
-          defaultPlacement: tooltipOpts.defaultPlacement
-        },
-        getConfig().table.footerTooltipConfig,
-        props.footerTooltipConfig
-      )
+      return Object.assign({}, getConfig().tooltip, {
+        enterable: tooltipOpts.enterable,
+        defaultPlacement: tooltipOpts.defaultPlacement
+      }, getConfig().table.footerTooltipConfig, props.footerTooltipConfig)
     })
 
     const computeTableTipConfig = computed(() => {
@@ -15416,24 +15404,40 @@ export default /* define-vxe-component start */ defineVxeComponent({
           VxeUITooltipComponent
             ? h('div', {}, [
               /**
-                 * 通用提示
-                 */
+               * 通用提示
+               * 后续可能废弃
+               */
               h(VxeUITooltipComponent, {
                 key: 'ctp',
                 ref: refCommTooltip,
-                isArrow: false,
-                enterable: false,
-                useScrollbar: isVScrollbar
+                theme: tableTipConfig.theme,
+                isArrow: tableTipConfig.isArrow,
+                enterable: tableTipConfig.enterable,
+                enterDelay: tableTipConfig.enterDelay,
+                leaveDelay: tableTipConfig.leaveDelay,
+                width: tableTipConfig.width,
+                height: tableTipConfig.height,
+                minWidth: tableTipConfig.minWidth,
+                minHeight: tableTipConfig.minHeight,
+                maxWidth: tableTipConfig.maxWidth,
+                maxHeight: tableTipConfig.maxHeight,
+                placement: tableTipConfig.placement,
+                appendTo: tableTipConfig.appendTo,
+                zIndex: tableTipConfig.zIndex,
+                defaultPlacement: tableTipConfig.defaultPlacement,
+                popupClassName: tableTipConfig.popupClassName,
+                useScrollbar: tableTipConfig.useScrollbar
               }),
               /**
-                 * 工具提示
-                 */
+               * 工具提示
+               */
               h(
                 VxeUITooltipComponent,
                 {
                   key: 'btp',
                   ref: refTooltip,
                   theme: tableTipConfig.theme,
+                  isArrow: tableTipConfig.isArrow,
                   enterable: tableTipConfig.enterable,
                   enterDelay: tableTipConfig.enterDelay,
                   leaveDelay: tableTipConfig.leaveDelay,
@@ -15447,6 +15451,8 @@ export default /* define-vxe-component start */ defineVxeComponent({
                   maxWidth: tableTipConfig.maxWidth,
                   maxHeight: tableTipConfig.maxHeight,
                   placement: tableTipConfig.placement,
+                  appendTo: tableTipConfig.appendTo,
+                  zIndex: tableTipConfig.zIndex,
                   defaultPlacement: tableTipConfig.defaultPlacement,
                   popupClassName: tableTipConfig.popupClassName,
                   useScrollbar: tableTipConfig.useScrollbar
@@ -15490,8 +15496,9 @@ export default /* define-vxe-component start */ defineVxeComponent({
                   : {}
               ),
               /**
-                 * 校验提示
-                 */
+               * 校验提示
+               * 后续可能废弃
+               */
               props.editRules && validOpts.showErrorMessage && (validOpts.message === 'default' ? !height : validOpts.message === 'tooltip')
                 ? h(VxeUITooltipComponent, {
                   key: 'vtp',
