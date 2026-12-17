@@ -45,7 +45,7 @@ export function moveColAnimateToLr(elemList: NodeListOf<HTMLElement> | HTMLDivEl
 export function clearColAnimate(elem: HTMLElement | undefined, clss: string[]) {
   setTimeout(() => {
     if (elem) {
-      XEUtils.arrayEach(elem.querySelectorAll(clss.map((cls) => `${cls}.${rowMoveCls}`).join(',')), (elem) => removeClass(elem, colMoveClass))
+      XEUtils.arrayEach(elem.querySelectorAll(clss.map((cls) => `${cls}.${colMoveClass}`).join(',')), (elem) => removeClass(elem, colMoveClass))
     }
   }, 500)
 }

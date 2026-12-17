@@ -590,6 +590,7 @@ hooks.add('tableValidatorModule', {
                 }
               })
               .catch(({ rule }: any) => {
+                debugger
                 // 如果校验不通过与触发方式一致，则聚焦提示错误，否则跳过并不作任何处理
                 if (!rule.trigger || type === rule.trigger) {
                   const rest = { rule, row, column, cell }

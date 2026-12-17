@@ -13,7 +13,7 @@ const { errLog } = createComponentLog('table')
 
 const { getI18n, getIcon, permission, renderEmptyElement } = VxeUI
 
-export function createInternalData(): TableCustomPanelInternalData {
+function createInternalData(): TableCustomPanelInternalData {
   return {
     // teleportTo: undefined,
     // prevDragCol: undefined,
@@ -1996,6 +1996,10 @@ export default /* define-vxe-component start */ defineVxeComponent({
     }
 
     onUnmounted(() => {
+      const { customDragTime } = customPanelInternalData
+      if (customDragTime) {
+        clearTimeout(customDragTime)
+      }
       customPanelInternalData = createInternalData()
     })
 

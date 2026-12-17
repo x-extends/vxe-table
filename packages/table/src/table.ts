@@ -3235,14 +3235,16 @@ export default /* define-vxe-component start */ defineVxeComponent({
      * 如果存在规则，则校验
      */
     const handleChangeCell = (evnt: Event, params: any) => {
-      checkValidate('blur')
-        .catch((e: any) => e)
-        .then(() => {
-          $xeTable
-            .handleEdit(params, evnt)
-            .then(() => checkValidate('change'))
-            .catch((e: any) => e)
-        })
+      //   checkValidate('blur')
+      //     .catch((e) => e)
+      //     .then(() => {
+      //       $xeTable.handleEdit(params, evnt)
+      //         .then(() => checkValidate('change'))
+      //         .catch((e) => e)
+      //     })
+      $xeTable.handleEdit(params, evnt)
+        .then(() => checkValidate('change'))
+        .catch((e) => e)
     }
 
     const handleDefaultSort = () => {
@@ -5189,7 +5191,11 @@ export default /* define-vxe-component start */ defineVxeComponent({
 
     const checkLastSyncScroll = (isRollX: boolean, isRollY: boolean) => {
       const { lcsTimeout } = internalData
+      const tableEl = refElem.value
       reactData.lazScrollLoading = true
+      if (tableEl) {
+        addClass(tableEl, 'is--scrolling')
+      }
       if (lcsTimeout) {
         clearTimeout(lcsTimeout)
       }
@@ -5200,9 +5206,17 @@ export default /* define-vxe-component start */ defineVxeComponent({
               updateRowExpandStyle()
               // 保留原有的补偿同步，仅跳过补偿轮里重复的全量行高测量
               if (!internalData.lcsTimeout) {
-                handleSyncScroll(isRollX, isRollY, true)
+                handleSyncScroll(isRollX, isRollY, true).then(() => {
+                  if (tableEl) {
+                    removeClass(tableEl, 'is--scrolling')
+                  }
+                })
               }
             })
+          } else {
+            if (!internalData.lcsTimeout && tableEl) {
+              removeClass(tableEl, 'is--scrolling')
+            }
           }
         })
       }, 240)
@@ -5352,14 +5366,25 @@ export default /* define-vxe-component start */ defineVxeComponent({
         const rowExpandEl = refRowExpandElem.value
         const bodyScrollElem = getRefElem(elemStore['main-body-scroll'])
         if (rowExpandEl && bodyScrollElem) {
-          let isUpdateHeight = false
+          const trElemMap = new Map<string, HTMLElement>()
+          XEUtils.arrayEach(bodyScrollElem.querySelectorAll('.vxe-body--row[rowid]'), (trEl) => {
+            trElemMap.set(trEl.getAttribute('rowid') || '', trEl as HTMLElement)
+          })
+
+          // 读
+          const layoutList: Array<{
+            expandEl: HTMLDivElement
+            rowRest: any
+            offsetTop: number
+            expandHeight: number
+          }> = []
           XEUtils.arrayEach(rowExpandEl.children, (reEl) => {
             const expandEl = reEl as HTMLDivElement
             const rowid = expandEl.getAttribute('rowid') || ''
             const rowRest = fullAllDataRowIdData[rowid]
             if (rowRest) {
               const expandHeight = expandEl.offsetHeight
-              const trEl = bodyScrollElem.querySelector(`.vxe-body--row[rowid="${rowid}"]`) as HTMLTableCellElement
+              const trEl = trElemMap.get(rowid)
               let offsetTop = 0
               if (scrollYLoad) {
                 if (isScrollYBig && trEl) {
@@ -5375,16 +5400,20 @@ export default /* define-vxe-component start */ defineVxeComponent({
               if (isScrollYBig) {
                 offsetTop += scrollYTop
               }
-              expandEl.style.top = toCssUnit(offsetTop)
-
-              if (!isUpdateHeight) {
-                if (rowRest.expandHeight !== expandHeight) {
-                  isUpdateHeight = true
-                }
-              }
-              rowRest.expandHeight = expandHeight
+              layoutList.push({ expandEl, rowRest, offsetTop, expandHeight })
             }
           })
+
+          // 写
+          let isUpdateHeight = false
+          layoutList.forEach(({ expandEl, rowRest, offsetTop, expandHeight }) => {
+            expandEl.style.top = toCssUnit(offsetTop)
+            if (rowRest.expandHeight !== expandHeight) {
+              isUpdateHeight = true
+            }
+            rowRest.expandHeight = expandHeight
+          })
+
           if (isUpdateHeight) {
             reactData.rowExpandHeightFlag++
             nextTick(() => {
@@ -12195,27 +12224,41 @@ export default /* define-vxe-component start */ defineVxeComponent({
           $xeTable.handleColumnSortEvent(evnt, column)
         }
       },
-      handleCellRuleUpdateStatus(type, cellParams, cellValue) {
-        const { validStore } = reactData
+      handleCellRuleUpdateStatus(type, cellParams, currValue) {
+        const { validStore, editStore } = reactData
+        const { actived } = editStore
         const { row, column } = cellParams
+        const validOpts = computeValidOpts.value
         if ($xeTable.hasCellRules) {
           if ($xeTable.hasCellRules(type, row, column)) {
+            const customVal = !XEUtils.isUndefined(currValue)
+            // 如果是 change ，值发生改变才触发校验
+            if (type === 'change') {
+              const cellValue = XEUtils.get(row, column.field)
+              if (customVal && currValue === cellValue) {
+                return nextTick()
+              }
+            }
             const cell = $xeTable.getCellElement(row, column)
             if (cell) {
-              const customVal = !XEUtils.isUndefined(cellValue)
               return $xeTable
-                .validCellRules(type, row, column, cellValue)
+                .validCellRules(type, row, column, currValue)
                 .then(() => {
                   if (customVal && validStore.visible) {
-                    setCellValue(row, column, cellValue)
+                    setCellValue(row, column, currValue)
                   }
-                  $xeTable.clearValidate(row, column)
+                  if (!actived.column || (actived.column === column && actived.row === row) || validOpts.msgMode === 'full') {
+                    $xeTable.clearValidate(row, column)
+                  }
                 })
                 .catch(({ rule }: any) => {
                   if (customVal) {
-                    setCellValue(row, column, cellValue)
+                    setCellValue(row, column, currValue)
                   }
-                  $xeTable.showValidTooltip({ rule, row, column, cell })
+                  // 校验涉及异步，如果当前激活的单元格不是校验失败的单元格，则不显示，除非是全量显示校验模式
+                  if (!actived.column || (actived.column === column && actived.row === row) || validOpts.msgMode === 'full') {
+                    $xeTable.showValidTooltip({ rule, row, column, cell })
+                  }
                 })
             }
           }
@@ -16248,10 +16291,14 @@ export default /* define-vxe-component start */ defineVxeComponent({
     })
 
     onBeforeUnmount(() => {
-      const { resizeObserver, scrollObserver, _sToTime } = internalData
-      if (_sToTime) {
-        clearTimeout(_sToTime)
-      }
+      const { resizeObserver, scrollObserver, _sToTime, rceTimeout, lxTimeout, lyTimeout, lcsTimeout, tooltipTimeout, keyCtxTimeout, treeEATime, autoHeightTimer1, autoHeightTimer2 } = internalData
+
+      const timeouts = [_sToTime, rceTimeout, lxTimeout, lyTimeout, lcsTimeout, tooltipTimeout, keyCtxTimeout, treeEATime, autoHeightTimer1, autoHeightTimer2]
+      timeouts.forEach((timer) => {
+        if (timer) {
+          clearTimeout(timer)
+        }
+      })
 
       const tableViewportEl = refTableViewportElem.value
       if (tableViewportEl) {

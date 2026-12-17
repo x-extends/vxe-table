@@ -67,14 +67,15 @@ hooks.add('tableKeyboardModule', {
           }
         }
       } else {
-        const siblingProp = isDown ? 'next' : 'previous'
+        const siblingProp = isDown ? 'nextElementSibling' : 'previousElementSibling'
         while (targetTrElem && countHeight < moveSize) {
+          const nextTrElem = targetTrElem[siblingProp] as HTMLElement
           const rowNodeRest = $xeTable.getRowNode(targetTrElem)
           if (rowNodeRest) {
             rangeRows.push(rowNodeRest.item)
             countHeight += targetTrElem.offsetHeight
-            targetTrElem = targetTrElem[`${siblingProp}ElementSibling`] as HTMLElement
           }
+          targetTrElem = nextTrElem
         }
       }
       return rangeRows

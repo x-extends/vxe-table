@@ -17,5 +17,9 @@ module.exports = {
     '@typescript-eslint/no-unused-vars': process.env.NODE_ENV === 'production' ? 'error' : 'warn',
     'space-before-function-paren': 'off',
     '@typescript-eslint/no-explicit-any': 'off'
-  }
+  },
+  ignorePatterns: [
+    // 忽略打包专用入口文件
+    '**/esm.index.ts'
+  ]
 }

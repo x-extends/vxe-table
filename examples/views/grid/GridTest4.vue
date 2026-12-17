@@ -1,14 +1,17 @@
 <template>
   <div>
-    <vxe-button status="success" @click="getDataEvent">获取筛选后数据</vxe-button>
-
+    <div>
+      <vxe-button @click="validEvent">校验变动数据</vxe-button>
+      <vxe-button @click="fullValidEvent">校验全量数据</vxe-button>
+    </div>
     <vxe-grid ref="gridRef" v-bind="gridOptions"></vxe-grid>
   </div>
 </template>
 
 <script lang="ts" setup>
 import { ref, reactive } from 'vue'
-import { VxeGridInstance, VxeGridProps } from '../../../types'
+import { VxeUI } from '../../../packages'
+import { VxeGridProps, VxeGridInstance } from '../../../types'
 
 interface RowVO {
   id: number
@@ -23,77 +26,87 @@ const gridRef = ref<VxeGridInstance<RowVO>>()
 
 const gridOptions = reactive<VxeGridProps<RowVO>>({
   border: true,
-  height: 400,
-  useScrollbar: true,
+  showOverflow: true,
+  keepSource: true,
+  height: 300,
+  editConfig: {
+    trigger: 'click',
+    mode: 'row',
+    showStatus: true
+  },
+  validConfig: {
+    msgMode: 'full'
+  },
+  editRules: {
+    name: [
+      { required: true, content: '必须填写' },
+      {
+        validator ({ row, column, cellValue }) {
+          console.log(row.id + '触发校验：' + column.field)
+          if (cellValue && (cellValue.length < 3 || cellValue.length > 50)) {
+            return new Error('名称长度在 3 到 50 个字符之间')
+          }
+        }
+      }
+    ],
+    role: [
+      {
+        validator ({ column, row, cellValue }) {
+          console.log(row.id + '触发校验：' + column.field)
+          // 模拟服务端校验
+          return new Promise((resolve, reject) => {
+            setTimeout(() => {
+              if (!cellValue && !['Develop', 'Test', 'PM'].includes(cellValue)) {
+                reject(new Error('角色不正确'))
+              } else {
+                resolve()
+              }
+            }, 100)
+          })
+        }
+      }
+    ]
+  },
   columns: [
-    { field: 'id', title: 'ID' },
-    {
-      field: 'name',
-      title: 'Name',
-      filters: [
-        { label: 'Test1', value: 'Test1' },
-        { label: 'Test2', value: 'Test2' },
-        { label: 'Test3', value: 'Test3' },
-        { label: 'Test4', value: 'Test4' },
-        { label: 'Test5', value: 'Test5' },
-        { label: 'Test6', value: 'Test6' },
-        { label: 'Test7', value: 'Test7' },
-        { label: 'Test8', value: 'Test8' },
-        { label: 'Test9', value: 'Test9' },
-        { label: 'Test10', value: 'Test10' },
-        { label: 'Test11', value: 'Test11' },
-        { label: 'Test12', value: 'Test12' }
-      ]
-    },
-    {
-      field: 'sex',
-      title: 'Sex',
-      filterMultiple: false,
-      filters: [
-        { label: 'Man', value: 'Man' },
-        { label: 'Woman', value: 'Woman' }
-      ]
-    },
-    {
-      field: 'age',
-      title: 'Age',
-      filters: [
-        { label: '28', value: 28 },
-        { label: '22', value: 22 },
-        { label: '38', value: 38 }
-      ]
-    },
-    { field: 'address', title: 'Address' }
+    { type: 'checkbox', width: 60 },
+    { type: 'seq', width: 70 },
+    { field: 'name', title: 'Name', editRender: { name: 'VxeInput' } },
+    { field: 'role', title: 'Role', editRender: { name: 'VxeInput' } },
+    { field: 'sex', title: 'Sex', editRender: { name: 'VxeInput' } },
+    { field: 'age', title: 'Age', editRender: { name: 'VxeInput' } },
+    { field: 'date', title: 'Date', editRender: { name: 'VxeInput' } }
   ],
   data: [
-    { id: 10001, name: 'Test1', role: 'Develop', sex: 'Woman', age: 28, address: 'test abc' },
-    { id: 10002, name: 'Test2', role: 'Test', sex: 'Man', age: 22, address: 'Guangzhou' },
-    { id: 10003, name: 'Test3', role: 'PM', sex: 'Woman', age: 32, address: 'Shanghai' },
-    { id: 10004, name: 'Test4', role: 'Designer', sex: 'Man', age: 54, address: 'Shanghai' },
-    { id: 10005, name: 'Test5', role: 'Develop', sex: 'Man', age: 44, address: 'Guangzhou' },
-    { id: 10006, name: 'Test6', role: 'Develop', sex: 'Woman', age: 24, address: 'Shanghai' },
-    { id: 10007, name: 'Test7', role: 'Test', sex: 'Man', age: 52, address: 'test abc' },
-    { id: 10008, name: 'Test8', role: 'PM', sex: 'Woman', age: 34, address: 'Guangzhou' },
-    { id: 10009, name: 'Test9', role: 'PM', sex: 'Man', age: 24, address: 'test abc' },
-    { id: 100010, name: 'Test10', role: 'Test', sex: 'Woman', age: 39, address: 'Shanghai' },
-    { id: 100011, name: 'Test12', role: 'PM', sex: 'Woman', age: 37, address: 'test abc' },
-    { id: 100012, name: 'Test12', role: 'Develop', sex: 'Man', age: 44, address: 'test abc' },
-    { id: 100013, name: 'Test13', role: 'Develop', sex: 'Woman', age: 33, address: 'Shanghai' },
-    { id: 100014, name: 'Test14', role: 'PM', sex: 'Man', age: 46, address: 'Shanghai' },
-    { id: 100015, name: 'Test15', role: 'Test', sex: 'Woman', age: 39, address: 'Guangzhou' },
-    { id: 100016, name: 'Test16', role: 'Develop', sex: 'Man', age: 24, address: 'test abc' },
-    { id: 100017, name: 'Test17', role: 'Test', sex: 'Woman', age: 42, address: 'test abc' },
-    { id: 100018, name: 'Test18', role: 'Develop', sex: 'Man', age: 24, address: 'Shanghai' },
-    { id: 100019, name: 'Test19', role: 'PM', sex: 'Woman', age: 51, address: 'Guangzhou' },
-    { id: 100020, name: 'Test20', role: 'Develop', sex: 'Woman', age: 49, address: 'Shanghai' }
+    { id: 10001, name: 'Test1', role: 'Develop', sex: '0', age: 28, address: 'test abc' },
+    { id: 10002, name: '', role: 'Test', sex: '1', age: 22, address: 'Guangzhou' },
+    { id: 10003, name: 'Test3', role: 'PM', sex: '', age: 32, address: 'Shanghai' },
+    { id: 10004, name: 'Test4', role: 'Designer', sex: '', age: 23, address: 'test abc' },
+    { id: 10005, name: '', role: '', sex: '1', age: 30, address: 'Shanghai' },
+    { id: 10006, name: 'Test6', role: 'Designer', sex: '1', age: 21, address: 'test abc' }
   ]
 })
 
-const getDataEvent = () => {
+const validEvent = async () => {
   const $grid = gridRef.value
   if ($grid) {
-    const { visibleData } = $grid.getTableData()
-    console.log(visibleData)
+    const errMap = await $grid.validate()
+    if (errMap) {
+      VxeUI.modal.message({ status: 'error', content: '校验不通过！' })
+    } else {
+      VxeUI.modal.message({ status: 'success', content: '校验成功！' })
+    }
+  }
+}
+
+const fullValidEvent = async () => {
+  const $grid = gridRef.value
+  if ($grid) {
+    const errMap = await $grid.validate(true)
+    if (errMap) {
+      VxeUI.modal.message({ status: 'error', content: '校验不通过！' })
+    } else {
+      VxeUI.modal.message({ status: 'success', content: '校验成功！' })
+    }
   }
 }
 </script>

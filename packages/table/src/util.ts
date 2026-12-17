@@ -228,6 +228,9 @@ export function createInternalData(): TableInternalData {
 
     // isResizeCellHeight: false,
 
+    // autoHeightTimer1: null,
+    // autoHeightTimer2: null,
+
     // _sToTime: null
   }
 }
