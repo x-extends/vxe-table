@@ -802,6 +802,8 @@ export default {
 
     return {
       xID,
+
+      // 兼容历史版本
       ...reactData,
 
       // 私有属性
@@ -2126,6 +2128,7 @@ export default {
     const props = $xeTable
     const internalData = $xeTable as unknown as TableInternalData
 
+    // 兼容历史版本
     XEUtils.assign(internalData, createInternalData())
 
     const customOpts = $xeTable.computeCustomOpts
@@ -2616,10 +2619,14 @@ export default {
     const reactData = $xeTable as unknown as TableReactData
     const internalData = $xeTable as unknown as TableInternalData
 
-    const { scrollObserver, resizeObserver, _sToTime } = internalData
-    if (_sToTime) {
-      clearTimeout(_sToTime)
-    }
+    const { resizeObserver, scrollObserver, _sToTime, rceTimeout, lxTimeout, lyTimeout, lcsTimeout, tooltipTimeout, keyCtxTimeout, treeEATime, autoHeightTimer1, autoHeightTimer2 } = internalData
+
+    const timeouts = [_sToTime, rceTimeout, lxTimeout, lyTimeout, lcsTimeout, tooltipTimeout, keyCtxTimeout, treeEATime, autoHeightTimer1, autoHeightTimer2]
+    timeouts.forEach((timer) => {
+      if (timer) {
+        clearTimeout(timer)
+      }
+    })
 
     const teleportWrapperEl = $xeTable.$refs.refTeleportWrapper as HTMLDivElement
     if (teleportWrapperEl && teleportWrapperEl.parentElement) {

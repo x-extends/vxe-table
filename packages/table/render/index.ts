@@ -288,9 +288,9 @@ function getEditOns(renderOpts: VxeGlobalRendererHandles.RenderTableEditOptions,
         const cellValue = eventParams.value
         model.update = true
         model.value = cellValue
-        $table.updateStatus(params, cellValue)
+        $table.handleCellRuleUpdateStatus('change', params, cellValue)
       } else {
-        $table.updateStatus(params)
+        $table.handleCellRuleUpdateStatus('change', params)
       }
     },
     blur() {

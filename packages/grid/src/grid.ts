@@ -437,18 +437,18 @@ export default /* define-vxe-component start */ defineVxeComponent({
       const pagerOpts = $xeGrid.computePagerOpts
       if (pagerConfig && isEnableConf(pagerOpts)) {
         if (propKey) {
-          if (pagerOpts[propKey]) {
+          if (!XEUtils.eqNull(pagerOpts[propKey])) {
             tablePage[propKey] = XEUtils.toNumber(pagerOpts[propKey])
           }
         } else {
           const { currentPage, pageSize, total } = pagerOpts
-          if (currentPage) {
+          if (!XEUtils.eqNull(currentPage)) {
             tablePage.currentPage = currentPage
           }
-          if (pageSize) {
+          if (!XEUtils.eqNull(pageSize)) {
             tablePage.pageSize = pageSize
           }
-          if (total) {
+          if (!XEUtils.eqNull(total)) {
             tablePage.total = total
           }
         }

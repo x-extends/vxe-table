@@ -2861,3 +2861,14 @@ div.vxe-table--tooltip-wrapper {
     }
   }
 }
+
+.vxe-table {
+  &.is--scrolling {
+    .vxe-cell--tree-btn,
+    .vxe-table--expand-btn {
+      i  {
+        transition: none !important;
+      }
+    }
+  }
+}

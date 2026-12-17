@@ -17,5 +17,9 @@ module.exports = {
     'space-before-function-paren': 'off',
     '@typescript-eslint/no-this-alias': 'off',
     '@typescript-eslint/no-explicit-any': 'off'
-  }
+  },
+  ignorePatterns: [
+    // 忽略打包专用入口文件
+    '**/esm.index.ts'
+  ]
 }

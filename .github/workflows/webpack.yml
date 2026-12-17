@@ -25,4 +25,5 @@ jobs:
     - name: Build
       run: |
         npm run update
+        npm run lint:es
         npm run lib

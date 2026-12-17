@@ -1,76 +1,73 @@
 <template>
   <div>
-    <vxe-grid v-bind="gridOptions" @menu-click="menuClickEvent"></vxe-grid>
+    <div>
+      <vxe-button @click="validEvent">校验变动数据</vxe-button>
+      <vxe-button @click="fullValidEvent">校验全量数据</vxe-button>
+    </div>
+    <vxe-grid ref="gridRef" v-bind="gridOptions"></vxe-grid>
   </div>
 </template>
 
 <script>
-import { VxeUI } from 'vxe-pc-ui'
+import { VxeUI } from '../../../packages'
 export default {
-  data () {
+  data() {
     const gridOptions = {
       border: true,
-      showFooter: true,
-      rowConfig: {
-        isCurrent: true
+      showOverflow: true,
+      keepSource: true,
+      height: 300,
+      editConfig: {
+        trigger: 'click',
+        mode: 'row',
+        showStatus: true
       },
-      columnConfig: {
-        resizable: true
+      editRules: {
+        name: [
+          { required: true, content: '必须填写' },
+          {
+            validator ({ row, column, cellValue }) {
+              console.log(row.id + '触发校验：' + column.field)
+              if (cellValue && (cellValue.length < 3 || cellValue.length > 50)) {
+                return new Error('名称长度在 3 到 50 个字符之间')
+              }
+            }
+          }
+        ],
+        role: [
+          {
+            validator ({ column, row, cellValue }) {
+              console.log(row.id + '触发校验：' + column.field)
+              // 模拟服务端校验
+              return new Promise((resolve, reject) => {
+                setTimeout(() => {
+                  if (!cellValue && !['Develop', 'Test', 'PM'].includes(cellValue)) {
+                    reject(new Error('角色不正确'))
+                  } else {
+                    resolve()
+                  }
+                }, 100)
+              })
+            }
+          }
+        ]
       },
       columns: [
-        { field: 'checkbox', type: 'checkbox', width: 50 },
+        { type: 'checkbox', width: 60 },
         { type: 'seq', width: 70 },
-        { field: 'name', title: 'Name' },
-        { field: 'nickname', title: 'Nickname' },
-        { field: 'age', title: 'Age' },
-        { field: 'role', title: 'Role' },
-        { field: 'address', title: 'Address', showOverflow: true }
+        { field: 'name', title: 'Name', editRender: { name: 'VxeInput' } },
+        { field: 'role', title: 'Role', editRender: { name: 'VxeInput' } },
+        { field: 'sex', title: 'Sex', editRender: { name: 'VxeInput' } },
+        { field: 'age', title: 'Age', editRender: { name: 'VxeInput' } },
+        { field: 'date', title: 'Date', editRender: { name: 'VxeInput' } }
       ],
       data: [
-        { id: 10001, name: 'Test1', nickname: 'T1', role: 'Develop', sex: 'Man', age: 28, address: 'Shenzhen' },
-        { id: 10002, name: 'Test2', nickname: 'T2', role: 'Test', sex: 'Women', age: 22, address: 'Guangzhou' },
-        { id: 10003, name: 'Test3', nickname: 'T3', role: 'PM', sex: 'Man', age: 32, address: 'Shanghai' },
-        { id: 10004, name: 'Test4', nickname: 'T4', role: 'Designer', sex: 'Women', age: 23, address: 'Shenzhen' },
-        { id: 10005, name: 'Test5', nickname: 'T5', role: 'Develop', sex: 'Women', age: 30, address: 'Shanghai' }
-      ],
-      menuConfig: {
-        header: {
-          options: [
-            [
-              { code: 'custom1', name: '自定义前缀图标', suffixConfig: { icon: 'vxe-icon-download' } },
-              { code: 'custom2', name: '自定义前缀内容', suffixConfig: { content: 'Ctrl+S' } }
-            ]
-          ]
-        },
-        body: {
-          options: [
-            [
-              { code: 'custom3', name: '自定义前缀图标', suffixConfig: { icon: 'vxe-icon-download' } },
-              { code: 'custom4', name: '自定义前缀内容', suffixConfig: { content: 'Ctrl+S' } }
-            ],
-            [
-              {
-                code: 'custom5',
-                name: '二级菜单',
-                children: [
-                  { code: 'custom6', name: '自定义前缀图标', suffixConfig: { icon: 'vxe-icon-download' } },
-                  { code: 'custom7', name: '自定义前缀内容', suffixConfig: { content: 'Ctrl+S' } }
-                ]
-              }
-            ]
-          ]
-        },
-        footer: {
-          options: [
-            [
-              { code: 'custom8', name: '前缀图标', suffixConfig: { icon: 'vxe-icon-download' } },
-              { code: 'custom9', name: '前缀内容', suffixConfig: { content: 'Ctrl+S' } }
-            ]
-          ]
-        }
-      },
-      footerData: [
-        { checkbox: '合计', age: 135 }
+        { id: 10001, name: 'Test1', role: 'Develop', sex: '0', age: 28, address: 'test abc' },
+        { id: 10002, name: '', role: 'Test', sex: '1', age: 22, address: 'Guangzhou' },
+        { id: 10003, name: 'Test3', role: 'PM', sex: '', age: 32, address: 'Shanghai' },
+        { id: 10004, name: 'Test4', role: 'Designer', sex: '', age: 23, address: 'test abc' },
+        { id: 10005, name: '', role: '', sex: '1', age: 30, address: 'Shanghai' },
+        { id: 10006, name: 'Test6', role: 'Designer', sex: '1', age: 21, address: 'test abc' }
       ]
     }
     return {
@@ -78,8 +75,27 @@ export default {
     }
   },
   methods: {
-    menuClickEvent ({ menu }) {
-      VxeUI.modal.alert(`点击了 ${menu.name} 选项`)
+    async validEvent() {
+      const $grid = this.$refs.gridRef
+      if ($grid) {
+        const errMap = await $grid.validate()
+        if (errMap) {
+          VxeUI.modal.message({ status: 'error', content: '校验不通过！' })
+        } else {
+          VxeUI.modal.message({ status: 'success', content: '校验成功！' })
+        }
+      }
+    },
+    async fullValidEvent() {
+      const $grid = this.$refs.gridRef
+      if ($grid) {
+        const errMap = await $grid.validate(true)
+        if (errMap) {
+          VxeUI.modal.message({ status: 'error', content: '校验不通过！' })
+        } else {
+          VxeUI.modal.message({ status: 'success', content: '校验成功！' })
+        }
+      }
     }
   }
 }

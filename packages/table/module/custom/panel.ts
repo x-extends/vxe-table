@@ -68,6 +68,18 @@ function hideDropTip($xeTableCustomPanel: VxeTableCustomPanelConstructor) {
   }
 }
 
+function createInternalData(): TableCustomPanelInternalData {
+  return {
+    // teleportTo: undefined,
+    // prevDragCol: undefined,
+    // prevDragGroupField: undefined,
+    // prevDragAggFnColid: undefined,
+    // prevDragToChild: false,
+    // prevDragPos: null,
+    // customDragTime: null
+  }
+}
+
 export default /* define-vxe-component start */ defineVxeComponent({
   name: 'VxeTableCustomPanel',
   props: {
@@ -96,17 +108,11 @@ export default /* define-vxe-component start */ defineVxeComponent({
       dragTipText: ''
     }
 
-    const internalData: TableCustomPanelInternalData = {
-      // prevDragCol: undefined,
-      // prevDragGroupField: undefined,
-      // prevDragAggFnColid: undefined,
-      // prevDragToChild: false,
-      // prevDragPos: null
-    }
-
     return {
-      reactData,
-      internalData
+      ...({} as {
+        internalData: TableCustomPanelInternalData
+      }),
+      reactData
     }
   },
   computed: {
@@ -122,6 +128,8 @@ export default /* define-vxe-component start */ defineVxeComponent({
     const VxeUIButtonComponent = VxeUI.getComponent('VxeButton')
     const VxeUINumberInputComponent = VxeUI.getComponent('VxeNumberInput')
     const VxeUIRadioGroupComponent = VxeUI.getComponent('VxeRadioGroup')
+
+    $xeTableCustomPanel.internalData = createInternalData()
 
     $xeTableCustomPanel.$nextTick(() => {
       const $xeTable = $xeTableCustomPanel.$xeTable as VxeTableConstructor & VxeTablePrivateMethods
@@ -144,6 +152,16 @@ export default /* define-vxe-component start */ defineVxeComponent({
         errLog('vxe.error.reqComp', ['vxe-radio-group'])
       }
     })
+  },
+  beforeDestroy() {
+    const $xeTableCustomPanel = this
+    const customPanelInternalData = $xeTableCustomPanel.internalData
+
+    const { customDragTime } = customPanelInternalData
+    if (customDragTime) {
+      clearTimeout(customDragTime)
+    }
+    XEUtils.assign(customPanelInternalData, createInternalData())
   },
   methods: {
     handleWrapperMouseenterEvent(evnt: any) {
