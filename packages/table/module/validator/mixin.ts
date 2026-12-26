@@ -45,9 +45,22 @@ class Rule {
 }
 
 // 如果存在 pattern，判断正则
+const rePatternCache: Map<string, RegExp> = new Map()
 function validREValue(pattern: string | RegExp | undefined, val: string) {
-  if (pattern && !(XEUtils.isRegExp(pattern) ? pattern : new RegExp(pattern)).test(val)) {
-    return false
+  if (pattern) {
+    let regExp: RegExp
+    if (XEUtils.isRegExp(pattern)) {
+      regExp = pattern
+    } else {
+      regExp = rePatternCache.get(pattern) as RegExp
+      if (!regExp) {
+        regExp = new RegExp(pattern)
+        rePatternCache.set(pattern, regExp)
+      }
+    }
+    if (!regExp.test(val)) {
+      return false
+    }
   }
   return true
 }
@@ -289,7 +302,7 @@ function beginValidate($xeTable: VxeTableConstructor & VxeTablePrivateMethods, r
         return
       }
       // 是否标记删除
-      if (pendingRowMaps[rowid]) {
+      if (pendingRowMaps.get(rowid)) {
         return
       }
       if ($xeTable.isAggregateRecord(row)) {

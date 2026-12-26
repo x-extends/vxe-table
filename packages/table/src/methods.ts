@@ -34,6 +34,7 @@ import {
 import { getSlotVNs } from '../../ui/src/vn'
 import { moveRowAnimateToTb, clearRowAnimate, moveColAnimateToLr, clearColAnimate } from '../../ui/src/anime'
 import { getTreeNodeLines } from './tree'
+import { buildMergeData } from './merge'
 import { createComponentLog } from '../../ui/src/log'
 import { getCrossTableDragRowInfo } from './store'
 
@@ -116,26 +117,22 @@ function getRecoverRowMapObjs ($xeTable: VxeTableConstructor & VxeTablePrivateMe
   const internalData = $xeTable as unknown as TableInternalData
 
   const { fullAllDataRowIdData } = internalData
-  const restKeys: Map<string | number, any> = new Map()
   keyMaps.forEach((row, rowid) => {
-    if (fullAllDataRowIdData[rowid]) {
-      restKeys.set(rowid, row)
+    if (!fullAllDataRowIdData.get(rowid)) {
+      keyMaps.delete(rowid)
     }
   })
-  return restKeys
 }
 
-function getRecoverRowMaps ($xeTable: VxeTableConstructor & VxeTablePrivateMethods, keyMaps: Record<string, any>) {
+function getRecoverRowMaps ($xeTable: VxeTableConstructor & VxeTablePrivateMethods, keyMaps: Map<string | number, any>) {
   const internalData = $xeTable as unknown as TableInternalData
 
   const { fullAllDataRowIdData } = internalData
-  const restKeys: Record<string, any> = {}
-  XEUtils.each(keyMaps, (row, rowid) => {
-    if (fullAllDataRowIdData[rowid]) {
-      restKeys[rowid] = row
+  keyMaps.forEach((row, rowid) => {
+    if (!fullAllDataRowIdData.get(rowid)) {
+      keyMaps.delete(rowid)
     }
   })
-  return restKeys
 }
 
 function handleReserveRow($xeTable: VxeTableConstructor & VxeTablePrivateMethods, reserveRowMap: Map<string | number, any>) {
@@ -144,8 +141,9 @@ function handleReserveRow($xeTable: VxeTableConstructor & VxeTablePrivateMethods
   const { fullDataRowIdData } = internalData
   const reserveList: any[] = []
   reserveRowMap.forEach((item, rowid) => {
-    if (fullDataRowIdData[rowid] && reserveList.indexOf(fullDataRowIdData[rowid].row) === -1) {
-      reserveList.push(fullDataRowIdData[rowid].row)
+    const rowRest = fullDataRowIdData.get(rowid)
+    if (rowRest && reserveList.indexOf(rowRest.row) === -1) {
+      reserveList.push(rowRest.row)
     }
   })
   return reserveList
@@ -174,7 +172,7 @@ function handleVirtualXVisible($xeTable: VxeTableConstructor & VxeTablePrivateMe
       const cIndex = Math.floor((leftIndex + rightIndex) / 2)
       const column = visibleColumn[cIndex]
       const colid = column.id
-      const colRest = fullColumnIdData[colid] || {}
+      const colRest = fullColumnIdData.get(colid) || ({} as VxeTableDefines.ColumnCacheItem)
       if (colRest.oLeft <= startLeft) {
         leftIndex = cIndex + 1
       } else {
@@ -186,7 +184,7 @@ function handleVirtualXVisible($xeTable: VxeTableConstructor & VxeTablePrivateMe
     for (let cIndex = toVisibleIndex, cLen = visibleColumn.length; cIndex < cLen; cIndex++) {
       const column = visibleColumn[cIndex]
       const colid = column.id
-      const colRest = fullColumnIdData[colid] || {}
+      const colRest = fullColumnIdData.get(colid) || ({} as VxeTableDefines.ColumnCacheItem)
       visibleSize++
       if (colRest.oLeft > endLeft || visibleSize >= 60) {
         break
@@ -354,8 +352,9 @@ function cacheColumnMap($xeTable: VxeTableConstructor & VxeTablePrivateMethods) 
 
   const { treeConfig, showOverflow } = props
   const { tableFullColumn, collectColumn } = internalData
-  const fullColIdData: Record<string, VxeTableDefines.ColumnCacheItem> = (internalData.fullColumnIdData = {})
-  const fullColFieldData: Record<string, VxeTableDefines.ColumnCacheItem> = (internalData.fullColumnFieldData = {})
+  const { fullColumnIdData: fullColIdData, fullColumnFieldData: fullColFieldData } = internalData
+  fullColIdData.clear()
+  fullColFieldData.clear()
   const mouseOpts = $xeTable.computeMouseOpts
   const expandOpts = $xeTable.computeExpandOpts
   const columnOpts = $xeTable.computeColumnOpts
@@ -379,10 +378,10 @@ function cacheColumnMap($xeTable: VxeTableConstructor & VxeTablePrivateMethods) 
     const { id: colid, field, fixed, type, treeNode, rowGroupNode } = column
     const rest = { $index: -1, _index: -1, column, colid, index, items, parent: parentColumn || null, width: 0, oLeft: 0 }
     if (field) {
-      if (fullColFieldData[field]) {
+      if (fullColFieldData.has(field)) {
         errLog('vxe.error.colRepet', ['field', field])
       }
-      fullColFieldData[field] = rest
+      fullColFieldData.set(field, rest)
     } else {
       if (storage && !type) {
         errLog('vxe.error.reqSupportProp', ['storage', `[${type ? `type=${type}` : `title=${column.getTitle()}`}]field=?`])
@@ -439,10 +438,10 @@ function cacheColumnMap($xeTable: VxeTableConstructor & VxeTablePrivateMethods) 
     if (isAllOverflow && column.showOverflow === false) {
       isAllOverflow = false
     }
-    if (fullColIdData[colid]) {
+    if (fullColIdData.has(colid)) {
       errLog('vxe.error.colRepet', ['colId', colid])
     }
-    fullColIdData[colid] = rest
+    fullColIdData.set(colid, rest)
   }
 
   if (isGroup) {
@@ -559,8 +558,8 @@ function handleBaseTreeExpand($xeTable: VxeTableConstructor & VxeTablePrivateMet
     if (matchObj) {
       matchObj.items.forEach((item) => {
         const rowid = handleGetRowId(item)
-        if (treeExpandedMaps[rowid]) {
-          delete treeExpandedMaps[rowid]
+        if (treeExpandedMaps.get(rowid)) {
+          treeExpandedMaps.delete(rowid)
         }
       })
     }
@@ -568,8 +567,8 @@ function handleBaseTreeExpand($xeTable: VxeTableConstructor & VxeTablePrivateMet
   if (expanded) {
     validRows.forEach((row: any) => {
       const rowid = handleGetRowId(row)
-      if (!treeExpandedMaps[rowid]) {
-        const rowRest = fullAllDataRowIdData[rowid]
+      if (!treeExpandedMaps.get(rowid)) {
+        const rowRest = fullAllDataRowIdData.get(rowid)
         if (rowRest) {
           const isLoad = lazy && row[hasChildField] && !rowRest.treeLoaded && !treeExpandLazyLoadedMaps.has(rowid)
           // 是否使用懒加载
@@ -577,7 +576,7 @@ function handleBaseTreeExpand($xeTable: VxeTableConstructor & VxeTablePrivateMet
             result.push(handleAsyncTreeExpandChilds($xeTable, row, true))
           } else {
             if (row[childrenField] && row[childrenField].length) {
-              treeExpandedMaps[rowid] = row
+              treeExpandedMaps.set(rowid, row)
             }
           }
         }
@@ -586,8 +585,8 @@ function handleBaseTreeExpand($xeTable: VxeTableConstructor & VxeTablePrivateMet
   } else {
     validRows.forEach((item) => {
       const rowid = handleGetRowId(item)
-      if (treeExpandedMaps[rowid]) {
-        delete treeExpandedMaps[rowid]
+      if (treeExpandedMaps.get(rowid)) {
+        treeExpandedMaps.delete(rowid)
       }
     })
   }
@@ -660,7 +659,7 @@ function handleRowGroupBaseExpand($xeTable: VxeTableConstructor & VxeTablePrivat
       validRows.forEach((row) => {
         const rowid = handleGetRowId(row)
         if (!rowGroupExpandedMaps.has(rowid)) {
-          const rowRest = fullAllDataRowIdData[rowid]
+          const rowRest = fullAllDataRowIdData.get(rowid)
           if (rowRest) {
             if (row[mapChildrenField] && row[mapChildrenField].length) {
               rowGroupExpandedMaps.set(rowid, row)
@@ -734,14 +733,14 @@ function updateAfterTreeIndex($xeTable: VxeTableConstructor & VxeTablePrivateMet
   const hasChildField = treeOpts.hasChild || treeOpts.hasChildField
   const showTreeLine = $xeTable.computeShowTreeLine
   const showTreeRootLine = $xeTable.computeShowTreeRootLine
-  const fullMaps: Record<string, any> = {}
+  const fullMaps = new Map<string | number, any>()
   const treeFullSize = afterTreeFullData.length
   let rowNum = 0
   const { handleGetRowId } = createHandleGetRowId($xeTable)
 
   function handleTreeDFS(row: any, index: number, items: any[], parentRow: any, depth: number, isFirstRow: boolean, isLastRow: boolean, isLastChild: boolean, stackMask: number, seq: string) {
     const rowid = handleGetRowId(row)
-    let rowRest = fullAllDataRowIdData[rowid]
+    let rowRest = fullAllDataRowIdData.get(rowid)
     const rowChilds = row[transform ? mapChildrenField : childrenField]
 
     if (rowRest) {
@@ -768,8 +767,8 @@ function updateAfterTreeIndex($xeTable: VxeTableConstructor & VxeTablePrivateMet
         oTop: 0,
         expandHeight: 0
       }
-      fullAllDataRowIdData[rowid] = rowRest
-      fullDataRowIdData[rowid] = rowRest
+      fullAllDataRowIdData.set(rowid, rowRest)
+      fullDataRowIdData.set(rowid, rowRest)
     }
 
     // 计算当前节点的线条标记
@@ -790,9 +789,9 @@ function updateAfterTreeIndex($xeTable: VxeTableConstructor & VxeTablePrivateMet
     let hasLazyChilds = false
     let isLazyLoaded = false
     if (lazy) {
-      const rest = fullAllDataRowIdData[rowid]
+      const rest = fullAllDataRowIdData.get(rowid)
       hasLazyChilds = row[hasChildField]
-      isLazyLoaded = !!rest.treeLoaded
+      isLazyLoaded = !!(rest && rest.treeLoaded)
     }
     const isExpandable = (lazy ? (isLazyLoaded ? hasChild : hasChild || hasLazyChilds) : hasChild)
 
@@ -806,7 +805,7 @@ function updateAfterTreeIndex($xeTable: VxeTableConstructor & VxeTablePrivateMet
     }
 
     rowNum++
-    fullMaps[rowid] = row
+    fullMaps.set(rowid, row)
 
     // 递归子节点
     if (rowChilds) {
@@ -818,13 +817,13 @@ function updateAfterTreeIndex($xeTable: VxeTableConstructor & VxeTablePrivateMet
 
   // 根节点 depth 从 1 开始
   for (let i = 0; i < treeFullSize; i++) {
-    handleTreeDFS(afterTreeFullData[i], i, afterTreeFullData, null, 1, !i, i === treeFullSize - 1, i === treeFullSize - 1, 0, '' + i)
+    handleTreeDFS(afterTreeFullData[i], i, afterTreeFullData, null, 1, !i, i === treeFullSize - 1, i === treeFullSize - 1, 0, '' + (i + 1))
   }
 
   if (transform) {
     afterFullData.forEach((row, index) => {
       const rowid = handleGetRowId(row)
-      const rowRest = fullAllDataRowIdData[rowid]
+      const rowRest = fullAllDataRowIdData.get(rowid)
       if (rowRest) {
         rowRest._index = index
       }
@@ -838,11 +837,11 @@ function updateAfterListIndex($xeTable: VxeTableConstructor & VxeTablePrivateMet
 
   const { afterFullData, fullDataRowIdData, fullAllDataRowIdData } = internalData
   const { handleGetRowId } = createHandleGetRowId($xeTable)
-  const fullMaps: Record<string, any> = {}
+  const fullMaps = new Map<string, any>()
   let rowNum = 0
   afterFullData.forEach((row, index) => {
     const rowid = handleGetRowId(row)
-    const rowRest = fullAllDataRowIdData[rowid]
+    const rowRest = fullAllDataRowIdData.get(rowid)
     const seq = index + 1
     if (rowRest) {
       rowRest.seq = seq
@@ -868,11 +867,11 @@ function updateAfterListIndex($xeTable: VxeTableConstructor & VxeTablePrivateMet
         oTop: 0,
         expandHeight: 0
       }
-      fullAllDataRowIdData[rowid] = rest
-      fullDataRowIdData[rowid] = rest
+      fullAllDataRowIdData.set(rowid, rest)
+      fullDataRowIdData.set(rowid, rest)
     }
     rowNum++
-    fullMaps[rowid] = row
+    fullMaps.set(rowid, row)
   })
   internalData.afterFullRowMaps = fullMaps
 }
@@ -914,8 +913,8 @@ function handleVirtualTreeToList($xeTable: VxeTableConstructor & VxeTablePrivate
     XEUtils.eachTree(internalData.afterTreeFullData, (row, index, items, path, parentRow) => {
       const rowid = handleGetRowId(row)
       const parentRowid = handleGetRowId(parentRow)
-      if (!parentRow || (expandSets.has(parentRowid) && treeExpandedMaps[parentRowid])) {
-        const rowRest = fullAllDataRowIdData[rowid]
+      if (!parentRow || (expandSets.has(parentRowid) && treeExpandedMaps.get(parentRowid))) {
+        const rowRest = fullAllDataRowIdData.get(rowid)
         if (rowRest) {
           rowRest._index = fullData.length
         }
@@ -932,7 +931,7 @@ function handleVirtualTreeToList($xeTable: VxeTableConstructor & VxeTablePrivate
       const rowid = handleGetRowId(row)
       const parentRowid = handleGetRowId(parentRow)
       if (!parentRow || (expandSets.has(parentRowid) && rowGroupExpandedMaps.has(parentRowid))) {
-        const rowRest = fullAllDataRowIdData[rowid]
+        const rowRest = fullAllDataRowIdData.get(rowid)
         if (rowRest) {
           rowRest._index = fullData.length
         }
@@ -1142,10 +1141,6 @@ function updateAfterFullData($xeTable: VxeTableConstructor & VxeTablePrivateMeth
             }
             tableData = XEUtils.orderBy(tableData, sortByConfs || [firstOrderColumn].map(({ column, order }) => [getOrderField($xeTable, column), order]))
           }
-          tableData = XEUtils.orderBy(
-            tableData,
-            orderColumns.map(({ column, order }) => [getOrderField($xeTable, column), order])
-          )
         }
         tableTree = tableData
       }
@@ -1561,8 +1556,9 @@ function handleDefaultSelectionChecked($xeTable: VxeTableConstructor & VxeTableP
       const defSelection: any[] = []
       checkRowKeys.forEach((rowKey: any) => {
         const rowid = encodeRowid(rowKey)
-        if (fullDataRowIdData[rowid]) {
-          defSelection.push(fullDataRowIdData[rowid].row)
+        const rowRest = fullDataRowIdData.get(rowid)
+        if (rowRest) {
+          defSelection.push(rowRest.row)
         }
       })
       handleCheckedCheckboxRow($xeTable, defSelection, true, true)
@@ -1584,8 +1580,9 @@ function handleDefaultRadioChecked($xeTable: VxeTableConstructor & VxeTablePriva
     const { checkRowKey: rowKey, reserve } = radioOpts
     const rowid = rowKey ? encodeRowid(rowKey) : null
     if (rowid) {
-      if (fullDataRowIdData[rowid]) {
-        handleCheckedRadioRow($xeTable, fullDataRowIdData[rowid].row, true)
+      const rowRest = fullDataRowIdData.get(rowid)
+      if (rowRest) {
+        handleCheckedRadioRow($xeTable, rowRest.row, true)
       }
       if (reserve) {
         const rowkey = getRowkey($xeTable)
@@ -1613,8 +1610,9 @@ function handleDefaultRowExpand($xeTable: VxeTableConstructor & VxeTablePrivateM
       const defExpandeds: any[] = []
       expandRowKeys.forEach((rowKey) => {
         const rowid = encodeRowid(rowKey)
-        if (fullDataRowIdData[rowid]) {
-          defExpandeds.push(fullDataRowIdData[rowid].row)
+        const rowRest = fullDataRowIdData.get(rowid)
+        if (rowRest) {
+          defExpandeds.push(rowRest.row)
         }
       })
       $xeTable.setRowExpand(defExpandeds, true)
@@ -1822,7 +1820,7 @@ function handleCheckedAllCheckboxRow($xeTable: VxeTableConstructor & VxeTablePri
   }
   if (reserve) {
     if (checked) {
-      XEUtils.each(selectRowMaps, (row, rowid) => {
+      selectRowMaps.forEach((row, rowid) => {
         checkboxReserveRowMap.set(rowid, row)
       })
     } else {
@@ -1854,37 +1852,46 @@ function handleReserveStatus($xeTable: VxeTableConstructor & VxeTablePrivateMeth
   const radioOpts = $xeTable.computeRadioOpts
   const checkboxOpts = $xeTable.computeCheckboxOpts
   // 单选框
-  if (selectRadioRowId && !fullAllDataRowIdData[selectRadioRowId]) {
+  if (selectRadioRowId && !fullAllDataRowIdData.get(selectRadioRowId)) {
     reactData.selectRadioRowId = null // 刷新单选行状态
     internalData.selectRadioRowObj = null
   }
   // 还原保留选中状态
   if (radioOpts.reserve && radioReserveRow) {
     const rowid = getRowid($xeTable, radioReserveRow)
-    if (fullDataRowIdData[rowid]) {
-      handleCheckedRadioRow($xeTable, fullDataRowIdData[rowid].row, true)
+    const rowRest = fullDataRowIdData.get(rowid)
+    if (rowRest) {
+      handleCheckedRadioRow($xeTable, rowRest.row, true)
     }
   }
   // 复选框
-  internalData.selectCheckboxMaps = getRecoverRowMapObjs($xeTable, selectCheckboxMaps) // 刷新多选行状态
+  getRecoverRowMapObjs($xeTable, selectCheckboxMaps) // 刷新多选行状态
   reactData.updateCheckboxFlag++
   // 还原保留选中状态
   if (checkboxOpts.reserve) {
     handleCheckedCheckboxRow($xeTable, handleReserveRow($xeTable, internalData.checkboxReserveRowMap), true, true)
   }
-  if ((currentRowId && currentRowObj) && !fullAllDataRowIdData[currentRowId]) {
+  if ((currentRowId && currentRowObj) && !fullAllDataRowIdData.get(currentRowId)) {
     internalData.currentRowObj = null // 刷新当前行状态
     internalData.currentRowId = null
   }
   // 行展开
-  internalData.rowExpandedMaps = expandColumn ? getRecoverRowMaps($xeTable, rowExpandedMaps) : {} // 刷新行展开状态
+  if (expandColumn) {
+    getRecoverRowMaps($xeTable, rowExpandedMaps) // 刷新行展开状态
+  } else {
+    rowExpandedMaps.clear() // 刷新行展开状态
+  }
   reactData.rowExpandedFlag++
   // 还原保留状态
   if (expandColumn && expandOpts.reserve) {
     $xeTable.setRowExpand(handleReserveRow($xeTable, internalData.rowExpandedReserveRowMap), true)
   }
   // 树展开
-  internalData.treeExpandedMaps = treeConfig ? getRecoverRowMaps($xeTable, treeExpandedMaps) : {} // 刷新树展开状态
+  if (treeConfig) {
+    getRecoverRowMaps($xeTable, treeExpandedMaps) // 刷新树展开状态
+  } else {
+    treeExpandedMaps.clear() // 刷新树展开状态
+  }
   reactData.treeExpandedFlag++
   if (treeConfig && treeOpts.reserve) {
     $xeTable.setTreeExpand(handleReserveRow($xeTable, internalData.treeExpandedReserveRowMap), true)
@@ -1909,7 +1916,7 @@ const handleDefaultTreeExpand = ($xeTable: VxeTableConstructor) => {
       const defExpandeds: any[] = []
       expandRowKeys.forEach((rowKey) => {
         const rowid = encodeRowid(rowKey)
-        const rowRest = fullAllDataRowIdData[rowid]
+        const rowRest = fullAllDataRowIdData.get(rowid)
         if (rowRest) {
           defExpandeds.push(rowRest.row)
         }
@@ -1931,7 +1938,7 @@ const handleAsyncTreeExpandChilds = ($xeTable: VxeTableConstructor & VxeTablePri
     if (loadMethod) {
       const { fullAllDataRowIdData, treeExpandLazyLoadedMaps } = internalData
       const rowid = getRowid($xeTable, row)
-      const rowRest = fullAllDataRowIdData[rowid]
+      const rowRest = fullAllDataRowIdData.get(rowid)
       treeExpandLazyLoadedMaps.add(rowid)
       reactData.updateLazyLoadFlag++
       Promise.resolve(loadMethod({ $table: $xeTable, row }))
@@ -1947,8 +1954,8 @@ const handleAsyncTreeExpandChilds = ($xeTable: VxeTableConstructor & VxeTablePri
           if (childRecords) {
             return $xeTable.loadTreeChildren(row, childRecords).then((childRows) => {
               const { treeExpandedMaps } = internalData
-              if (autoExpand && childRows.length && !treeExpandedMaps[rowid]) {
-                treeExpandedMaps[rowid] = row
+              if (autoExpand && childRows.length && !treeExpandedMaps.get(rowid)) {
+                treeExpandedMaps.set(rowid, row)
               }
               reactData.treeExpandedFlag++
               // 如果当前节点已选中，则展开后子节点也被选中
@@ -2010,7 +2017,7 @@ const handleAsyncRowExpand = ($xeTable: VxeTableConstructor, row: any): Promise<
     if (loadMethod) {
       const { fullAllDataRowIdData, rowExpandLazyLoadedMaps } = internalData
       const rowid = getRowid($xeTable, row)
-      const rowRest = fullAllDataRowIdData[rowid]
+      const rowRest = fullAllDataRowIdData.get(rowid)
       rowExpandLazyLoadedMaps.add(rowid)
       loadMethod({ $table: $xeTable, row, rowIndex: $xeTable.getRowIndex(row), $rowIndex: $xeTable.getVMRowIndex(row) })
         .then(() => {
@@ -2018,7 +2025,7 @@ const handleAsyncRowExpand = ($xeTable: VxeTableConstructor, row: any): Promise<
           if (rowRest) {
             rowRest.expandLoaded = true
           }
-          rowExpandedMaps[rowid] = row
+          rowExpandedMaps.set(rowid, row)
           reactData.rowExpandedFlag++
         })
         .catch(() => {
@@ -2113,7 +2120,7 @@ function handleVirtualYVisible($xeTable: VxeTableConstructor) {
         const rIndex = Math.floor((leftIndex + rightIndex) / 2)
         const row = afterFullData[rIndex]
         const rowid = handleGetRowId(row)
-        const rowRest = fullAllDataRowIdData[rowid] || {}
+        const rowRest = fullAllDataRowIdData.get(rowid) || ({} as VxeTableDefines.RowCacheItem)
         if (rowRest.oTop <= startTop) {
           leftIndex = rIndex + 1
         } else {
@@ -2124,7 +2131,7 @@ function handleVirtualYVisible($xeTable: VxeTableConstructor) {
       for (let rIndex = toVisibleIndex, rLen = afterFullData.length; rIndex < rLen; rIndex++) {
         const row = afterFullData[rIndex]
         const rowid = handleGetRowId(row)
-        const rowRest = fullAllDataRowIdData[rowid] || {}
+        const rowRest = fullAllDataRowIdData.get(rowid) || ({} as VxeTableDefines.RowCacheItem)
         visibleSize++
         if (rowRest.oTop > endTop || visibleSize >= 100) {
           break
@@ -2136,9 +2143,9 @@ function handleVirtualYVisible($xeTable: VxeTableConstructor) {
   return { toVisibleIndex: 0, visibleSize: 6 }
 }
 
-function calculateMergerOffsetIndex(list: any[], mergeMaps: Record<string, VxeTableDefines.MergeCacheRow | VxeTableDefines.MergeCacheCol>, offsetItem: VxeTableDefines.MergeCacheRow | VxeTableDefines.MergeCacheCol, type: 'row' | 'col') {
+function calculateMergerOffsetIndex(list: any[], mergeMaps: Map<string, VxeTableDefines.MergeCacheRow | VxeTableDefines.MergeCacheCol>, offsetItem: VxeTableDefines.MergeCacheRow | VxeTableDefines.MergeCacheCol, type: 'row' | 'col') {
   const mKey = `${offsetItem.startIndex}:${offsetItem.endIndex}`
-  const mObj = mergeMaps[mKey]
+  const mObj = mergeMaps.get(mKey)
   // 缓存
   if (mObj) {
     offsetItem.startIndex = mObj.startIndex
@@ -2160,40 +2167,11 @@ function calculateMergerOffsetIndex(list: any[], mergeMaps: Record<string, VxeTa
         mcIndex = -1
       }
     }
-    mergeMaps[mKey] = {
+    mergeMaps.set(mKey, {
       startIndex: offsetItem.startIndex,
       endIndex: offsetItem.endIndex
-    }
+    })
   }
-}
-
-function buildMergeData(mergeConfigs: VxeTableDefines.MergeItem[]) {
-  const mergeMaps: Record<string, VxeTableDefines.MergeCacheItem> = {}
-  const mergeRowMaps: Record<string, VxeTableDefines.MergeCacheRow> = {}
-  const mergeColMaps: Record<string, VxeTableDefines.MergeCacheCol> = {}
-  if (mergeConfigs && mergeConfigs.length) {
-    for (let mIndex = 0; mIndex < mergeConfigs.length; mIndex++) {
-      const { row: _rowIndex, col: _columnIndex, rowspan: mergeRowspan, colspan: mergeColspan } = mergeConfigs[mIndex]
-      for (let i = 0; i < mergeRowspan; i++) {
-        const currRIndex = _rowIndex + i
-        for (let j = 0; j < mergeColspan; j++) {
-          const currCIndex = _columnIndex + j
-          mergeMaps[`${currRIndex}:${currCIndex}`] =
-            !i && !j
-              ? {
-                  rowspan: mergeRowspan,
-                  colspan: mergeColspan
-                }
-              : {
-                  rowspan: 0,
-                  colspan: 0
-                }
-        }
-      }
-    }
-  }
-  // 保留 mergeRowMaps， mergeColMaps 暂时不用，待后续优化
-  return { mergeMaps, mergeRowMaps, mergeColMaps }
 }
 
 function handleBodyMerge($xeTable: VxeTableConstructor & VxeTablePrivateMethods, merges: VxeTableDefines.MergeOptions | VxeTableDefines.MergeOptions[]) {
@@ -2213,7 +2191,7 @@ function handleBodyMerge($xeTable: VxeTableConstructor & VxeTablePrivateMethods,
         mergeRowIndex = row
       } else {
         const rowid = row ? handleGetRowId(row) : null
-        const rowRest = rowid ? fullAllDataRowIdData[rowid] : null
+        const rowRest = rowid ? fullAllDataRowIdData.get(rowid) : null
         if (rowRest) {
           mergeRowIndex = rowRest._index
         }
@@ -2222,7 +2200,7 @@ function handleBodyMerge($xeTable: VxeTableConstructor & VxeTablePrivateMethods,
         mergeColumnIndex = col
       } else {
         const colid = col ? col.id : null
-        const colRest = colid ? fullColumnIdData[colid] : null
+        const colRest = colid ? fullColumnIdData.get(colid) : null
         if (colRest) {
           mergeColumnIndex = colRest._index
         }
@@ -2233,7 +2211,7 @@ function handleBodyMerge($xeTable: VxeTableConstructor & VxeTablePrivateMethods,
         if (rowspan > 1 || colspan > 1) {
           const row = afterFullData[mergeRowIndex]
           const column = visibleColumn[mergeColumnIndex]
-          let mergeItem = mergeBodyMaps[`${mergeRowIndex}:${mergeColumnIndex}`]
+          let mergeItem = mergeBodyMaps.get(`${mergeRowIndex}:${mergeColumnIndex}`)
           if (mergeItem) {
             mergeItem.rowspan = rowspan
             mergeItem.colspan = colspan
@@ -2250,7 +2228,7 @@ function handleBodyMerge($xeTable: VxeTableConstructor & VxeTablePrivateMethods,
               _rowspan: rowspan,
               _colspan: colspan
             }
-            mergeBodyMaps[`${mergeRowIndex}:${mergeColumnIndex}`] = mergeItem
+            mergeBodyMaps.set(`${mergeRowIndex}:${mergeColumnIndex}`, mergeItem)
             mergeBodyList.push(mergeItem)
           }
         }
@@ -2277,7 +2255,7 @@ function removeBodyMerges($xeTable: VxeTableConstructor & VxeTablePrivateMethods
         mergeRowIndex = margeRow
       } else {
         const rowid = margeRow ? handleGetRowId(margeRow) : null
-        const rowRest = rowid ? fullAllDataRowIdData[rowid] : null
+        const rowRest = rowid ? fullAllDataRowIdData.get(rowid) : null
         if (rowRest) {
           mergeRowIndex = rowRest._index
         }
@@ -2286,7 +2264,7 @@ function removeBodyMerges($xeTable: VxeTableConstructor & VxeTablePrivateMethods
         mergeColumnIndex = margeCol
       } else {
         const colid = margeCol ? margeCol.id : null
-        const colRest = colid ? fullColumnIdData[colid] : null
+        const colRest = colid ? fullColumnIdData.get(colid) : null
         if (colRest) {
           mergeColumnIndex = colRest._index
         }
@@ -2297,9 +2275,7 @@ function removeBodyMerges($xeTable: VxeTableConstructor & VxeTablePrivateMethods
         const item = rItems[0]
         if (item) {
           rest.push(rItems[0])
-          if (mergeBodyMaps[`${mergeRowIndex}:${mergeColumnIndex}`]) {
-            delete mergeBodyMaps[`${mergeRowIndex}:${mergeColumnIndex}`]
-          }
+          mergeBodyMaps.delete(`${mergeRowIndex}:${mergeColumnIndex}`)
         }
       }
     })
@@ -2328,7 +2304,7 @@ function handleHeaderMerge($xeTable: VxeTableConstructor & VxeTablePrivateMethod
         mergeColumnIndex = margeCol
       } else {
         const colid = margeCol ? margeCol.id : null
-        const colRest = colid ? fullColumnIdData[colid] : null
+        const colRest = colid ? fullColumnIdData.get(colid) : null
         if (colRest) {
           mergeColumnIndex = colRest._index
         }
@@ -2343,7 +2319,7 @@ function handleHeaderMerge($xeTable: VxeTableConstructor & VxeTablePrivateMethod
         if (rowspan > 1 || colspan > 1) {
           const row = footerTableData[mergeRowIndex]
           const column = visibleColumn[mergeColumnIndex]
-          let mergeItem = mergeHeaderMaps[`${mergeRowIndex}:${mergeColumnIndex}`]
+          let mergeItem = mergeHeaderMaps.get(`${mergeRowIndex}:${mergeColumnIndex}`)
           if (mergeItem) {
             mergeItem.rowspan = rowspan
             mergeItem.colspan = colspan
@@ -2360,7 +2336,7 @@ function handleHeaderMerge($xeTable: VxeTableConstructor & VxeTablePrivateMethod
               _rowspan: rowspan,
               _colspan: colspan
             }
-            mergeHeaderMaps[`${mergeRowIndex}:${mergeColumnIndex}`] = mergeItem
+            mergeHeaderMaps.set(`${mergeRowIndex}:${mergeColumnIndex}`, mergeItem)
             mergeHeaderList.push(mergeItem)
           }
         }
@@ -2386,7 +2362,7 @@ function removeHeaderMerges($xeTable: VxeTableConstructor & VxeTablePrivateMetho
         mergeColumnIndex = margeCol
       } else {
         const colid = margeCol ? margeCol.id : null
-        const colRest = colid ? fullColumnIdData[colid] : null
+        const colRest = colid ? fullColumnIdData.get(colid) : null
         if (colRest) {
           mergeColumnIndex = colRest._index
         }
@@ -2397,9 +2373,7 @@ function removeHeaderMerges($xeTable: VxeTableConstructor & VxeTablePrivateMetho
         const item = rItems[0]
         if (item) {
           rest.push(item)
-          if (mergeHeaderMaps[`${mergeRowIndex}:${mergeColumnIndex}`]) {
-            delete mergeHeaderMaps[`${mergeRowIndex}:${mergeColumnIndex}`]
-          }
+          mergeHeaderMaps.delete(`${mergeRowIndex}:${mergeColumnIndex}`)
         }
       }
     })
@@ -2426,7 +2400,7 @@ function handleFooterMerge($xeTable: VxeTableConstructor & VxeTablePrivateMethod
         mergeColumnIndex = margeCol
       } else {
         const colid = margeCol ? margeCol.id : null
-        const colRest = colid ? fullColumnIdData[colid] : null
+        const colRest = colid ? fullColumnIdData.get(colid) : null
         if (colRest) {
           mergeColumnIndex = colRest._index
         }
@@ -2437,7 +2411,7 @@ function handleFooterMerge($xeTable: VxeTableConstructor & VxeTablePrivateMethod
         if (rowspan > 1 || colspan > 1) {
           const row = footerTableData[mergeRowIndex]
           const column = visibleColumn[mergeColumnIndex]
-          let mergeItem = mergeFooterMaps[`${mergeRowIndex}:${mergeColumnIndex}`]
+          let mergeItem = mergeFooterMaps.get(`${mergeRowIndex}:${mergeColumnIndex}`)
           if (mergeItem) {
             mergeItem.rowspan = rowspan
             mergeItem.colspan = colspan
@@ -2454,7 +2428,7 @@ function handleFooterMerge($xeTable: VxeTableConstructor & VxeTablePrivateMethod
               _rowspan: rowspan,
               _colspan: colspan
             }
-            mergeFooterMaps[`${mergeRowIndex}:${mergeColumnIndex}`] = mergeItem
+            mergeFooterMaps.set(`${mergeRowIndex}:${mergeColumnIndex}`, mergeItem)
             mergeFooterList.push(mergeItem)
           }
         }
@@ -2480,7 +2454,7 @@ function removeFooterMerges($xeTable: VxeTableConstructor & VxeTablePrivateMetho
         mergeColumnIndex = margeCol
       } else {
         const colid = margeCol ? margeCol.id : null
-        const colRest = colid ? fullColumnIdData[colid] : null
+        const colRest = colid ? fullColumnIdData.get(colid) : null
         if (colRest) {
           mergeColumnIndex = colRest._index
         }
@@ -2491,9 +2465,7 @@ function removeFooterMerges($xeTable: VxeTableConstructor & VxeTablePrivateMetho
         const item = rItems[0]
         if (item) {
           rest.push(item)
-          if (mergeFooterMaps[`${mergeRowIndex}:${mergeColumnIndex}`]) {
-            delete mergeFooterMaps[`${mergeRowIndex}:${mergeColumnIndex}`]
-          }
+          mergeFooterMaps.delete(`${mergeRowIndex}:${mergeColumnIndex}`)
         }
       }
     })
@@ -2865,7 +2837,7 @@ const calcCellHeight = ($xeTable: VxeTableConstructor) => {
     el.setAttribute('data-calc-row', 'Y')
     tableData.forEach((row) => {
       const rowid = handleGetRowId(row)
-      const rowRest = fullAllDataRowIdData[rowid]
+      const rowRest = fullAllDataRowIdData.get(rowid)
       if (rowRest) {
         const reHeight = calcCellAutoHeight($xeTable, rowid, rowRest, el, rowWrapperMaps[rowid] || [])
         rowRest.height = Math.max(defaultRowHeight, reHeight)
@@ -3289,7 +3261,7 @@ function handleScrollToRowColumn($xeTable: VxeTableConstructor & VxeTablePrivate
 
   const { fullColumnIdData } = internalData
   const column = handleFieldOrColumn($xeTable, fieldOrColumn)
-  if (column && fullColumnIdData[column.id]) {
+  if (column && fullColumnIdData.get(column.id)) {
     return colToVisible($xeTable, options ? options.colAlign !== false : true, column, row)
   }
   return $xeTable.$nextTick()
@@ -3646,8 +3618,8 @@ function handleeGroupSummary($xeTable: VxeTableConstructor & VxeTablePrivateMeth
       })
       aggRow.childCount = count
     })
-    if ($xeTable.handlePivotTableAggData) {
-      $xeTable.handlePivotTableAggData(aggList)
+    if ($xeTable.handlePtTableAggData) {
+      $xeTable.handlePtTableAggData(aggList)
     } else {
       XEUtils.lastEach(aggList, (aggRow) => {
         const aggDtObj: Record<
@@ -3663,7 +3635,7 @@ function handleeGroupSummary($xeTable: VxeTableConstructor & VxeTablePrivateMeth
         const groupContent = aggRow.groupContent
         const childList = mapChildrenField ? aggRow[mapChildrenField] || [] : []
         const childCount = aggRow.childCount
-        const colRest = fullColumnFieldData[groupField] || {}
+        const colRest = fullColumnFieldData.get(groupField) || ({} as VxeTableDefines.ColumnCacheItem)
         aggFuncColumns.forEach((column) => {
           const { field } = column
           const currAggData = aggData ? aggData[field] : null
@@ -4049,22 +4021,27 @@ function loadTableData($xeTable: VxeTableConstructor & VxeTablePrivateMethods, d
             handleRecalculateStyle($xeTable, false, false, false)
             updateTreeLineStyle($xeTable)
             syncGanttScrollYStatus($xeTable)
+
             // 如果是自动行高，特殊情况需调用 recalculate 手动刷新
             const { autoHeightTimer1, autoHeightTimer2 } = internalData
             if (autoHeightTimer1) {
               clearTimeout(autoHeightTimer1)
+              internalData.autoHeightTimer1 = undefined
             }
             if (autoHeightTimer2) {
               clearTimeout(autoHeightTimer2)
+              internalData.autoHeightTimer2 = undefined
             }
-            internalData.autoHeightTimer1 = setTimeout(() => {
-              internalData.autoHeightTimer1 = undefined
-              handleLazyRecalculate($xeTable, false, true, true)
-              internalData.autoHeightTimer2 = setTimeout(() => {
-                internalData.autoHeightTimer2 = undefined
+            if (!props.showOverflow) {
+              internalData.autoHeightTimer1 = setTimeout(() => {
+                internalData.autoHeightTimer1 = undefined
                 handleLazyRecalculate($xeTable, false, true, true)
-              }, 3000)
-            }, 2000)
+                internalData.autoHeightTimer2 = setTimeout(() => {
+                  internalData.autoHeightTimer2 = undefined
+                  handleLazyRecalculate($xeTable, false, true, true)
+                }, 3000)
+              }, 2000)
+            }
 
             // 是否变更虚拟滚动
             if (oldScrollYLoad === sYLoad) {
@@ -4154,7 +4131,7 @@ function handleTableColumn($xeTable: VxeTableConstructor & VxeTablePrivateMethod
   const tableColumn = scrollXLoad ? visibleColumn.slice(scrollXStore.startIndex, scrollXStore.endIndex) : visibleColumn.slice(0)
   tableColumn.forEach((column, $index) => {
     const colid = column.id
-    const colRest = fullColumnIdData[colid]
+    const colRest = fullColumnIdData.get(colid)
     if (colRest) {
       colRest.$index = $index
     }
@@ -4309,7 +4286,7 @@ function parseColumns($xeTable: VxeTableConstructor & VxeTablePrivateMethods, is
   }
   visibleColumn.forEach((column, index) => {
     const colid = column.id
-    const colRest = fullColumnIdData[colid]
+    const colRest = fullColumnIdData.get(colid)
     if (colRest) {
       colRest._index = index
     }
@@ -4333,9 +4310,9 @@ function parseColumns($xeTable: VxeTableConstructor & VxeTablePrivateMethods, is
 function initColumnHierarchy($xeTable: VxeTableConstructor & VxeTablePrivateMethods) {
   const internalData = $xeTable as unknown as TableInternalData
 
-  const { collectColumn } = internalData
-  const fullColIdData: Record<string, VxeTableDefines.ColumnCacheItem> = {}
-  const fullColFieldData: Record<string, VxeTableDefines.ColumnCacheItem> = {}
+  const { collectColumn, fullColumnIdData: fullColIdData, fullColumnFieldData: fullColFieldData } = internalData
+  fullColIdData.clear()
+  fullColFieldData.clear()
   let sortIndex = 1
   XEUtils.eachTree(collectColumn, (column, index, items, path, parentColumn) => {
     const { id: colid, field } = column
@@ -4347,15 +4324,13 @@ function initColumnHierarchy($xeTable: VxeTableConstructor & VxeTablePrivateMeth
     column.renderSortNumber = sortIndex
     sortIndex++
     if (field) {
-      if (fullColFieldData[field]) {
+      if (fullColFieldData.has(field)) {
         errLog('vxe.error.colRepet', ['field', field])
       }
-      fullColFieldData[field] = rest
+      fullColFieldData.set(field, rest)
     }
-    fullColIdData[colid] = rest
+    fullColIdData.set(colid, rest)
   })
-  internalData.fullColumnIdData = fullColIdData
-  internalData.fullColumnFieldData = fullColFieldData
 }
 
 function buildColumnInfo($xeTable: VxeTableConstructor & VxeTablePrivateMethods) {
@@ -4453,7 +4428,7 @@ const createGetRowCacheProp = (prop: 'seq' | 'index' | '_index' | '$index') => {
     const { fullAllDataRowIdData } = internalData
     if (row) {
       const rowid = getRowid($xeTable, row)
-      const rowRest = fullAllDataRowIdData[rowid]
+      const rowRest = fullAllDataRowIdData.get(rowid)
       if (rowRest) {
         return rowRest[prop]
       }
@@ -4469,7 +4444,7 @@ const createGetColumnCacheProp = (prop: 'index' | '_index' | '$index') => {
 
     const { fullColumnIdData } = internalData
     if (column) {
-      const colRest = fullColumnIdData[column.id]
+      const colRest = fullColumnIdData.get(column.id)
       if (colRest) {
         return colRest[prop]
       }
@@ -4711,7 +4686,7 @@ function calcCellWidth($xeTable: VxeTableConstructor & VxeTablePrivateMethods) {
     const widthList: Array<{ column: any; colRest: any; colWidth: number }> = []
     autoWidthColumnList.forEach((column) => {
       const colid = column.id
-      const colRest = fullColumnIdData[colid]
+      const colRest = fullColumnIdData.get(colid)
       const colWidth = calcColumnAutoWidth($xeTable, column, el)
       widthList.push({ column, colRest, colWidth })
     })
@@ -4765,7 +4740,7 @@ function updateColumnOffsetLeft($xeTable: VxeTableConstructor & VxeTablePrivateM
   for (let cIndex = 0, rLen = visibleColumn.length; cIndex < rLen; cIndex++) {
     const column = visibleColumn[cIndex]
     const colid = column.id
-    const colRest = fullColumnIdData[colid]
+    const colRest = fullColumnIdData.get(colid)
     if (colRest) {
       colRest.oLeft = offsetLeft
     }
@@ -4792,11 +4767,11 @@ function updateRowOffsetTop($xeTable: VxeTableConstructor & VxeTablePrivateMetho
   for (let rIndex = 0, rLen = afterFullData.length; rIndex < rLen; rIndex++) {
     const row = afterFullData[rIndex]
     const rowid = handleGetRowId(row)
-    const rowRest = fullAllDataRowIdData[rowid] || {}
+    const rowRest = fullAllDataRowIdData.get(rowid) || ({} as VxeTableDefines.RowCacheItem)
     rowRest.oTop = offsetTop
     offsetTop += getCellRestHeight(rowRest, cellOpts, rowOpts, defaultRowHeight)
     // 是否展开行
-    if (expandColumn && rowExpandedMaps[rowid]) {
+    if (expandColumn && rowExpandedMaps.get(rowid)) {
       offsetTop += rowRest.expandHeight || expandOpts.height || 0
     }
   }
@@ -4839,7 +4814,7 @@ function updateRowExpandStyle($xeTable: VxeTableConstructor & VxeTablePrivateMet
       XEUtils.arrayEach(rowExpandEl.children, (reEl) => {
         const expandEl = reEl as HTMLDivElement
         const rowid = expandEl.getAttribute('rowid') || ''
-        const rowRest = fullAllDataRowIdData[rowid]
+        const rowRest = fullAllDataRowIdData.get(rowid)
         if (rowRest) {
           const expandHeight = expandEl.offsetHeight
           const trEl = trElemMap.get(rowid)
@@ -4915,22 +4890,22 @@ function updateTreeLineStyle($xeTable: VxeTableConstructor & VxeTablePrivateMeth
 
   const handleNodeRow = (row: any, rIndex: number, rows: any[]) => {
     const rowid = handleGetRowId(row)
-    const rowRest = fullAllDataRowIdData[rowid] || {}
+    const rowRest = fullAllDataRowIdData.get(rowid) || ({} as VxeTableDefines.RowCacheItem)
     const childList: any[] = row[transform ? mapChildrenField : childrenField]
     const prevRow = rows[rIndex - 1] || null
     const nextRow = rows[rIndex + 1] || null
-    if (childList && childList.length && treeExpandedMaps[rowid]) {
+    if (childList && childList.length && treeExpandedMaps.get(rowid)) {
       expParentList.push({ row, prevRow, nextRow })
       childList.forEach((childRow, crIndex) => {
         const childRowid = handleGetRowId(childRow)
-        if (treeExpandedMaps[childRowid]) {
+        if (treeExpandedMaps.get(childRowid)) {
           handleNodeRow(childRow, crIndex, childList)
         }
       })
     } else {
       if (nextRow) {
         const nextRowid = handleGetRowId(nextRow)
-        const nextRowRest = fullAllDataRowIdData[nextRowid] || {}
+        const nextRowRest = fullAllDataRowIdData.get(nextRowid) || ({} as VxeTableDefines.RowCacheItem)
         const currCellHeight = getCellRestHeight(rowRest, cellOpts, rowOpts, defaultRowHeight)
         const nextCellHeight = getCellRestHeight(nextRowRest, cellOpts, rowOpts, defaultRowHeight)
         rowRest.oHeight = currCellHeight
@@ -4948,16 +4923,16 @@ function updateTreeLineStyle($xeTable: VxeTableConstructor & VxeTablePrivateMeth
   XEUtils.lastArrayEach(expParentList, ({ row, nextRow }) => {
     const rowid = handleGetRowId(row)
     const childList: any[] = row[transform ? mapChildrenField : childrenField]
-    const rowRest = fullAllDataRowIdData[rowid]
+    const rowRest = fullAllDataRowIdData.get(rowid)
     if (rowRest) {
       const currCellHeight = getCellRestHeight(rowRest, cellOpts, rowOpts, defaultRowHeight)
       let countOffsetHeight = currCellHeight
       let countLineHeight = 0
       childList.forEach((childRow) => {
         const childRowid = handleGetRowId(childRow)
-        const childRowRest = fullAllDataRowIdData[childRowid] || {}
+        const childRowRest = fullAllDataRowIdData.get(childRowid) || ({} as VxeTableDefines.RowCacheItem)
         const childList: any[] = childRow[transform ? mapChildrenField : childrenField]
-        if (treeExpandedMaps[childRowid] && childList && childList.length) {
+        if (treeExpandedMaps.get(childRowid) && childList && childList.length) {
           countOffsetHeight += childRowRest.oHeight || 0
           countLineHeight += childRowRest.oHeight || 0
         } else {
@@ -4970,7 +4945,7 @@ function updateTreeLineStyle($xeTable: VxeTableConstructor & VxeTablePrivateMeth
       })
       if (nextRow) {
         const nextRowid = handleGetRowId(nextRow)
-        const nextRowRest = fullAllDataRowIdData[nextRowid] || {}
+        const nextRowRest = fullAllDataRowIdData.get(nextRowid) || ({} as VxeTableDefines.RowCacheItem)
         const currCellHeight = getCellRestHeight(rowRest, cellOpts, rowOpts, defaultRowHeight)
         const nextCellHeight = getCellRestHeight(nextRowRest, cellOpts, rowOpts, defaultRowHeight)
         countOffsetHeight += currCellHeight
@@ -5100,7 +5075,7 @@ function handleUpdateSnapshotStackData($xeTable: VxeTableConstructor & VxeTableP
   const reactData = $xeTable as unknown as TableReactData
   const internalData = $xeTable as unknown as TableInternalData
 
-  const { treeConfig } = props
+  const { treeConfig, mouseConfig } = props
   const { editStore } = reactData
   const { fullAllDataRowIdData, fullColumnIdData } = internalData
   if (!stackObj) {
@@ -5113,7 +5088,7 @@ function handleUpdateSnapshotStackData($xeTable: VxeTableConstructor & VxeTableP
   const iRowMaps = new Map<string, any>()
   insertData.forEach((item) => {
     const rowid = getRowid($xeTable, item)
-    const rest = fullAllDataRowIdData[rowid]
+    const rest = fullAllDataRowIdData.get(rowid)
     let row = item
     if (rest) {
       row = rest.row
@@ -5125,7 +5100,7 @@ function handleUpdateSnapshotStackData($xeTable: VxeTableConstructor & VxeTableP
   const rRowMaps = new Map<string, any>()
   removeData.forEach((item) => {
     const rowid = getRowid($xeTable, item)
-    const rest = fullAllDataRowIdData[rowid]
+    const rest = fullAllDataRowIdData.get(rowid)
     let row = item
     if (rest) {
       row = rest.row
@@ -5136,7 +5111,7 @@ function handleUpdateSnapshotStackData($xeTable: VxeTableConstructor & VxeTableP
 
   const afterFullList = visibleData.map((item) => {
     const rowid = getRowid($xeTable, item)
-    const rest = fullAllDataRowIdData[rowid]
+    const rest = fullAllDataRowIdData.get(rowid)
     let row = item
     if (rest) {
       row = rest.row
@@ -5175,9 +5150,11 @@ function handleUpdateSnapshotStackData($xeTable: VxeTableConstructor & VxeTableP
       selectRowid = selectActiveInfo.rowid
       selectColid = selectActiveInfo.colid
     }
-    if (selectRowid && selectColid && mouseOpts.selected) {
-      const editRow = fullAllDataRowIdData[selectRowid] ? fullAllDataRowIdData[selectRowid].row : null
-      const editColumn = fullColumnIdData[selectColid] ? fullColumnIdData[selectColid].column : null
+    if (selectRowid && selectColid && hasEnableConf(mouseConfig, mouseOpts) && mouseOpts.selected) {
+      const editRowRest = fullAllDataRowIdData.get(selectRowid)
+      const editColumnRest = fullColumnIdData.get(selectColid)
+      const editRow = editRowRest ? editRowRest.row : null
+      const editColumn = editColumnRest ? editColumnRest.column : null
       if (editRow && editColumn) {
         const params = {
           row: editRow,
@@ -5305,6 +5282,32 @@ const tableMethods: any = {
 
     return $xeGGWrapper ? $xeGGWrapper.getExcludeHeight() : 0
   },
+  getCustomSimpleMode () {
+    const $xeTable = this as VxeTableConstructor & VxeTablePrivateMethods
+    const props = $xeTable
+    const $xeGrid = $xeTable.$xeGrid as VxeGridConstructor & VxeGridPrivateMethods
+    const $xeGantt = $xeTable.$xeGantt
+    const $xeGGWrapper = $xeGrid || $xeGantt
+
+    const { minHeight, height } = props
+    const customOpts = $xeTable.computeCustomOpts
+    const { mode, popupOptions, placement } = customOpts
+    if ($xeGGWrapper || !placement || placement === 'top-left' || placement === 'top-right') {
+      if (!(mode === 'modal' || mode === 'drawer')) {
+        const { mode } = popupOptions || {}
+        if (!mode || mode === 'auto') {
+          if (height || minHeight) {
+            return 'inside'
+          }
+          return 'outside'
+        }
+        if (mode) {
+          return mode
+        }
+      }
+    }
+    return ''
+  },
   /**
    * 重置表格的一切数据状态
    */
@@ -5372,7 +5375,7 @@ const tableMethods: any = {
     const internalData = $xeTable as unknown as TableInternalData
 
     const { scrollYLoad } = reactData
-    const { scrollYStore, fullDataRowIdData } = internalData
+    const { scrollYStore, fullDataRowIdData, visibleDataRowIdData } = internalData
     const $xeGanttView = internalData.xeGanttView
     let fullList: any[] = internalData.afterFullData
     // 是否进行数据处理
@@ -5382,25 +5385,25 @@ const tableMethods: any = {
       // 如果为虚拟树，将树结构拍平
       fullList = handleVirtualTreeToList($xeTable)
       // 更新数据后清除合并缓存，涉及分组、筛选、排序等
-      internalData.mergeHeaderRowMaps = {}
-      internalData.mergeHeaderColMaps = {}
-      internalData.mergeBodyRowMaps = {}
-      internalData.mergeBodyColMaps = {}
-      internalData.mergeFooterRowMaps = {}
-      internalData.mergeFooterColMaps = {}
+      const { mergeHeaderRowMaps, mergeHeaderColMaps, mergeBodyRowMaps, mergeBodyColMaps, mergeFooterRowMaps, mergeFooterColMaps } = internalData
+      mergeHeaderRowMaps.clear()
+      mergeHeaderColMaps.clear()
+      mergeBodyRowMaps.clear()
+      mergeBodyColMaps.clear()
+      mergeFooterRowMaps.clear()
+      mergeFooterColMaps.clear()
     }
     const tableData = scrollYLoad ? fullList.slice(scrollYStore.startIndex, scrollYStore.endIndex) : fullList.slice(0)
-    const visibleDataRowIdMaps: Record<string, any> = {}
+    visibleDataRowIdData.clear()
     tableData.forEach((row, $index) => {
       const rowid = getRowid($xeTable, row)
-      const rest = fullDataRowIdData[rowid]
+      const rest = fullDataRowIdData.get(rowid)
       if (rest) {
         rest.$index = $index
       }
-      visibleDataRowIdMaps[rowid] = row
+      visibleDataRowIdData.set(rowid, row)
     })
     reactData.tableData = tableData
-    internalData.visibleDataRowIdData = visibleDataRowIdMaps
     if ($xeGanttView && $xeGanttView.updateViewData) {
       $xeGanttView.updateViewData(force)
     }
@@ -5586,15 +5589,17 @@ const tableMethods: any = {
 
     const { treeConfig } = props
     const { isRowGroupStatus } = reactData
-    const { currKeyField, fullAllDataRowIdData, tableFullData, tableFullTreeData, tableFullGroupData, treeExpandedMaps, rowExpandedMaps, selectCheckboxMaps } = internalData
-    const fullAllDataRowIdMaps: Record<string, VxeTableDefines.RowCacheItem> = isReset ? {} : { ...fullAllDataRowIdData } // 存在已删除数据
-    const fullDataRowIdMaps: Record<string, VxeTableDefines.RowCacheItem> = {}
+    const { currKeyField, fullAllDataRowIdData, fullDataRowIdData, tableFullData, tableFullTreeData, tableFullGroupData, treeExpandedMaps, rowExpandedMaps, selectCheckboxMaps } = internalData
+    if (isReset) {
+      fullAllDataRowIdData.clear()
+    }
+    fullDataRowIdData.clear()
 
     const idMaps: Record<string, boolean> = {}
     const { handleUpdateRowId } = createHandleUpdateRowId($xeTable)
     let rowNum = 0
     const handleRowCache = (row: any, index: number, items: any, currIndex: number, parentRow: any, rowid: string, level: number, seq: string | number) => {
-      let rowRest = fullAllDataRowIdMaps[rowid]
+      let rowRest = fullAllDataRowIdData.get(rowid)
       if (idMaps[rowid]) {
         errLog('vxe.error.repeatKey', [currKeyField, rowid])
       }
@@ -5636,13 +5641,13 @@ const tableMethods: any = {
       if (selectCheckboxMaps.has(rowid)) {
         selectCheckboxMaps.set(rowid, row)
       }
-      if (rowExpandedMaps[rowid]) {
-        rowExpandedMaps[rowid] = row
+      if (rowExpandedMaps.get(rowid)) {
+        rowExpandedMaps.set(rowid, row)
       }
 
       idMaps[rowid] = true
-      fullDataRowIdMaps[rowid] = rowRest
-      fullAllDataRowIdMaps[rowid] = rowRest
+      fullDataRowIdData.set(rowid, rowRest)
+      fullAllDataRowIdData.set(rowid, rowRest)
     }
 
     if (treeConfig) {
@@ -5658,9 +5663,9 @@ const tableMethods: any = {
             if (row[hasChildField] && row[childrenField] === undefined) {
               row[childrenField] = null
             }
-            if (treeExpandedMaps[rowid]) {
+            if (treeExpandedMaps.get(rowid)) {
               if (!row[childrenField] || !row[childrenField].length) {
-                delete treeExpandedMaps[rowid]
+                treeExpandedMaps.delete(rowid)
               }
             }
           }
@@ -5685,8 +5690,6 @@ const tableMethods: any = {
       })
     }
 
-    internalData.fullDataRowIdData = fullDataRowIdMaps
-    internalData.fullAllDataRowIdData = fullAllDataRowIdMaps
     reactData.treeExpandedFlag++
   },
   cacheSourceMap(fullData: any[]) {
@@ -5731,7 +5734,7 @@ const tableMethods: any = {
     const treeOpts = $xeTable.computeTreeOpts
     const { transform, rowField, parentField, mapChildrenField } = treeOpts
     const childrenField = treeOpts.children || treeOpts.childrenField
-    const parentRest = fullAllDataRowIdData[getRowid($xeTable, row)]
+    const parentRest = fullAllDataRowIdData.get(getRowid($xeTable, row))
     const parentLevel = parentRest ? parentRest.level : 0
     return $xeTable.createData(childRecords).then((rows: any) => {
       if (keepSource) {
@@ -5749,7 +5752,7 @@ const tableMethods: any = {
         rows,
         (childRow, index, items, path, parentItem, nodes) => {
           const rowid = getRowid($xeTable, childRow)
-          const parentRow = parentItem || parentRest.row
+          const parentRow = parentItem || (parentRest && parentRest.row)
           if (transform && !childRow[parentField]) {
             childRow[parentField] = row[rowField]
           }
@@ -5772,8 +5775,8 @@ const tableMethods: any = {
             oTop: 0,
             expandHeight: 0
           }
-          fullDataRowIdData[rowid] = rest
-          fullAllDataRowIdData[rowid] = rest
+          fullDataRowIdData.set(rowid, rest)
+          fullAllDataRowIdData.set(rowid, rest)
         },
         { children: childrenField }
       )
@@ -5797,7 +5800,7 @@ const tableMethods: any = {
       const { fullAllDataRowIdData } = internalData
       const rowid = tr.getAttribute('rowid')
       if (rowid) {
-        const rowRest = fullAllDataRowIdData[rowid]
+        const rowRest = fullAllDataRowIdData.get(rowid)
         if (rowRest) {
           return {
             rowid: rowRest.rowid,
@@ -5823,7 +5826,7 @@ const tableMethods: any = {
       const { fullColumnIdData } = internalData
       const colid = cell.getAttribute('colid')
       if (colid) {
-        const colRest = fullColumnIdData[colid]
+        const colRest = fullColumnIdData.get(colid)
         if (colRest) {
           return {
             colid: colRest.colid,
@@ -6019,7 +6022,7 @@ const tableMethods: any = {
     if (targetRows.length) {
       targetRows.forEach((item: any) => {
         const rowid = handleGetRowId(item)
-        const rowRest = fullAllDataRowIdData[rowid]
+        const rowRest = fullAllDataRowIdData.get(rowid)
         if (rowRest) {
           const row = rowRest.row
           if (!$xeTable.isInsertByRow(row)) {
@@ -6030,7 +6033,7 @@ const tableMethods: any = {
               } else {
                 XEUtils.destructuring(row, XEUtils.clone(oRow, true))
               }
-              if (!fullDataRowIdData[rowid] && $xeTable.isRemoveByRow(row)) {
+              if (!fullDataRowIdData.get(rowid) && $xeTable.isRemoveByRow(row)) {
                 removeRowMaps.delete(rowid)
                 tableFullData.unshift(row)
                 afterFullData.unshift(row)
@@ -6223,11 +6226,11 @@ const tableMethods: any = {
       const { fullAllDataRowIdData } = internalData
       const rowid = getRowid($xeTable, row)
       const colid = column.id
-      const rowRest = fullAllDataRowIdData[rowid]
+      const rowRest = fullAllDataRowIdData.get(rowid)
       if (rowRest) {
         formatData = rowRest.formatData
         if (!formatData) {
-          formatData = fullAllDataRowIdData[rowid].formatData = {}
+          formatData = rowRest.formatData = {}
         }
         if (rowRest && formatData[colid]) {
           const ftValue = formatData[colid].value
@@ -6281,7 +6284,7 @@ const tableMethods: any = {
     if (rowid) {
       const colid = column.id
       const rowid = getRowid($xeTable, row)
-      const rowRest = fullAllDataRowIdData[rowid]
+      const rowRest = fullAllDataRowIdData.get(rowid)
       if (rowRest) {
         const formatData = rowRest.formatData
         if (formatData) {
@@ -6298,7 +6301,7 @@ const tableMethods: any = {
 
     const { tableData, tableColumn } = reactData
     const { fullAllDataRowIdData } = internalData
-    XEUtils.each(fullAllDataRowIdData, (rowRest: VxeTableDefines.FooterRowCacheItem) => {
+    fullAllDataRowIdData.forEach((rowRest: VxeTableDefines.FooterRowCacheItem) => {
       if (rowRest.formatData) {
         rowRest.formatData = undefined
       }
@@ -6326,9 +6329,10 @@ const tableMethods: any = {
       let formatData: Record<string, VxeTableDefines.RowCacheFormatObj> | undefined
       const { headerFullDataColData } = internalData
       const colid = column.id
-      let colRest = headerFullDataColData[colid]
+      let colRest = headerFullDataColData.get(colid)
       if (!colRest) {
-        colRest = headerFullDataColData[colid] = {}
+        colRest = {}
+        headerFullDataColData.set(colid, colRest)
       }
       const formatObj = colRest.formatObj
       if (formatObj && formatObj.value === cellLabel) {
@@ -6369,7 +6373,7 @@ const tableMethods: any = {
     }
     const { headerFullDataColData } = internalData
     const colid = column.id
-    const colRest = headerFullDataColData[colid]
+    const colRest = headerFullDataColData.get(colid)
     if (colRest) {
       colRest.formatObj = undefined
     }
@@ -6382,7 +6386,7 @@ const tableMethods: any = {
 
     const { tableColumn } = reactData
     const { headerFullDataColData } = internalData
-    XEUtils.each(headerFullDataColData, (colRest: VxeTableDefines.HeaderColCacheItem) => {
+    headerFullDataColData.forEach((colRest: VxeTableDefines.HeaderColCacheItem) => {
       if (colRest.formatObj) {
         colRest.formatObj = undefined
       }
@@ -6421,13 +6425,14 @@ const tableMethods: any = {
       const $rowIndex = footerTableData.indexOf(row)
       let rowRest: any = null
       if ($rowIndex > -1) {
-        rowRest = footerFullDataRowData[$rowIndex]
+        rowRest = footerFullDataRowData.get($rowIndex)
         if (!rowRest) {
-          rowRest = footerFullDataRowData[$rowIndex] = {}
+          rowRest = {}
+          footerFullDataRowData.set($rowIndex, rowRest)
         }
         formatData = rowRest.formatData
         if (!formatData) {
-          formatData = footerFullDataRowData[$rowIndex].formatData = {}
+          formatData = rowRest.formatData = {}
         }
         if (rowRest && formatData[colid]) {
           if (formatData[colid].value === itemValue) {
@@ -6476,7 +6481,7 @@ const tableMethods: any = {
     const { footerFullDataRowData } = internalData
     const colid = column.id
     const $rowIndex = footerTableData.indexOf(row)
-    const rowRest = footerFullDataRowData[$rowIndex]
+    const rowRest = footerFullDataRowData.get($rowIndex)
     if (rowRest) {
       const formatData = rowRest.formatData
       if (formatData) {
@@ -6492,7 +6497,7 @@ const tableMethods: any = {
 
     const { tableData, tableColumn } = reactData
     const { footerFullDataRowData } = internalData
-    XEUtils.each(footerFullDataRowData, (rowRest: VxeTableDefines.FooterRowCacheItem) => {
+    footerFullDataRowData.forEach((rowRest: VxeTableDefines.FooterRowCacheItem) => {
       if (rowRest.formatData) {
         rowRest.formatData = undefined
       }
@@ -6535,7 +6540,7 @@ const tableMethods: any = {
     const internalData = $xeTable as unknown as TableInternalData
 
     const { insertRowMaps } = internalData
-    return $xeTable.remove(XEUtils.values(insertRowMaps))
+    return $xeTable.remove(Array.from(insertRowMaps.values()))
   },
   /**
    * 检查行或列数据是否发生改变
@@ -6549,8 +6554,8 @@ const tableMethods: any = {
     const { fullDataRowIdData, sourceDataRowIdData } = internalData
     const keepFields = $xeTable.computeKeepFields
     if (keepSource && editConfig) {
-      const rowid = XEUtils.isString(rowOrId) || XEUtils.isNumber(rowOrId) ? rowOrId : getRowid($xeTable, rowOrId)
-      const rowRest = fullDataRowIdData[rowid]
+      const rowid = XEUtils.isString(rowOrId) || XEUtils.isNumber(rowOrId) ? '' + rowOrId : getRowid($xeTable, rowOrId)
+      const rowRest = fullDataRowIdData.get(rowid)
       // 新增的数据不需要检测
       if (!rowRest) {
         return false
@@ -6585,7 +6590,7 @@ const tableMethods: any = {
       const { handleGetRowId } = createHandleGetRowId($xeTable)
       const handleCell = (item: any) => {
         const rowid = handleGetRowId(item)
-        const rowRest = fullDataRowIdData[rowid]
+        const rowRest = fullDataRowIdData.get(rowid)
         // 新增的数据不需要检测
         if (!rowRest) {
           return
@@ -6599,7 +6604,8 @@ const tableMethods: any = {
           const field = keepFields[i]
           const { result, newValue, oldValue } = eqCellValue(row, oRow, field)
           if (!result) {
-            const column = fullColumnFieldData[field] ? fullColumnFieldData[field].column : null
+            const colRest = fullColumnFieldData.get(field)
+            const column = colRest ? colRest.column : null
             cellList.push({ row, rowid, column, field, newValue, oldValue })
           }
         }
@@ -6641,7 +6647,8 @@ const tableMethods: any = {
     const internalData = $xeTable as unknown as TableInternalData
 
     const { fullColumnIdData } = internalData
-    return fullColumnIdData[colid] ? fullColumnIdData[colid].column : null
+    const colRest = fullColumnIdData.get(colid)
+    return colRest ? colRest.column : null
   },
   /**
    * 根据列的字段名获取列
@@ -6652,7 +6659,8 @@ const tableMethods: any = {
     const internalData = $xeTable as unknown as TableInternalData
 
     const { fullColumnFieldData } = internalData
-    return fullColumnFieldData[field] ? fullColumnFieldData[field].column : null
+    const colRest = fullColumnFieldData.get(field)
+    return colRest ? colRest.column : null
   },
   getParentColumn(fieldOrColumn: any) {
     const $xeTable = this as VxeTableConstructor & VxeTablePrivateMethods
@@ -6660,7 +6668,8 @@ const tableMethods: any = {
 
     const { fullColumnIdData } = internalData
     const column = handleFieldOrColumn($xeTable, fieldOrColumn)
-    return column && column.parentId && fullColumnIdData[column.parentId] ? fullColumnIdData[column.parentId].column : null
+    const parentRest = column && column.parentId ? fullColumnIdData.get(column.parentId) : null
+    return parentRest ? parentRest.column : null
   },
   /**
    * 获取当前表格的列
@@ -6700,7 +6709,7 @@ const tableMethods: any = {
     const { dragToChild, dragPos, isCrossDrag } = Object.assign({}, options)
     const dragCol = handleFieldOrColumn($xeTable, fieldOrColumn)
     let prevDragCol: VxeTableDefines.ColumnInfo | null = null
-    const colRest = dragCol ? fullColumnIdData[dragCol.id] : null
+    const colRest = dragCol ? fullColumnIdData.get(dragCol.id) : null
     let defPos: 'left' | 'right' = 'left'
     if (XEUtils.isNumber(targetFieldOrColumn)) {
       if (colRest && targetFieldOrColumn) {
@@ -6719,7 +6728,7 @@ const tableMethods: any = {
       }
     } else {
       prevDragCol = handleFieldOrColumn($xeTable, targetFieldOrColumn)
-      const targetColRest = prevDragCol ? fullColumnIdData[prevDragCol.id] : null
+      const targetColRest = prevDragCol ? fullColumnIdData.get(prevDragCol.id) : null
       if (colRest && targetColRest) {
         if (targetColRest._index > colRest._index) {
           defPos = 'right'
@@ -6754,7 +6763,7 @@ const tableMethods: any = {
     const dragRow = handleRowidOrRow($xeTable, rowidOrRow)
     let prevDragRow: any = null
     let defPos: 'top' | 'bottom' = 'top'
-    const rowRest = dragRow ? fullAllDataRowIdData[getRowid($xeTable, dragRow)] : null
+    const rowRest = dragRow ? fullAllDataRowIdData.get(getRowid($xeTable, dragRow)) : null
     if (XEUtils.isNumber(targetRowidOrRow)) {
       if (rowRest && targetRowidOrRow) {
         let currList = afterFullData
@@ -6778,7 +6787,7 @@ const tableMethods: any = {
       }
     } else {
       prevDragRow = handleRowidOrRow($xeTable, targetRowidOrRow)
-      const targetRowRest = prevDragRow ? fullAllDataRowIdData[getRowid($xeTable, prevDragRow)] : null
+      const targetRowRest = prevDragRow ? fullAllDataRowIdData.get(getRowid($xeTable, prevDragRow)) : null
       if (rowRest && targetRowRest) {
         if (targetRowRest._index > rowRest._index) {
           defPos = 'bottom'
@@ -6837,10 +6846,11 @@ const tableMethods: any = {
           rowList = currTableData.filter((row) => XEUtils.get(row, checkField))
         }
       } else {
-        const currMaps = isFull || (treeConfig && !transform) ? fullDataRowIdData : afterFullRowMaps
+        const isFullMaps = isFull || (treeConfig && !transform)
         selectCheckboxMaps.forEach((row, rowid) => {
-          if (currMaps[rowid]) {
-            rowList.push(fullDataRowIdData[rowid].row)
+          const rowRest = fullDataRowIdData.get(rowid)
+          if (isFullMaps ? rowRest : afterFullRowMaps.has(rowid)) {
+            rowList.push(rowRest ? rowRest.row : row)
           }
         })
       }
@@ -6877,7 +6887,7 @@ const tableMethods: any = {
         rowid = getRowid($xeTable, rowOrRowid)
       }
       if (rowid) {
-        const rest = fullAllDataRowIdData[rowid]
+        const rest = fullAllDataRowIdData.get(rowid)
         const row = rest ? rest.row : null
         if (row) {
           return row[transform ? mapChildrenField : childrenField] || []
@@ -6904,7 +6914,7 @@ const tableMethods: any = {
         rowid = getRowid($xeTable, rowOrRowid)
       }
       if (rowid) {
-        const rest = fullAllDataRowIdData[rowid]
+        const rest = fullAllDataRowIdData.get(rowid)
         if (rest) {
           return rest.level
         }
@@ -6930,7 +6940,7 @@ const tableMethods: any = {
         rowid = getRowid($xeTable, rowOrRowid)
       }
       if (rowid) {
-        const rest = fullAllDataRowIdData[rowid]
+        const rest = fullAllDataRowIdData.get(rowid)
         if (rest) {
           return rest.parent
         }
@@ -6954,7 +6964,8 @@ const tableMethods: any = {
 
     const { fullAllDataRowIdData } = internalData
     const rowid = XEUtils.eqNull(cellValue) ? '' : encodeURIComponent(cellValue)
-    return fullAllDataRowIdData[rowid] ? fullAllDataRowIdData[rowid].row : null
+    const rowRest = fullAllDataRowIdData.get(rowid)
+    return rowRest ? rowRest.row : null
   },
   /**
    * 根据行获取行的唯一主键
@@ -7223,7 +7234,7 @@ const tableMethods: any = {
       .then(() => {
         // 恢复数据聚合分组
         const { isRowGroupStatus, rowGroupList } = reactData
-        if (isRowGroupStatus && !!$xeTable.handlePivotTableAggData) {
+        if (isRowGroupStatus && !!$xeTable.handlePtTableAggData) {
           const rowGroupFields = $xeTable.computeRowGroupFields
           if (rowGroupFields ? rowGroupFields.length : rowGroupList.length) {
             if (rowGroupFields && rowGroupFields.length) {
@@ -7380,7 +7391,7 @@ const tableMethods: any = {
     }
     if (isCustomAggGroup && isRowGroupStatus) {
       rowGroupList.forEach((aggConf) => {
-        const colRest = fullColumnFieldData[aggConf.field]
+        const colRest = fullColumnFieldData.get(aggConf.field)
         if (colRest) {
           aggGroupData[colRest.column.getKey()] = true
         }
@@ -7728,7 +7739,7 @@ const tableMethods: any = {
         })
       }
       const colid = resizeColumn.id
-      const colRest = fullColumnIdData[colid]
+      const colRest = fullColumnIdData.get(colid)
       const dragBtnElem = evnt.target as HTMLDivElement
       const cell = dragBtnElem.parentNode as HTMLTableCellElement
       const cellParams = Object.assign(params, { cell, $table: $xeTable })
@@ -7800,7 +7811,7 @@ const tableMethods: any = {
       return
     }
     const rowid = getRowid($xeTable, row)
-    const rowRest = fullAllDataRowIdData[rowid]
+    const rowRest = fullAllDataRowIdData.get(rowid)
     if (!rowRest) {
       return
     }
@@ -7901,7 +7912,7 @@ const tableMethods: any = {
       const { actived } = editStore
       const { row } = params
       const rowid = getRowid($xeTable, row)
-      const rowRest = fullAllDataRowIdData[rowid]
+      const rowRest = fullAllDataRowIdData.get(rowid)
       if (!rowRest) {
         return
       }
@@ -7935,7 +7946,7 @@ const tableMethods: any = {
     let status = false
     if (heightConf) {
       XEUtils.each(heightConf, (height, rowid) => {
-        const rowRest = fullAllDataRowIdData[rowid]
+        const rowRest = fullAllDataRowIdData.get(rowid)
         if (rowRest) {
           const rHeight = XEUtils.toInteger(height)
           if (rHeight) {
@@ -7968,7 +7979,7 @@ const tableMethods: any = {
     const rest: Record<string, number> = {}
     afterFullData.forEach((row) => {
       const rowid = handleGetRowId(row)
-      const rowRest = fullAllDataRowIdData[rowid]
+      const rowRest = fullAllDataRowIdData.get(rowid)
       if (rowRest) {
         const resizeHeight = rowRest.resizeHeight
         if (resizeHeight || isFull) {
@@ -7992,8 +8003,8 @@ const tableMethods: any = {
       const { handleGetRowId } = createHandleGetRowId($xeTable)
       el.setAttribute('data-calc-row', 'Y')
       rows.forEach((row) => {
-        const rowid = XEUtils.isString(row) || XEUtils.isNumber(row) ? row : handleGetRowId(row)
-        const rowRest = fullAllDataRowIdData[rowid]
+        const rowid = XEUtils.isString(row) || XEUtils.isNumber(row) ? '' + row : handleGetRowId(row)
+        const rowRest = fullAllDataRowIdData.get(rowid)
         if (rowRest) {
           rowRest.resizeHeight = calcCellAutoHeight($xeTable, rowid, rowRest, el)
           status = true
@@ -8024,8 +8035,8 @@ const tableMethods: any = {
     if (rHeight) {
       const { handleGetRowId } = createHandleGetRowId($xeTable)
       rows.forEach((row) => {
-        const rowid = XEUtils.isString(row) || XEUtils.isNumber(row) ? row : handleGetRowId(row)
-        const rowRest = fullAllDataRowIdData[rowid]
+        const rowid = XEUtils.isString(row) || XEUtils.isNumber(row) ? '' + row : handleGetRowId(row)
+        const rowRest = fullAllDataRowIdData.get(rowid)
         if (rowRest) {
           rowRest.resizeHeight = rHeight
           if (!status) {
@@ -8048,8 +8059,8 @@ const tableMethods: any = {
     const rowOpts = $xeTable.computeRowOpts
     const cellOpts = $xeTable.computeCellOpts
     const defaultRowHeight = $xeTable.computeDefaultRowHeight
-    const rowid = XEUtils.isString(rowOrId) || XEUtils.isNumber(rowOrId) ? rowOrId : getRowid($xeTable, rowOrId)
-    const rowRest = fullAllDataRowIdData[rowid]
+    const rowid = XEUtils.isString(rowOrId) || XEUtils.isNumber(rowOrId) ? '' + rowOrId : getRowid($xeTable, rowOrId)
+    const rowRest = fullAllDataRowIdData.get(rowid)
     if (rowRest) {
       return getCellRestHeight(rowRest, cellOpts, rowOpts, defaultRowHeight)
     }
@@ -8393,8 +8404,8 @@ const tableMethods: any = {
     if (isEsc) {
       $xeTable.preventEvent(evnt, 'event.keydown', null, () => {
         $xeTable.dispatchEvent('keydown-start', {}, evnt)
-        if (hasEnableConf(keyboardConfig, keyboardOpts) && hasEnableConf(mouseConfig, mouseOpts) && mouseOpts.area && $xeTable.handleKdClAreaEvent) {
-          $xeTable.handleKdClAreaEvent(evnt)
+        if (hasEnableConf(keyboardConfig, keyboardOpts) && hasEnableConf(mouseConfig, mouseOpts) && mouseOpts.area && $xeTable.handleKdClAaEvent) {
+          $xeTable.handleKdClAaEvent(evnt)
         } else if (actived.row || filterStore.visible || ctxMenuStore.visible) {
           evnt.stopPropagation()
           // 如果按下了 Esc 键，关闭快捷菜单、筛选
@@ -8485,8 +8496,8 @@ const tableMethods: any = {
           } else {
             $xeTable.moveCtxMenu(evnt, ctxMenuStore, 'selected', isRightArrow, true, menuList)
           }
-        } else if (hasEnableConf(keyboardConfig, keyboardOpts) && hasEnableConf(mouseConfig, mouseOpts) && mouseOpts.area && $xeTable.handleKdClAreaEvent) {
-          $xeTable.handleKdClAreaEvent(evnt)
+        } else if (hasEnableConf(keyboardConfig, keyboardOpts) && hasEnableConf(mouseConfig, mouseOpts) && mouseOpts.area && $xeTable.handleKdClAaEvent) {
+          $xeTable.handleKdClAaEvent(evnt)
         } else if (isEsc) {
           // 如果按下了 Esc 键，关闭快捷菜单、筛选
           if ($xeTable.closeMenu) {
@@ -8499,7 +8510,7 @@ const tableMethods: any = {
               const params = actived.args
               $xeTable.handleClearEdit(evnt)
               // 如果配置了选中功能，则为选中状态
-              if (mouseOpts.selected) {
+              if (hasEnableConf(mouseConfig, mouseOpts) && mouseOpts.selected) {
                 $xeTable.$nextTick(() => $xeTable.handleSelected(params, evnt))
               }
             }
@@ -8649,7 +8660,7 @@ const tableMethods: any = {
         } else if (operArrow && hasEnableConf(keyboardConfig, keyboardOpts) && keyboardOpts.isArrow) {
           if (!isEditStatus) {
             // 如果按下了方向键
-            if (mouseOpts.selected && selectRow && selectColumn) {
+            if (hasEnableConf(mouseConfig, mouseOpts) && mouseOpts.selected && selectRow && selectColumn) {
               $xeTable.moveArrowSelected(selected.args, isLeftArrow, isUpArrow, isRightArrow, isDwArrow, evnt)
             } else {
               // 当前行按键上下移动
@@ -8920,8 +8931,8 @@ const tableMethods: any = {
     const { actived } = editStore
     if (isActivated && !filterStore.visible) {
       if (!(actived.row || actived.column)) {
-        if (hasEnableConf(keyboardConfig, keyboardOpts) && keyboardOpts.isClip && hasEnableConf(mouseConfig, mouseOpts) && mouseOpts.area && $xeTable.handleCyClAreaEvent) {
-          $xeTable.handleCyClAreaEvent(evnt)
+        if (hasEnableConf(keyboardConfig, keyboardOpts) && keyboardOpts.isClip && hasEnableConf(mouseConfig, mouseOpts) && mouseOpts.area && $xeTable.handleCopyClAaEvent) {
+          $xeTable.handleCopyClAaEvent(evnt)
         }
       }
       $xeTable.dispatchEvent('copy', {}, evnt)
@@ -8951,13 +8962,22 @@ const tableMethods: any = {
   handleGlobalResizeEvent() {
     const $xeTable = this as VxeTableConstructor & VxeTablePrivateMethods
     const reactData = $xeTable as unknown as TableReactData
+    const internalData = $xeTable as unknown as TableInternalData
 
     const { filterStore } = reactData
     if (filterStore.visible) {
       $xeTable.handleFilterStyle()
     }
-    $xeTable.closeMenu()
-    $xeTable.updateCellAreas()
+    if ($xeTable.closeMenu) {
+      $xeTable.closeMenu()
+    }
+    const el = $xeTable.$refs.refElem as HTMLDivElement
+    if (!el || !el.clientWidth) {
+      return
+    }
+    if (internalData.rsePending) {
+      return
+    }
     handleResizeEvent($xeTable)
     $xeTable.updateCellAreas()
   },
@@ -8966,11 +8986,8 @@ const tableMethods: any = {
     const reactData = $xeTable as unknown as TableReactData
     const internalData = $xeTable as unknown as TableInternalData
 
-    const { mergeHeaderList } = internalData
-    const { mergeMaps, mergeRowMaps, mergeColMaps } = buildMergeData(mergeHeaderList)
-    internalData.mergeHeaderCellMaps = mergeMaps
-    internalData.mergeHeaderRowMaps = mergeRowMaps
-    internalData.mergeHeaderColMaps = mergeColMaps
+    const { mergeHeaderList, mergeHeaderCellMaps, mergeHeaderRowMaps, mergeHeaderColMaps } = internalData
+    buildMergeData(mergeHeaderList, mergeHeaderCellMaps, mergeHeaderRowMaps, mergeHeaderColMaps)
     reactData.mergeHeadFlag++
   },
   /**
@@ -8981,11 +8998,8 @@ const tableMethods: any = {
     const reactData = $xeTable as unknown as TableReactData
     const internalData = $xeTable as unknown as TableInternalData
 
-    const { mergeBodyList } = internalData
-    const { mergeMaps, mergeRowMaps, mergeColMaps } = buildMergeData(mergeBodyList)
-    internalData.mergeBodyCellMaps = mergeMaps
-    internalData.mergeBodyRowMaps = mergeRowMaps
-    internalData.mergeBodyColMaps = mergeColMaps
+    const { mergeBodyList, mergeBodyCellMaps, mergeBodyRowMaps, mergeBodyColMaps } = internalData
+    buildMergeData(mergeBodyList, mergeBodyCellMaps, mergeBodyRowMaps, mergeBodyColMaps)
     reactData.mergeBodyFlag++
   },
   handleUpdateFooterMerge() {
@@ -8993,11 +9007,8 @@ const tableMethods: any = {
     const reactData = $xeTable as unknown as TableReactData
     const internalData = $xeTable as unknown as TableInternalData
 
-    const { mergeFooterList } = internalData
-    const { mergeMaps, mergeRowMaps, mergeColMaps } = buildMergeData(mergeFooterList)
-    internalData.mergeFooterCellMaps = mergeMaps
-    internalData.mergeFooterRowMaps = mergeRowMaps
-    internalData.mergeFooterColMaps = mergeColMaps
+    const { mergeFooterList, mergeFooterCellMaps, mergeFooterRowMaps, mergeFooterColMaps } = internalData
+    buildMergeData(mergeFooterList, mergeFooterCellMaps, mergeFooterRowMaps, mergeFooterColMaps)
     reactData.mergeFootFlag++
   },
   handleAggregateSummaryData() {
@@ -9222,7 +9233,7 @@ const tableMethods: any = {
       treeIndeterminateRowMaps.forEach((item, rowid) => {
         if (item) {
           fullRest.push(item)
-          if (fullDataRowIdData[rowid]) {
+          if (fullDataRowIdData.get(rowid)) {
             defRest.push(item)
           }
         }
@@ -9267,7 +9278,7 @@ const tableMethods: any = {
     const rows: any[] = []
     keys.forEach((rowKey: string) => {
       const rowid = encodeRowid(rowKey)
-      const rowRest = fullAllDataRowIdData[rowid]
+      const rowRest = fullAllDataRowIdData.get(rowid)
       if (rowRest) {
         rows.push(rowRest.row)
       } else {
@@ -9316,7 +9327,7 @@ const tableMethods: any = {
     const { checkField } = checkboxOpts
     const rowid = encodeRowid(rowKey)
     if (checkField) {
-      const rowRest = fullAllDataRowIdData[rowid]
+      const rowRest = fullAllDataRowIdData.get(rowid)
       if (rowRest) {
         return XEUtils.get(rowRest.row, checkField)
       }
@@ -9507,7 +9518,7 @@ const tableMethods: any = {
       let currSeq = -1
       let currRow: any = null
       const currRowid = handleGetRowId(row)
-      const rowRest = fullAllDataRowIdData[currRowid]
+      const rowRest = fullAllDataRowIdData.get(currRowid)
       if (rowRest) {
         currRow = rowRest.row
         currSeq = rowRest._seq
@@ -9524,7 +9535,7 @@ const tableMethods: any = {
         const selectMaps: Record<string, any> = {}
         checkboxRecords.forEach((item) => {
           const rowid = handleGetRowId(item)
-          const rowRest = fullAllDataRowIdData[rowid]
+          const rowRest = fullAllDataRowIdData.get(rowid)
           if (rowRest) {
             if (!firstRow || firstSeq > rowRest._seq) {
               firstRowid = rowRest.rowid
@@ -9551,7 +9562,7 @@ const tableMethods: any = {
             let matchEndRowid = ''
 
             const handleGetChildRowid = (rowid: string, isLast: 0 | 1): string => {
-              const rowRest = fullAllDataRowIdData[rowid]
+              const rowRest = fullAllDataRowIdData.get(rowid)
               if (rowRest) {
                 const item = rowRest.row
                 const childList = item[iteratorChildField]
@@ -9564,7 +9575,7 @@ const tableMethods: any = {
             }
 
             const handleGetSelectParentRowid = (rowid: string): string => {
-              const rowRest = fullAllDataRowIdData[rowid]
+              const rowRest = fullAllDataRowIdData.get(rowid)
               if (rowRest) {
                 const parentItem = rowRest.parent
                 if (parentItem) {
@@ -9580,7 +9591,7 @@ const tableMethods: any = {
             const handleGetRootRow = (row: string): VxeTableDefines.RowCacheItem | null => {
               const rowid = handleGetRowId(row)
               if (rowid) {
-                const rest = fullAllDataRowIdData[rowid]
+                const rest = fullAllDataRowIdData.get(rowid)
                 if (rest) {
                   return rest.parent ? handleGetRootRow(rest.parent) : rest
                 }
@@ -9614,7 +9625,7 @@ const tableMethods: any = {
               return rowid === matchEndRowid
             }
             if (treeConfig) {
-              const matchStartRowRest = fullAllDataRowIdData[matchStartRowid]
+              const matchStartRowRest = fullAllDataRowIdData.get(matchStartRowid)
               const firstRootRowRest = matchStartRowRest ? handleGetRootRow(matchStartRowRest.row) : null
               if (firstRootRowRest) {
                 // 优化查找复杂度
@@ -9897,7 +9908,7 @@ const tableMethods: any = {
 
     // 如果复选框启用保留记录，当保留数据存在时显示半选
     if (!isSelected && !halfSelect && showReserveStatus) {
-      halfSelect = !XEUtils.isEmpty(checkboxReserveRowMap)
+      halfSelect = checkboxReserveRowMap.size > 0
     }
 
     reactData.isAllSelected = isSelected
@@ -9925,7 +9936,7 @@ const tableMethods: any = {
     if (radioOpts.reserve && radioReserveRow) {
       const rowid = getRowid($xeTable, radioReserveRow)
       if (isFull) {
-        if (!fullDataRowIdData[rowid]) {
+        if (!fullDataRowIdData.get(rowid)) {
           return radioReserveRow
         }
       } else {
@@ -9984,7 +9995,7 @@ const tableMethods: any = {
       checkboxReserveRowMap.forEach((oldRow, oldRowid) => {
         if (oldRow) {
           if (isFull) {
-            if (!fullDataRowIdData[oldRowid]) {
+            if (!fullDataRowIdData.get(oldRowid)) {
               reserveSelection.push(oldRow)
             }
           } else {
@@ -10280,7 +10291,7 @@ const tableMethods: any = {
 
     const { fullAllDataRowIdData } = internalData
     const rowid = encodeRowid(rowKey)
-    const rowRest = fullAllDataRowIdData[rowid]
+    const rowRest = fullAllDataRowIdData.get(rowid)
     if (rowRest) {
       return handleCheckedRadioRow($xeTable, rowRest.row, true)
     }
@@ -10336,11 +10347,11 @@ const tableMethods: any = {
     const rowOpts = $xeTable.computeRowOpts
     if (currentRowId && currentRowObj && (rowOpts.isCurrent || props.highlightCurrentRow)) {
       if (isFull) {
-        if (fullDataRowIdData[currentRowId]) {
+        if (fullDataRowIdData.get(currentRowId)) {
           return currentRowObj
         }
       } else {
-        if (afterFullRowMaps[currentRowId]) {
+        if (afterFullRowMaps.has(currentRowId)) {
           return currentRowObj
         }
       }
@@ -10359,11 +10370,11 @@ const tableMethods: any = {
     const { fullDataRowIdData, afterFullRowMaps, selectRadioRowObj } = internalData
     if (selectRadioRowId && selectRadioRowObj) {
       if (isFull) {
-        if (fullDataRowIdData[selectRadioRowId]) {
+        if (fullDataRowIdData.get(selectRadioRowId)) {
           return selectRadioRowObj
         }
       } else {
-        if (afterFullRowMaps[selectRadioRowId]) {
+        if (afterFullRowMaps.has(selectRadioRowId)) {
           return selectRadioRowObj
         }
       }
@@ -10916,7 +10927,7 @@ const tableMethods: any = {
       }
 
       const dragRowid = getRowid($xeTable, dragRow)
-      const dragRowRest = fullAllDataRowIdData[dragRowid] || {}
+      const dragRowRest = fullAllDataRowIdData.get(dragRowid) || ({} as VxeTableDefines.RowCacheItem)
       const _dragRowIndex = dragRowRest._index
       let dragRowHeight = 0
       let dragOffsetTop = -1
@@ -10932,7 +10943,7 @@ const tableMethods: any = {
       let nafIndex = -1
       const oldRest = dragRowRest
       const newRowid = getRowid($xeTable, prevDragRow)
-      const newRest = fullAllDataRowIdData[newRowid]
+      const newRest = fullAllDataRowIdData.get(newRowid)
       const oldAllMaps: Record<string, any> = {}
       let isSelfToChildStatus = false
 
@@ -11112,10 +11123,10 @@ const tableMethods: any = {
               if (animation) {
                 const { tableData } = reactData
                 const { fullAllDataRowIdData } = internalData
-                const dragRowRest = fullAllDataRowIdData[dragRowid]
+                const dragRowRest = fullAllDataRowIdData.get(dragRowid) || ({} as VxeTableDefines.RowCacheItem)
                 const _newRowIndex = dragRowRest._index
                 const firstRow = tableData[0]
-                const firstRowRest = fullAllDataRowIdData[getRowid($xeTable, firstRow)]
+                const firstRowRest = fullAllDataRowIdData.get(getRowid($xeTable, firstRow))
                 let wrapperEl = el
                 if ($xeGantt) {
                   const ganttContainerElem = $xeGantt.$refs.refGanttContainerElem as HTMLDivElement
@@ -11230,7 +11241,7 @@ const tableMethods: any = {
       const { row: dragRow } = crossTableDragRowInfo
       if (dragRow) {
         const dragRowid = getRowid($xeTable, dragRow)
-        const dragRowRest = fullAllDataRowIdData[dragRowid]
+        const dragRowRest = fullAllDataRowIdData.get(dragRowid)
         let dragRowHeight = 0
         let rsIndex = -1
         if (dragRowRest) {
@@ -11419,7 +11430,7 @@ const tableMethods: any = {
             const { tableData } = reactData
             const { fullAllDataRowIdData } = internalData
             const oldRowid = getRowid($xeTable, dragRow)
-            const oldRowRest = fullAllDataRowIdData[oldRowid]
+            const oldRowRest = fullAllDataRowIdData.get(oldRowid)
             let dragRowHeight = 0
             let rsIndex = -1
             if (oldRowRest) {
@@ -11485,7 +11496,7 @@ const tableMethods: any = {
     if (treeConfig && prevDragToChild) {
       // 懒加载
       const prevRowid = getRowid($xeTable, prevDragRow)
-      const rowRest = fullAllDataRowIdData[prevRowid]
+      const rowRest = fullAllDataRowIdData.get(prevRowid)
       if (!rowRest) {
         handleRowDragEndClearStatus($xeTable)
         return
@@ -11550,7 +11561,7 @@ const tableMethods: any = {
     const isControlKey = hasControlKey(evnt)
     const trEl = evnt.currentTarget as HTMLElement
     const rowid = trEl.getAttribute('rowid') || ''
-    const rowRest = fullAllDataRowIdData[rowid]
+    const rowRest = fullAllDataRowIdData.get(rowid)
     if (rowRest) {
       evnt.preventDefault()
       const row = rowRest.row
@@ -11720,7 +11731,7 @@ const tableMethods: any = {
       if (!dragTargetColumn) {
         dragTargetColumn = dragColumn
       }
-      const dragColRest = fullColumnIdData[dragTargetColumn.id] || {}
+      const dragColRest = fullColumnIdData.get(dragTargetColumn.id) || ({} as VxeTableDefines.ColumnCacheItem)
       const _dragColIndex = dragColRest._index
 
       let dragOffsetLeft = -1
@@ -11910,7 +11921,7 @@ const tableMethods: any = {
                 if (dragColWidth && dragAllTargetCols.length) {
                   const _newColIndex = XEUtils.findIndexOf(visibleColumn, (column) => !!dragNewColumn && column.id === dragNewColumn.id)
                   const firstCol = tableColumn[0]
-                  const firstColRest = fullColumnIdData[firstCol.id]
+                  const firstColRest = fullColumnIdData.get(firstCol.id)
 
                   if (firstColRest) {
                     const _firstColIndex = firstColRest._index
@@ -12126,15 +12137,15 @@ const tableMethods: any = {
     if (status) {
       rows.forEach((row: any) => {
         const rowid = handleGetRowId(row)
-        if (rowid && !pendingRowMaps[rowid]) {
-          pendingRowMaps[rowid] = row
+        if (rowid && !pendingRowMaps.get(rowid)) {
+          pendingRowMaps.set(rowid, row)
         }
       })
     } else {
       rows.forEach((row: any) => {
         const rowid = handleGetRowId(row)
-        if (rowid && pendingRowMaps[rowid]) {
-          delete pendingRowMaps[rowid]
+        if (rowid && pendingRowMaps.get(rowid)) {
+          pendingRowMaps.delete(rowid)
         }
       })
     }
@@ -12154,10 +12165,10 @@ const tableMethods: any = {
     rows.forEach((row: any) => {
       const rowid = handleGetRowId(row)
       if (rowid) {
-        if (pendingRowMaps[rowid]) {
-          delete pendingRowMaps[rowid]
+        if (pendingRowMaps.get(rowid)) {
+          pendingRowMaps.delete(rowid)
         } else {
-          pendingRowMaps[rowid] = row
+          pendingRowMaps.set(rowid, row)
         }
       }
     })
@@ -12175,7 +12186,7 @@ const tableMethods: any = {
 
     const { pendingRowMaps } = reactData
     const rowid = getRowid($xeTable, row)
-    return !!pendingRowMaps[rowid]
+    return !!pendingRowMaps.get(rowid)
   },
   getPendingRecords() {
     const $xeTable = this as VxeTableConstructor & VxeTablePrivateMethods
@@ -12183,8 +12194,8 @@ const tableMethods: any = {
 
     const { fullAllDataRowIdData, pendingRowMaps } = internalData
     const insertRecords: any[] = []
-    XEUtils.each(pendingRowMaps, (row, rowid) => {
-      if (fullAllDataRowIdData[rowid]) {
+    pendingRowMaps.forEach((row, rowid) => {
+      if (fullAllDataRowIdData.get(rowid)) {
         insertRecords.push(row)
       }
     })
@@ -12195,7 +12206,8 @@ const tableMethods: any = {
     const reactData = $xeTable as unknown as TableReactData
     const internalData = $xeTable as unknown as TableInternalData
 
-    internalData.pendingRowMaps = {}
+    const { pendingRowMaps } = internalData
+    pendingRowMaps.clear()
     reactData.pendingRowFlag++
     return $xeTable.$nextTick()
   },
@@ -12507,7 +12519,7 @@ const tableMethods: any = {
     const $xeTable = this
 
     const { fullAllDataRowIdData } = this
-    const rowRest = fullAllDataRowIdData[getRowid($xeTable, row)]
+    const rowRest = fullAllDataRowIdData.get(getRowid($xeTable, row))
     return rowRest && !!rowRest.expandLoaded
   },
   clearRowExpandLoaded(row: any) {
@@ -12519,7 +12531,7 @@ const tableMethods: any = {
     const expandOpts = $xeTable.computeExpandOpts
     const { lazy } = expandOpts
     const rowid = getRowid($xeTable, row)
-    const rowRest = fullAllDataRowIdData[rowid]
+    const rowRest = fullAllDataRowIdData.get(rowid)
     if (lazy && rowRest) {
       rowRest.expandLoaded = false
       rowExpandLazyLoadedMaps.delete(rowid)
@@ -12636,7 +12648,7 @@ const tableMethods: any = {
     const internalData = $xeTable as unknown as TableInternalData
 
     const { expandColumn } = reactData
-    let { fullAllDataRowIdData, rowExpandedMaps, rowExpandLazyLoadedMaps } = internalData
+    const { fullAllDataRowIdData, rowExpandedMaps, rowExpandLazyLoadedMaps } = internalData
     const { handleGetRowId } = createHandleGetRowId($xeTable)
     const expandOpts = $xeTable.computeExpandOpts
     const { reserve, lazy, accordion, toggleMethod } = expandOpts
@@ -12649,29 +12661,28 @@ const tableMethods: any = {
       }
       if (accordion) {
         // 只能同时展开一个
-        rowExpandedMaps = {}
-        internalData.rowExpandedMaps = rowExpandedMaps
+        rowExpandedMaps.clear()
         rows = rows.slice(rows.length - 1, rows.length)
       }
       const validRows: any[] = toggleMethod ? rows.filter((row: any) => toggleMethod({ $table: $xeTable, expanded, column: expandColumn as VxeTableDefines.ColumnInfo, columnIndex, $columnIndex, row, rowIndex: $xeTable.getRowIndex(row), $rowIndex: $xeTable.getVMRowIndex(row) })) : rows
       if (expanded) {
         validRows.forEach((row: any) => {
           const rowid = handleGetRowId(row)
-          if (!rowExpandedMaps[rowid]) {
-            const rowRest = fullAllDataRowIdData[rowid]
-            const isLoad = lazy && !rowRest.expandLoaded && !rowExpandLazyLoadedMaps.has(rowid)
+          if (!rowExpandedMaps.get(rowid)) {
+            const rowRest = fullAllDataRowIdData.get(rowid)
+            const isLoad = lazy && !(rowRest && rowRest.expandLoaded) && !rowExpandLazyLoadedMaps.has(rowid)
             if (isLoad) {
               lazyRests.push(handleAsyncRowExpand($xeTable, row))
             } else {
-              rowExpandedMaps[rowid] = row
+              rowExpandedMaps.set(rowid, row)
             }
           }
         })
       } else {
         validRows.forEach((item) => {
           const rowid = handleGetRowId(item)
-          if (rowExpandedMaps[rowid]) {
-            delete rowExpandedMaps[rowid]
+          if (rowExpandedMaps.get(rowid)) {
+            rowExpandedMaps.delete(rowid)
           }
         })
       }
@@ -12702,7 +12713,7 @@ const tableMethods: any = {
     const { rowExpandedFlag } = reactData
     const { rowExpandedMaps } = internalData
     const rowid = getRowid(this, row)
-    return !!rowExpandedFlag && !!rowExpandedMaps[rowid]
+    return !!rowExpandedFlag && !!rowExpandedMaps.get(rowid)
   },
   isExpandByRow(row: any) {
     const $xeTable = this as VxeTableConstructor & VxeTablePrivateMethods
@@ -12719,11 +12730,11 @@ const tableMethods: any = {
     const reactData = $xeTable as unknown as TableReactData
     const internalData = $xeTable as unknown as TableInternalData
 
-    const { tableFullData, scrollYStore } = internalData
+    const { tableFullData, scrollYStore, rowExpandedMaps } = internalData
     const expandOpts = $xeTable.computeExpandOpts
     const { reserve } = expandOpts
     const expList = $xeTable.getRowExpandRecords()
-    internalData.rowExpandedMaps = {}
+    rowExpandedMaps.clear()
     if (reserve) {
       tableFullData.forEach((row) => handleRowExpandReserve($xeTable, row, false))
     }
@@ -12757,7 +12768,7 @@ const tableMethods: any = {
     const internalData = $xeTable as unknown as TableInternalData
 
     const rest: any[] = []
-    XEUtils.each(internalData.rowExpandedMaps, (item) => {
+    internalData.rowExpandedMaps.forEach((item) => {
       if (item) {
         rest.push(item)
       }
@@ -12808,7 +12819,7 @@ const tableMethods: any = {
     if (aggregateConfig || rowGroupConfig) {
       const { rowGroupList } = reactData
       return rowGroupList.map(({ field }) => {
-        const colRet = fullColumnFieldData[field]
+        const colRet = fullColumnFieldData.get(field)
         if (colRet) {
           return colRet.column
         }
@@ -12974,7 +12985,7 @@ const tableMethods: any = {
     const internalData = $xeTable as unknown as TableInternalData
 
     const rest: any[] = []
-    XEUtils.each(internalData.treeExpandedMaps, (item) => {
+    internalData.treeExpandedMaps.forEach((item) => {
       if (item) {
         rest.push(item)
       }
@@ -13008,7 +13019,7 @@ const tableMethods: any = {
     const internalData = $xeTable as unknown as TableInternalData
 
     const { fullAllDataRowIdData } = internalData
-    const rowRest = fullAllDataRowIdData[getRowid($xeTable, row)]
+    const rowRest = fullAllDataRowIdData.get(getRowid($xeTable, row))
     return rowRest && !!rowRest.treeLoaded
   },
   clearTreeExpandLoaded(rows: any) {
@@ -13025,19 +13036,19 @@ const tableMethods: any = {
       }
       rows.forEach((row: any) => {
         const rowid = getRowid($xeTable, row)
-        const rowRest = fullAllDataRowIdData[rowid]
+        const rowRest = fullAllDataRowIdData.get(rowid)
         if (rowRest) {
           rowRest.treeLoaded = false
-          if (treeExpandedMaps[rowid]) {
-            delete treeExpandedMaps[rowid]
+          if (treeExpandedMaps.get(rowid)) {
+            treeExpandedMaps.delete(rowid)
           }
         }
       })
     } else {
-      XEUtils.each(fullAllDataRowIdData, (rowRest) => {
+      fullAllDataRowIdData.forEach((rowRest) => {
         rowRest.treeLoaded = false
       })
-      internalData.treeExpandedMaps = {}
+      treeExpandedMaps.clear()
     }
     if (transform) {
       handleVirtualTreeToList($xeTable)
@@ -13220,7 +13231,7 @@ const tableMethods: any = {
 
     const { treeExpandedFlag } = reactData
     const { treeExpandedMaps } = internalData
-    return !!treeExpandedFlag && !!treeExpandedMaps[getRowid($xeTable, row)]
+    return !!treeExpandedFlag && !!treeExpandedMaps.get(getRowid($xeTable, row))
   },
   /**
    * 手动清空树形节点的展开状态，数据会恢复成未展开的状态
@@ -13230,12 +13241,12 @@ const tableMethods: any = {
     const reactData = $xeTable as unknown as TableReactData
     const internalData = $xeTable as unknown as TableInternalData
 
-    const { tableFullTreeData } = internalData
+    const { tableFullTreeData, treeExpandedMaps } = internalData
     const treeOpts = $xeTable.computeTreeOpts
     const childrenField = treeOpts.children || treeOpts.childrenField
     const { transform, reserve } = treeOpts
     const expList = $xeTable.getTreeExpandRecords()
-    internalData.treeExpandedMaps = {}
+    treeExpandedMaps.clear()
     if (reserve) {
       XEUtils.eachTree(tableFullTreeData, (row) => handleTreeExpandReserve($xeTable, row, false), { children: childrenField })
     }
@@ -13860,7 +13871,7 @@ const tableMethods: any = {
       let xSpaceLeft = 0
       const firstColumn = visibleColumn[scrollXStore.startIndex]
       if (firstColumn) {
-        const colRest = fullColumnIdData[firstColumn.id] || {}
+        const colRest = fullColumnIdData.get(firstColumn.id) || ({} as VxeTableDefines.ColumnCacheItem)
         xSpaceLeft = colRest.oLeft
       }
 
@@ -13996,19 +14007,19 @@ const tableMethods: any = {
         const firstRow = afterFullData[startIndex]
         if (firstRow) {
           let rowid = getRowid($xeTable, firstRow)
-          let rowRest = fullAllDataRowIdData[rowid] || {}
+          let rowRest = fullAllDataRowIdData.get(rowid) || ({} as VxeTableDefines.RowCacheItem)
           ySpaceTop = rowRest.oTop || 0
 
           const lastRow = afterFullData[afterFullData.length - 1]
           rowid = getRowid($xeTable, lastRow)
-          rowRest = fullAllDataRowIdData[rowid] || {}
+          rowRest = fullAllDataRowIdData.get(rowid) || ({} as VxeTableDefines.RowCacheItem)
           if (rowRest) {
             const rHeight = getCellRestHeight(rowRest, cellOpts, rowOpts, defaultRowHeight)
             // 如果为空时还没计算完数据，保持原高度不变
             if (rHeight) {
               sYHeight = (rowRest.oTop || 0) + rHeight
               // 是否展开行
-              if (expandColumn && rowExpandedMaps[rowid]) {
+              if (expandColumn && rowExpandedMaps.get(rowid)) {
                 sYHeight += rowRest.expandHeight || expandOpts.height || 0
               }
             }
@@ -14181,8 +14192,8 @@ const tableMethods: any = {
     const rest = []
     let row: any
     if (XEUtils.isString(rowOrRowid) || XEUtils.isNumber(rowOrRowid)) {
-      const rowid = rowOrRowid
-      const rowRest = rowid ? fullAllDataRowIdData[rowid] : null
+      const rowid = '' + rowOrRowid
+      const rowRest = rowid ? fullAllDataRowIdData.get(rowid) : null
       if (rowRest) {
         row = rowRest.row
       }
@@ -14462,11 +14473,12 @@ const tableMethods: any = {
     const reactData = $xeTable as unknown as TableReactData
     const internalData = $xeTable as unknown as TableInternalData
 
+    const { mergeBodyMaps, mergeBodyCellMaps, mergeBodyRowMaps, mergeBodyColMaps } = internalData
+    mergeBodyMaps.clear()
+    mergeBodyCellMaps.clear()
+    mergeBodyRowMaps.clear()
+    mergeBodyColMaps.clear()
     internalData.mergeBodyList = []
-    internalData.mergeBodyMaps = {}
-    internalData.mergeBodyCellMaps = {}
-    internalData.mergeBodyRowMaps = {}
-    internalData.mergeBodyColMaps = {}
     reactData.mergeBodyFlag++
     return $xeTable.$nextTick().then(() => {
       return updateStyle($xeTable)
@@ -14511,11 +14523,12 @@ const tableMethods: any = {
     const reactData = $xeTable as unknown as TableReactData
     const internalData = $xeTable as unknown as TableInternalData
 
+    const { mergeHeaderMaps, mergeHeaderCellMaps, mergeHeaderRowMaps, mergeHeaderColMaps } = internalData
+    mergeHeaderMaps.clear()
+    mergeHeaderCellMaps.clear()
+    mergeHeaderRowMaps.clear()
+    mergeHeaderColMaps.clear()
     internalData.mergeHeaderList = []
-    internalData.mergeHeaderMaps = {}
-    internalData.mergeHeaderCellMaps = {}
-    internalData.mergeHeaderRowMaps = {}
-    internalData.mergeHeaderColMaps = {}
     reactData.mergeHeadFlag++
     return $xeTable.$nextTick().then(() => {
       return updateStyle($xeTable)
@@ -14583,11 +14596,12 @@ const tableMethods: any = {
     const reactData = $xeTable as unknown as TableReactData
     const internalData = $xeTable as unknown as TableInternalData
 
+    const { mergeFooterMaps, mergeFooterCellMaps, mergeFooterRowMaps, mergeFooterColMaps } = internalData
+    mergeFooterMaps.clear()
+    mergeFooterCellMaps.clear()
+    mergeFooterRowMaps.clear()
+    mergeFooterColMaps.clear()
     internalData.mergeFooterList = []
-    internalData.mergeFooterMaps = {}
-    internalData.mergeFooterCellMaps = {}
-    internalData.mergeFooterRowMaps = {}
-    internalData.mergeFooterColMaps = {}
     reactData.mergeFootFlag++
     return $xeTable.$nextTick().then(() => {
       return updateStyle($xeTable)

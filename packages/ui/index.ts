@@ -294,7 +294,7 @@ VxeUI.setConfig({
     virtualXConfig: {
       // enabled: false,
       gt: 24,
-      preSize: 0,
+      preSize: 1,
       oSize: 0
     },
     virtualYConfig: {

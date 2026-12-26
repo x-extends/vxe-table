@@ -45,7 +45,7 @@ function showDropTip($xeTableCustomPanel: VxeTableCustomPanelConstructor, evnt: 
     }
   } else {
     if (dragLineEl) {
-      dragLineEl.style.display = 'node'
+      dragLineEl.style.display = 'none'
     }
   }
   const dragTipEl = $xeTableCustomPanel.$refs.refDragTipElem as HTMLDivElement

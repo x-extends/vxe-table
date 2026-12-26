@@ -42,8 +42,8 @@ function renderLine(h: CreateElement, $xeTable: VxeTableConstructor & VxeTablePr
     const treeOpts = $xeTable.computeTreeOpts
     const { fullAllDataRowIdData } = tableInternalData
     const { lineType } = treeOpts
-    const rowRest = fullAllDataRowIdData[rowid]
-    const treeLines = rowRest.treeLines
+    const rowRest = fullAllDataRowIdData.get(rowid)
+    const treeLines = rowRest && rowRest.treeLines
     if (treeLines) {
       treeLines.forEach((item, i) => {
         lineVNs.push(
@@ -111,9 +111,9 @@ function renderTdColumn(
   const { field, type, cellRender, editRender, align, showOverflow, className, treeNode, rowResize, padding, verticalAlign, slots } = column
   const { verticalAlign: allVerticalAlign, minHeight, maxHeight } = cellOpts
   const { actived } = editStore
-  const rowRest = fullAllDataRowIdData[rowid] || {}
+  const rowRest = fullAllDataRowIdData.get(rowid) || ({} as VxeTableDefines.RowCacheItem)
   const colid = column.id
-  const colRest = fullColumnIdData[colid] || {}
+  const colRest = fullColumnIdData.get(colid) || ({} as VxeTableDefines.ColumnCacheItem)
   const renderOpts = editRender || cellRender
   const compConf = renderOpts && renderOpts.name ? rendererOpts[renderOpts.name] || renderer.get(renderOpts.name) : null
   const compCellClassName = compConf ? compConf.tableCellClassName || compConf.cellClassName : null
@@ -124,6 +124,7 @@ function renderTdColumn(
   const isEdit = isEnableConf(editRender)
   const resizeHeight = resizeHeightFlag ? rowRest.resizeHeight : 0
   let fixedHiddenColumn = overflowX && (fixedType ? column.fixed !== fixedType : !!column.fixed)
+
   const cellPadding = getDefaultConfig(padding, allPadding === null ? cellOpts.padding : allPadding)
   const isAllCellPadding = cellPadding === true
   const isCellPaddingTop = cellPadding ? isAllCellPadding || cellPadding.top !== false : false
@@ -132,9 +133,9 @@ function renderTdColumn(
   const isCellPaddingRight = cellPadding ? isAllCellPadding || cellPadding.right !== false : false
 
   const cellOverflow = getDefaultConfig(showOverflow, allShowOverflow)
-  const showEllipsis = cellOverflow === 'ellipsis'
-  const showTitle = cellOverflow === 'title'
-  const showTooltip = cellOverflow === true ? tooltipOpts.mode === 'tooltip' : cellOverflow === 'tooltip'
+  const showEllipsis = (cellOverflow === true ? tooltipOpts.mode : cellOverflow) === 'ellipsis'
+  const showTitle = (cellOverflow === true ? tooltipOpts.mode : cellOverflow) === 'title'
+  const showTooltip = (cellOverflow === true ? tooltipOpts.mode : cellOverflow) === 'tooltip'
   const hasEllipsis = isAllOverflow || showTitle || showTooltip || showEllipsis
   const showResizable = XEUtils.isBoolean(column.resizable) ? column.resizable : columnOpts.resizable || allResizable
   const isCsHeight = !!customCellHeight
@@ -234,7 +235,7 @@ function renderTdColumn(
   let mergeRowspan = 1
   // 合并行或列
   if (mergeBodyFlag && mergeBodyList.length) {
-    const spanRest = mergeBodyCellMaps[`${_rowIndex}:${_columnIndex}`]
+    const spanRest = mergeBodyCellMaps.get(`${_rowIndex}:${_columnIndex}`)
     if (spanRest) {
       const { rowspan, colspan } = spanRest
       if (!rowspan || !colspan) {
@@ -299,7 +300,7 @@ function renderTdColumn(
   if (mergeRowspan > 1) {
     const mEndRow = afterFullData[_rowIndex + mergeRowspan - 1]
     if (mEndRow) {
-      const meRowRest = fullAllDataRowIdData[getRowid($xeTable, mEndRow)]
+      const meRowRest = fullAllDataRowIdData.get(getRowid($xeTable, mEndRow))
       if (meRowRest) {
         cellHeight += meRowRest.oTop + getCellRestHeight(meRowRest, cellOpts, rowOpts, defaultRowHeight) - rowRest.oTop - getCellRestHeight(rowRest, cellOpts, rowOpts, defaultRowHeight)
       }
@@ -541,6 +542,7 @@ function renderRows(h: CreateElement, _vm: any, fixedType: 'left' | 'right' | ''
   const isDeepRow = treeConfig || isRowGroupStatus
 
   const isFnRowStyle = rowStyle && XEUtils.isFunction(rowStyle)
+  const isFnRowClassName = rowClassName && XEUtils.isFunction(rowClassName)
 
   let hasExpandColumnEllipsis: VxeColumnPropTypes.ShowOverflow = false
   if (expandColumn) {
@@ -551,7 +553,7 @@ function renderRows(h: CreateElement, _vm: any, fixedType: 'left' | 'right' | ''
   tableData.forEach((row, $rowIndex) => {
     const trOn: Record<string, any> = {}
     const rowid = handleGetRowId(row)
-    const rowRest = fullAllDataRowIdData[rowid] || {}
+    const rowRest = fullAllDataRowIdData.get(rowid) || ({} as VxeTableDefines.RowCacheItem)
     let rowIndex = $rowIndex
     let rowLevel = 0
     let seq: string | number = -1
@@ -583,20 +585,22 @@ function renderRows(h: CreateElement, _vm: any, fixedType: 'left' | 'right' | ''
         seq = rowRest._tIndex + 1
       }
     }
-    const params = {
-      $table: $xeTable,
-      seq,
-      rowid,
-      fixed: fixedType,
-      type: renderType,
-      level: rowLevel,
-      row,
-      rowIndex,
-      $rowIndex,
-      _rowIndex
-    }
+    const params = isFnRowClassName || isFnRowStyle
+      ? {
+          $table: $xeTable,
+          seq,
+          rowid,
+          fixed: fixedType,
+          type: renderType,
+          level: rowLevel,
+          row,
+          rowIndex,
+          $rowIndex,
+          _rowIndex
+        }
+      : null
     // 行是否被展开
-    const isExpandRow = expandColumn && !!rowExpandedFlag && !!rowExpandedMaps[rowid]
+    const isExpandRow = expandColumn && !!rowExpandedFlag && !!rowExpandedMaps.get(rowid)
     // 树节点是否被展开
     let isExpandTree = false
     let rowChildren = []
@@ -607,7 +611,7 @@ function renderRows(h: CreateElement, _vm: any, fixedType: 'left' | 'right' | ''
     }
     if (treeConfig && !scrollYLoad && !transform) {
       rowChildren = row[childrenField]
-      isExpandTree = !!treeExpandedFlag && rowChildren && rowChildren.length > 0 && !!treeExpandedMaps[rowid]
+      isExpandTree = !!treeExpandedFlag && rowChildren && rowChildren.length > 0 && !!treeExpandedMaps.get(rowid)
     }
     // 拖拽行事件
     if (rowOpts.drag && !isRowGroupStatus && (!treeConfig || transform)) {
@@ -626,7 +630,7 @@ function renderRows(h: CreateElement, _vm: any, fixedType: 'left' | 'right' | ''
         'row--new': isNewRow && (editOpts.showStatus || editOpts.showInsertStatus),
         'row--radio': radioOpts.highlight && selectRadioRowId === rowid,
         'row--checked': checkboxOpts.highlight && (checkboxCheckField ? XEUtils.get(rowRest.row, checkboxCheckField) : (updateCheckboxFlag && selectCheckboxMaps.has(rowid))),
-        'row--pending': !!pendingRowFlag && !!pendingRowMaps[rowid],
+        'row--pending': !!pendingRowFlag && !!pendingRowMaps.get(rowid),
         'row--group': hasRowGroupAggregate,
         'row--current': currentRowId && currentRowObj && rowid === currentRowId
       },
@@ -643,7 +647,7 @@ function renderRows(h: CreateElement, _vm: any, fixedType: 'left' | 'right' | ''
           attrs: {
             rowid
           },
-          style: isFnRowStyle ? (rowStyle(params) as VxeComponentStyleType) : ((rowStyle as VxeComponentStyleType) || null),
+          style: isFnRowStyle ? (rowStyle(params as any) as VxeComponentStyleType) : ((rowStyle as VxeComponentStyleType) || null),
           key: rowKey || rowOpts.useKey || rowOpts.drag || columnOpts.drag || isRowGroupStatus || treeConfig ? rowid : $rowIndex,
           on: trOn
         },
@@ -694,7 +698,7 @@ function renderRows(h: CreateElement, _vm: any, fixedType: 'left' | 'right' | ''
           cellStyle.paddingLeft = `calc(${rowLevel} * var(--vxe-ui-table-current-tree-node-indent) + 30px)`
         }
         const colid = expandColumn.id
-        const colRest = fullColumnIdData[colid] || {}
+        const colRest = fullColumnIdData.get(colid) || ({} as VxeTableDefines.ColumnCacheItem)
         let columnIndex = -1
         let $columnIndex = -1
         let _columnIndex = -1
@@ -872,13 +876,13 @@ export default /* define-vxe-component start */ defineVxeComponent({
     // 行拖拽
     if (scrollYLoad && (dragRowId && dragRowlObj)) {
       if (renderDataList.length > 2) {
-        const dRowRest = fullAllDataRowIdData[dragRowId]
+        const dRowRest = fullAllDataRowIdData.get(dragRowId)
         if (dRowRest) {
           const drIndex = dRowRest._index
           const firstRow = renderDataList[0]
           const lastRow = renderDataList[renderDataList.length - 1]
-          const firstRowRest = fullAllDataRowIdData[getRowid($xeTable, firstRow)]
-          const lastRowRest = fullAllDataRowIdData[getRowid($xeTable, lastRow)]
+          const firstRowRest = fullAllDataRowIdData.get(getRowid($xeTable, firstRow))
+          const lastRowRest = fullAllDataRowIdData.get(getRowid($xeTable, lastRow))
           if (firstRowRest && lastRowRest) {
             const frIndex = firstRowRest._index
             const lrIndex = lastRowRest._index
@@ -896,13 +900,13 @@ export default /* define-vxe-component start */ defineVxeComponent({
       // 列拖拽
       if (scrollXLoad && (dragColId && dragColObj)) {
         if (renderColumnList.length > 2) {
-          const dCowRest = fullColumnIdData[dragColId]
+          const dCowRest = fullColumnIdData.get(dragColId)
           if (dCowRest) {
             const dcIndex = dCowRest._index
             const firstCol = renderColumnList[0]
             const lastCol = renderColumnList[renderColumnList.length - 1]
-            const firstColRest = fullColumnIdData[firstCol.id]
-            const lastColRest = fullColumnIdData[lastCol.id]
+            const firstColRest = fullColumnIdData.get(firstCol.id)
+            const lastColRest = fullColumnIdData.get(lastCol.id)
             if (firstColRest && lastColRest) {
               const fcIndex = firstColRest._index
               const lcIndex = lastColRest._index
@@ -1072,7 +1076,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
                 'div',
                 {
                   class: 'vxe-table--empty-block',
-                  ref: 'emptyBlock'
+                  ref: 'refBodyEmptyBlock'
                 },
                 [
                   h(

@@ -20,7 +20,13 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
-.workbuddy
+# AI tools - local state
+.dsh-acl-recovery/
+.workbuddy/
+.codex/
+.cursor/
+.gemini/
+.qwen/
 
 # Editor directories and files
 .idea

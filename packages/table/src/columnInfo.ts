@@ -82,7 +82,7 @@ export class ColumnInfo {
       }
     }
     if (aggFunc) {
-      if (!$xeTable.handlePivotTableAggData && aggFunc !== true) {
+      if (!$xeTable.handlePtTableAggData && aggFunc !== true) {
         errLog('vxe.error.errProp', [`column.agg-func=${aggFunc}`, 'column.agg-func=true'])
       }
     }

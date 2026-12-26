@@ -67,33 +67,36 @@ function bindScrollbarResize($xeTable: VxeTableConstructor & VxeTablePrivateMeth
 function handleUpdateMergeBodyCells($xeTable: VxeTableConstructor & VxeTablePrivateMethods, merges: VxeTableDefines.MergeOptions | VxeTableDefines.MergeOptions[]) {
   const internalData = $xeTable as unknown as TableInternalData
 
+  const { mergeBodyMaps, mergeBodyCellMaps, mergeBodyRowMaps, mergeBodyColMaps } = internalData
+  mergeBodyMaps.clear()
+  mergeBodyCellMaps.clear()
+  mergeBodyRowMaps.clear()
+  mergeBodyColMaps.clear()
   internalData.mergeBodyList = []
-  internalData.mergeBodyMaps = {}
-  internalData.mergeBodyCellMaps = {}
-  internalData.mergeBodyRowMaps = {}
-  internalData.mergeBodyColMaps = {}
   $xeTable.setMergeCells(merges)
 }
 
 function handleUpdateMergeHeaderCells($xeTable: VxeTableConstructor & VxeTablePrivateMethods, merges: VxeTableDefines.MergeOptions | VxeTableDefines.MergeOptions[]) {
   const internalData = $xeTable as unknown as TableInternalData
 
+  const { mergeHeaderMaps, mergeHeaderCellMaps, mergeHeaderRowMaps, mergeHeaderColMaps } = internalData
+  mergeHeaderMaps.clear()
+  mergeHeaderCellMaps.clear()
+  mergeHeaderRowMaps.clear()
+  mergeHeaderColMaps.clear()
   internalData.mergeHeaderList = []
-  internalData.mergeHeaderMaps = {}
-  internalData.mergeHeaderCellMaps = {}
-  internalData.mergeHeaderRowMaps = {}
-  internalData.mergeHeaderColMaps = {}
   $xeTable.setMergeHeaderCells(merges)
 }
 
 function handleUpdateMergeFooterCells($xeTable: VxeTableConstructor & VxeTablePrivateMethods, merges: VxeTableDefines.MergeOptions | VxeTableDefines.MergeOptions[]) {
   const internalData = $xeTable as unknown as TableInternalData
 
+  const { mergeFooterMaps, mergeFooterCellMaps, mergeFooterRowMaps, mergeFooterColMaps } = internalData
+  mergeFooterMaps.clear()
+  mergeFooterCellMaps.clear()
+  mergeFooterRowMaps.clear()
+  mergeFooterColMaps.clear()
   internalData.mergeFooterList = []
-  internalData.mergeFooterMaps = {}
-  internalData.mergeFooterCellMaps = {}
-  internalData.mergeFooterRowMaps = {}
-  internalData.mergeFooterColMaps = {}
   $xeTable.setMergeFooterCells(merges)
 }
 
@@ -124,7 +127,7 @@ function updateColumnAllOverflow($xeTable: VxeTableConstructor & VxeTablePrivate
   } else {
     tableFullColumn.forEach(handleFunc)
   }
-  XEUtils.each(fullAllDataRowIdData, (rowRest: VxeTableDefines.RowCacheItem) => {
+  fullAllDataRowIdData.forEach((rowRest: VxeTableDefines.RowCacheItem) => {
     rowRest.height = 0
   })
   reactData.isAllOverflow = isAllOverflow
@@ -367,9 +370,9 @@ function renderRowExpandedVNs(h: CreateElement, $xeTable: VxeTableConstructor & 
       const { transform, seqMode } = treeOpts
       const cellStyle: Record<string, string> = {}
       const rowid = handleGetRowId(row)
-      const rowRest = fullAllDataRowIdData[rowid]
+      const rowRest = fullAllDataRowIdData.get(rowid)
       const colid = expandColumn.id
-      const colRest = fullColumnIdData[colid] || {}
+      const colRest = fullColumnIdData.get(colid) || ({} as VxeTableDefines.ColumnCacheItem)
       let rowLevel = 0
       let seq: string | number = -1
       let _rowIndex = -1
@@ -1569,29 +1572,6 @@ export default {
     computeCustomOpts() {
       return Object.assign({}, getConfig().table.customConfig, this.customConfig)
     },
-    computeCustomSimpleMode() {
-      const $xeTable = this as VxeTableConstructor & VxeTablePrivateMethods
-      const props = $xeTable
-
-      const { minHeight, height } = props
-      const customOpts = $xeTable.computeCustomOpts
-      const { mode, popupOptions, placement } = customOpts
-      if (!placement || placement === 'top-left' || placement === 'top-right') {
-        if (!(mode === 'modal' || mode === 'drawer')) {
-          const { mode } = popupOptions || {}
-          if (!mode || mode === 'auto') {
-            if (height || minHeight) {
-              return 'inside'
-            }
-            return 'outside'
-          }
-          if (mode) {
-            return mode
-          }
-        }
-      }
-      return ''
-    },
     computeTableStyle() {
       const $xeTable = this as VxeTableConstructor & VxeTablePrivateMethods
 
@@ -1636,8 +1616,8 @@ export default {
       const { visibleDataRowIdData, rowExpandedMaps } = internalData
       const expandList: any[] = []
       if (tableData.length && expandColumn && rowExpandedFlag && rowGroupExpandedFlag && treeExpandedFlag) {
-        XEUtils.each(rowExpandedMaps, (row, rowid) => {
-          if (visibleDataRowIdData[rowid]) {
+        rowExpandedMaps.forEach((row, rowid) => {
+          if (visibleDataRowIdData.get(rowid)) {
             expandList.push(row)
           }
         })
@@ -1793,7 +1773,7 @@ export default {
       const { fullColumnFieldData } = internalData
       const rgColumns: VxeTableDefines.ColumnInfo[] = []
       rowGroupList.forEach((aggConf) => {
-        const colRest = fullColumnFieldData[aggConf.field]
+        const colRest = fullColumnFieldData.get(aggConf.field)
         if (colRest) {
           rgColumns.push(colRest.column)
         }
@@ -2022,7 +2002,8 @@ export default {
       const $xeTable = this as VxeTableConstructor & VxeTablePrivateMethods
       const internalData = $xeTable as unknown as TableInternalData
 
-      internalData.footerFullDataRowData = {}
+      const { footerFullDataRowData } = internalData
+      footerFullDataRowData.clear()
       $xeTable.updateFooter()
     },
 
@@ -2283,7 +2264,7 @@ export default {
         warnLog('vxe.error.notSupportProp', ['mouse-config.area', 'span-method', 'merge-cells'])
       }
     }
-    if (!$xeTable.handlePivotTableAggData) {
+    if (!$xeTable.handlePtTableAggData) {
       if (customOpts.allowGroup) {
         errLog('vxe.error.notProp', ['custom-config.allowGroup'])
         return

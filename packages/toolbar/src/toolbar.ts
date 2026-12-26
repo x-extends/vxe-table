@@ -873,7 +873,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
       if (XEUtils.isPlainObject(props.refresh)) {
         warnLog('vxe.error.delProp', ['refresh={...}', 'refresh=boolean & refresh-options={...}'])
       }
-      if (XEUtils.isPlainObject(props.refresh)) {
+      if (XEUtils.isPlainObject(props.zoom)) {
         warnLog('vxe.error.delProp', ['zoom={...}', 'zoom=boolean & zoom-options={...}'])
       }
 

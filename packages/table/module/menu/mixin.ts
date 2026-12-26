@@ -10,7 +10,7 @@ import type { VxeTableConstructor, VxeTablePrivateMethods, TableInternalData, Ta
 
 const { warnLog } = createComponentLog('table')
 
-const { menus, permission, globalEvents, GLOBAL_EVENT_KEYS } = VxeUI
+const { menus, globalEvents, GLOBAL_EVENT_KEYS } = VxeUI
 
 export default {
   methods: {
@@ -210,50 +210,9 @@ export default {
                   ctxStyle['--vxe-ui-table-menu-item-width'] = toCssUnit(width)
                 }
 
-                // 根据菜单权限生成菜单列表
-                const menuOpts: VxeTableDefines.MenuFirstOption[][] = []
-                options.forEach(list => {
-                  const firstList: VxeTableDefines.MenuFirstOption[] = []
-                  list.forEach(firstItem => {
-                    const { visible, permissionCode, children } = firstItem
-                    if (visible === false) {
-                      return
-                    }
-                    let isDisabled = false
-                    if (permissionCode) {
-                      if (!permission.checkVisible(permissionCode)) {
-                        return
-                      }
-                      isDisabled = permission.checkDisable(permissionCode)
-                    }
-                    const childList: VxeTableDefines.MenuChildOption[] = []
-                    if (children) {
-                      children.forEach(childItem => {
-                        const { visible, permissionCode } = childItem
-                        if (visible === false) {
-                          return
-                        }
-                        let isDisabled = false
-                        if (permissionCode) {
-                          if (!permission.checkVisible(permissionCode)) {
-                            return
-                          }
-                          isDisabled = permission.checkDisable(permissionCode)
-                        }
-                        childItem._disabled = isDisabled
-                        childList.push(childItem)
-                      })
-                    }
-                    firstItem._disabled = isDisabled
-                    firstItem._childList = childList
-                    firstList.push(firstItem)
-                  })
-                  menuOpts.push(firstList)
-                })
-
                 Object.assign(ctxMenuStore, {
                   visible: true,
-                  list: menuOpts,
+                  list: options,
                   selected: null,
                   selectChild: null,
                   showChild: false,

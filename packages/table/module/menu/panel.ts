@@ -230,14 +230,14 @@ export default /* define-vxe-component start */ defineVxeComponent({
                       suffixIcon && XEUtils.isFunction(suffixIcon)
                         ? h('span', {}, getSlotVNs(suffixIcon.call($xeTable, {})))
                         : h('i', {
-                          class: suffixIcon || (childList.length ? getIcon().TABLE_MENU_OPTIONS : '')
+                          class: suffixIcon || (childVNs.length ? getIcon().TABLE_MENU_OPTIONS : '')
                         }),
                       suffixOpts.content ? h('span', `${suffixOpts.content}`) : renderEmptyElement($xeTable)
                     ]
                   )
                 ]
                 ),
-                childList.length
+                childVNs.length
                   ? h('ul', {
                     class: ['vxe-table--context-menu-clild-wrapper', {
                       'is--show': item === ctxMenuStore.selected && ctxMenuStore.showChild

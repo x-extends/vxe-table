@@ -240,7 +240,7 @@ function renderTitleContent(h: CreateElement, params: VxeTableDefines.CellRender
         class: 'vxe-cell--title',
         on: ons
       },
-      isRowGroupStatus && column.aggFunc && $table.getPivotTableAggregateRenderColTitles ? $table.getPivotTableAggregateRenderColTitles(h, column, titleVN) : titleSlot ? $table.callSlot(titleSlot, params, h) : [titleVN]
+      isRowGroupStatus && column.aggFunc && $table.getPivotTableAggRrColTitles ? $table.getPivotTableAggRrColTitles(h, column, titleVN) : titleSlot ? $table.callSlot(titleSlot, params, h) : [titleVN]
     )
   ]
 }
@@ -448,7 +448,7 @@ export const Cell = {
       const groupContent = aggRow.groupContent
       const childList = mapChildrenField ? aggRow[mapChildrenField] || [] : []
       const childCount = aggRow.childCount
-      const colRest = fullColumnFieldData[groupField] || {}
+      const colRest = fullColumnFieldData.get(groupField) || ({} as VxeTableDefines.ColumnCacheItem)
       const ctParams = {
         $table,
         groupField,
@@ -634,12 +634,12 @@ export const Cell = {
       return $table.callSlot(iconSlot, params, h)
     }
     if (!isHidden) {
-      isActive = !!treeExpandedFlag && !!treeExpandedMaps[rowid]
+      isActive = !!treeExpandedFlag && !!treeExpandedMaps.get(rowid)
       if (lazy) {
-        const rest = fullAllDataRowIdData[rowid]
+        const rest = fullAllDataRowIdData.get(rowid)
         isLazyLoading = !!(updateLazyLoadFlag && treeExpandLazyLoadedMaps.has(rowid))
         hasLazyChilds = row[hasChildField]
-        isLazyLoaded = !!rest.treeLoaded
+        isLazyLoaded = !!(rest && rest.treeLoaded)
       }
     }
     if (!trigger || trigger === 'default') {
@@ -1173,7 +1173,7 @@ export const Cell = {
       return renderCellBaseVNs(h, params, $table.callSlot(iconSlot, params, h))
     }
     if (!isHidden) {
-      isActive = !!rowExpandedMaps[rowid]
+      isActive = !!rowExpandedMaps.get(rowid)
       if (lazy) {
         isLazyLoading = !!rowExpandLazyLoadedMaps.has(rowid)
       }
@@ -1407,32 +1407,22 @@ export const Cell = {
       const { showAsterisk, showIcon, icon } = editOpts
       editIconVNs = [
         isRequired && showAsterisk
-          ? h(
-            'i',
-            {
-              class: 'vxe-cell--required-icon'
-            },
-            [
-              h('i', {
-                class: 'vxe-cell--required-icon'
-              })
-            ]
-          )
+          ? h('span', {
+            class: 'vxe-cell--required-icon'
+          }, [
+            h('i')
+          ])
           : renderEmptyElement($table),
         editRenderOpts && showIcon
-          ? h(
-            'i',
-            {
-              class: 'vxe-cell--edit-icon'
-            },
-            XEUtils.isFunction(icon)
-              ? getSlotVNs(icon({}))
-              : [
-                  h('i', {
-                    class: icon || getIcon().TABLE_EDIT
-                  })
-                ]
-          )
+          ? h('span', {
+            class: 'vxe-cell--edit-icon'
+          }, XEUtils.isFunction(icon)
+            ? getSlotVNs(icon({}))
+            : [
+                h('i', {
+                  class: icon || getIcon().TABLE_EDIT
+                })
+              ])
           : renderEmptyElement($table)
       ]
     }

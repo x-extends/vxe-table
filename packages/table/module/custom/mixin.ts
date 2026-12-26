@@ -9,7 +9,6 @@ const customColumnCssKeys = ['checkbox', 'sort', 'title', 'width', 'fixed', 'ali
 function updatePopupStyle($xeTable: VxeTableConstructor & VxeTablePrivateMethods) {
   const $xeGrid = $xeTable.$xeGrid
   const $xeGantt = $xeTable.$xeGantt
-  const $xeGGWrapper = $xeGrid || $xeGantt
   const reactData = $xeTable as unknown as TableReactData
 
   const { customStore } = reactData
@@ -17,7 +16,7 @@ function updatePopupStyle($xeTable: VxeTableConstructor & VxeTablePrivateMethods
   const { mode, placement, popupOptions } = customOpts
   const showSimple = !(mode === 'modal' || mode === 'drawer')
   const { transfer, minWidth, maxWidth, maxHeight } = popupOptions || {}
-  const customSimpleMode = $xeTable.computeCustomSimpleMode
+  const customSimpleMode = $xeTable.getCustomSimpleMode()
   const showCustomSimpleOutside = customSimpleMode === 'outside'
   const bodyEl = document.documentElement
   let wrapperEl = $xeTable.$refs.refElem as HTMLDivElement
@@ -26,6 +25,7 @@ function updatePopupStyle($xeTable: VxeTableConstructor & VxeTablePrivateMethods
   const defPupStys: VxeComponentStyleType = {}
   const panePupStys: VxeComponentStyleType = {}
   if ($xeGantt) {
+    // 兼容甘特图特殊布局
     const ganttContainerElem = $xeGantt.$refs.refGanttContainerElem as HTMLDivElement
     if (ganttContainerElem) {
       wrapperEl = ganttContainerElem
@@ -37,7 +37,7 @@ function updatePopupStyle($xeTable: VxeTableConstructor & VxeTablePrivateMethods
     popupTop = tableRect.top + bodyEl.scrollTop
     popupMaxHeight = XEUtils.eqNull(maxHeight) ? 360 : maxHeight
   } else if (showCustomSimpleOutside) {
-    if ($xeGGWrapper && wrapperEl) {
+    if ($xeGrid) {
       popupTop = wrapperEl.offsetTop
     }
     popupMaxHeight = XEUtils.eqNull(maxHeight) ? 360 : maxHeight
@@ -117,22 +117,27 @@ export default {
       const internalData = $xeTable as unknown as TableInternalData
       const $xeGrid = $xeTable.$xeGrid
       const $xeGantt = $xeTable.$xeGantt
-      const $xeGGWrapper = $xeGrid || $xeGantt
 
       const { initStore, customStore } = reactData
       const customOpts = $xeTable.computeCustomOpts
       const { mode, popupOptions } = customOpts
       const showSimple = !(mode === 'modal' || mode === 'drawer')
       const { transfer } = popupOptions || {}
-      const customSimpleMode = $xeTable.computeCustomSimpleMode
+      const customSimpleMode = $xeTable.getCustomSimpleMode()
       const showCustomSimpleOutside = customSimpleMode === 'outside'
       let cpToElem = $xeTable.$refs.refCustomContainerElem as HTMLElement
       // 多种模式，指定元素插入
       if (showSimple && transfer) {
         cpToElem = document.body
       } else {
-        if (showCustomSimpleOutside && $xeGGWrapper) {
-          const popupContainerElem = $xeGGWrapper.$refs.refPopupContainerElem as HTMLDivElement
+        if ($xeGantt) {
+          // 兼容甘特图特殊布局
+          const classifyWrapperEl = $xeGantt.$refs.refClassifyWrapperElem as HTMLDivElement
+          if (classifyWrapperEl) {
+            cpToElem = classifyWrapperEl
+          }
+        } else if (showCustomSimpleOutside && $xeGrid) {
+          const popupContainerElem = $xeGrid.$refs.refPopupContainerElem as HTMLDivElement
           if (popupContainerElem) {
             cpToElem = popupContainerElem
           }
@@ -152,8 +157,7 @@ export default {
       initStore.custom = true
       $xeTable.handleUpdateCustomColumn()
       $xeTable.checkCustomStatus()
-      updatePopupStyle($xeTable)
-      return $xeTable.$nextTick().then(() => updatePopupStyle($xeTable))
+      return updatePopupStyle($xeTable).then(() => updatePopupStyle($xeTable))
     },
     _closeCustom() {
       const $xeTable = this as VxeTableConstructor & VxeTablePrivateMethods
@@ -235,7 +239,7 @@ export default {
         })
       }
       reactData.isCustomStatus = true
-      if (allowGroup && !!$xeTable.handlePivotTableAggData) {
+      if (allowGroup && !!$xeTable.handlePtTableAggData) {
         if (rowGroupList.length !== aggHandleFields.length || rowGroupList.some((conf, i) => conf.field !== aggHandleFields[i])) {
           // 更新数据分组
           if (aggHandleFields.length) {
@@ -365,7 +369,7 @@ export default {
       }
       reactData.isCustomStatus = false
       return $xeTable.handleCustom().then(() => {
-        if (opts.aggFunc && !!$xeTable.handlePivotTableAggData) {
+        if (opts.aggFunc && !!$xeTable.handlePtTableAggData) {
           const rowGroupFields = $xeTable.computeRowGroupFields
           if (rowGroupFields ? rowGroupFields.length : rowGroupList.length) {
             if (rowGroupFields && rowGroupFields.length) {

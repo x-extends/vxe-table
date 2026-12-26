@@ -145,7 +145,7 @@ function getBodyLabelData($xeTable: VxeTableConstructor & VxeTablePrivateMethods
                     const groupContent = aggRow.groupContent
                     const childList = mapChildrenField ? aggRow[mapChildrenField] || [] : []
                     const childCount = aggRow.childCount
-                    const colRest = fullColumnFieldData[groupField] || {}
+                    const colRest = fullColumnFieldData.get(groupField) || ({} as VxeTableDefines.ColumnCacheItem)
                     const ctParams = {
                       $table: $xeTable,
                       groupField,
@@ -245,7 +245,7 @@ function getBodyLabelData($xeTable: VxeTableConstructor & VxeTablePrivateMethods
             _hasChild: hasRowChild,
             _expand: hasRowChild && $xeTable.isTreeExpandByRow(row)
           }
-          const rowRest = fullAllDataRowIdData[rowid] || {}
+          const rowRest = fullAllDataRowIdData.get(rowid) || ({} as VxeTableDefines.RowCacheItem)
           columns.forEach((column, $columnIndex) => {
             let cellValue: string | number | boolean | null = ''
             const renderOpts = column.editRender || column.cellRender
@@ -705,7 +705,7 @@ function toHtml($xeTable: VxeTableConstructor & VxeTablePrivateMethods, opts: Vx
                 if (isMerge) {
                   const _rowIndex = $xeTable.getVTRowIndex(item._row)
                   const _columnIndex = $xeTable.getVTColumnIndex(column)
-                  const spanRest = mergeBodyCellMaps[`${_rowIndex}:${_columnIndex}`]
+                  const spanRest = mergeBodyCellMaps.get(`${_rowIndex}:${_columnIndex}`)
                   if (spanRest) {
                     const { rowspan, colspan } = spanRest
                     if (!rowspan || !colspan) {
@@ -753,7 +753,7 @@ function toHtml($xeTable: VxeTableConstructor & VxeTablePrivateMethods, opts: Vx
               if (isMerge) {
                 const _rowIndex = rIndex
                 const _columnIndex = $xeTable.getVTColumnIndex(column)
-                const spanRest = mergeFooterCellMaps[`${_rowIndex}:${_columnIndex}`]
+                const spanRest = mergeFooterCellMaps.get(`${_rowIndex}:${_columnIndex}`)
                 if (spanRest) {
                   const { rowspan, colspan } = spanRest
                   if (!rowspan || !colspan) {
@@ -781,7 +781,7 @@ function toHtml($xeTable: VxeTableConstructor & VxeTablePrivateMethods, opts: Vx
   // 是否半选状态
   const script = !isAllSelected && isIndeterminate ? `<script>(function(){var a=document.querySelector(".${allCls}");if(a){a.indeterminate=true}})()</script>` : ''
   tables.push('</table>', script)
-  return isAutoWidth ? tables.join('') : createHtmlPage(opts, tables.join(''))
+  return isPrint ? tables.join('') : createHtmlPage(opts, tables.join(''))
 }
 
 function toXML($xeTable: VxeTableConstructor & VxeTablePrivateMethods, opts: any, columns: any[], datas: any[]) {

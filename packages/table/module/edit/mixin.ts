@@ -68,7 +68,7 @@ function insertTreeRow($xeTable: VxeTableConstructor & VxeTablePrivateMethods, n
     const matchObj = parentRowId ? XEUtils.findTree(tableFullTreeData, (item) => parentRowId === item[rowField], { children: mapChildrenField }) : null
     if (matchObj) {
       const { item: parentRow } = matchObj
-      const parentRest = fullAllDataRowIdData[getRowid($xeTable, parentRow)]
+      const parentRest = fullAllDataRowIdData.get(getRowid($xeTable, parentRow))
       const parentLevel = parentRest ? parentRest.level : 0
       let pChilds = parentRow[childrenField]
       let pMapChilds = parentRow[mapChildrenField]
@@ -99,8 +99,8 @@ function insertTreeRow($xeTable: VxeTableConstructor & VxeTablePrivateMethods, n
         oTop: 0,
         expandHeight: 0
       }
-      fullDataRowIdData[rowid] = rest
-      fullAllDataRowIdData[rowid] = rest
+      fullDataRowIdData.set(rowid, rest)
+      fullAllDataRowIdData.set(rowid, rest)
     } else {
       if (parentRowId) {
         warnLog('vxe.error.unableInsert')
@@ -126,8 +126,8 @@ function insertTreeRow($xeTable: VxeTableConstructor & VxeTablePrivateMethods, n
         oTop: 0,
         expandHeight: 0
       }
-      fullDataRowIdData[rowid] = rest
-      fullAllDataRowIdData[rowid] = rest
+      fullDataRowIdData.set(rowid, rest)
+      fullAllDataRowIdData.set(rowid, rest)
     }
   })
 }
@@ -152,7 +152,7 @@ function handleInsertRowAt($xeTable: VxeTableConstructor & VxeTablePrivateMethod
   }
   let targetRow = targetRowOrRowid
   if (XEUtils.isString(targetRowOrRowid) || XEUtils.isNumber(targetRowOrRowid)) {
-    const rowRest = fullAllDataRowIdData[targetRowOrRowid]
+    const rowRest = fullAllDataRowIdData.get(targetRowOrRowid)
     if (rowRest) {
       targetRow = rowRest.row
     }
@@ -199,8 +199,8 @@ function handleInsertRowAt($xeTable: VxeTableConstructor & VxeTablePrivateMethod
           oTop: 0,
           expandHeight: 0
         }
-        fullDataRowIdData[rowid] = rest
-        fullAllDataRowIdData[rowid] = rest
+        fullDataRowIdData.set(rowid, rest)
+        fullAllDataRowIdData.set(rowid, rest)
         afterFullData.unshift(item)
         tableFullData.unshift(item)
       })
@@ -246,8 +246,8 @@ function handleInsertRowAt($xeTable: VxeTableConstructor & VxeTablePrivateMethod
             oTop: 0,
             expandHeight: 0
           }
-          fullDataRowIdData[rowid] = rest
-          fullAllDataRowIdData[rowid] = rest
+          fullDataRowIdData.set(rowid, rest)
+          fullAllDataRowIdData.set(rowid, rest)
           afterFullData.push(item)
           tableFullData.push(item)
         })
@@ -259,7 +259,7 @@ function handleInsertRowAt($xeTable: VxeTableConstructor & VxeTablePrivateMethod
         if (matchMapObj) {
           const { parent: parentRow } = matchMapObj
           const parentMapChilds = parentRow ? parentRow[mapChildrenField] : tableFullTreeData
-          const parentRest = fullAllDataRowIdData[getRowid($xeTable, parentRow)]
+          const parentRest = fullAllDataRowIdData.get(getRowid($xeTable, parentRow))
           const parentLevel = parentRest ? parentRest.level : 0
           treeRecords.forEach((row, i) => {
             if (parentRow) {
@@ -307,8 +307,8 @@ function handleInsertRowAt($xeTable: VxeTableConstructor & VxeTablePrivateMethod
               if (item[childrenField]) {
                 item[mapChildrenField] = item[childrenField]
               }
-              fullDataRowIdData[rowid] = rest
-              fullAllDataRowIdData[rowid] = rest
+              fullDataRowIdData.set(rowid, rest)
+              fullAllDataRowIdData.set(rowid, rest)
             },
             { children: childrenField }
           )
@@ -431,7 +431,7 @@ function handleInsertChildRowAt($xeTable: VxeTableConstructor & VxeTablePrivateM
     }
     let parentRow = parentRowOrParentId
     if (XEUtils.isString(parentRowOrParentId) || XEUtils.isNumber(parentRowOrParentId)) {
-      const rowRest = fullAllDataRowIdData[parentRowOrParentId]
+      const rowRest = fullAllDataRowIdData.get(parentRowOrParentId)
       if (rowRest) {
         parentRow = rowRest.row
       }
@@ -836,8 +836,8 @@ export default {
       rows.forEach((row: any) => {
         const rowid = getRowid($xeTable, row)
         insertRowMaps.delete(rowid)
-        if (pendingRowMaps[rowid]) {
-          delete pendingRowMaps[rowid]
+        if (pendingRowMaps.get(rowid)) {
+          pendingRowMaps.delete(rowid)
         }
       })
       reactData.removeRowFlag++
@@ -929,7 +929,7 @@ export default {
       const { fullAllDataRowIdData, insertRowMaps } = internalData
       const insertRecords: any[] = []
       insertRowMaps.forEach((row, rowid) => {
-        if (fullAllDataRowIdData[rowid]) {
+        if (fullAllDataRowIdData.get(rowid)) {
           insertRecords.push(row)
         }
       })
@@ -1062,7 +1062,7 @@ export default {
       const { editStore } = reactData
       const { fullAllDataRowIdData } = internalData
       const { args, row } = editStore.actived
-      if (args && row && fullAllDataRowIdData[getRowid($xeTable, row)]) {
+      if (args && row && fullAllDataRowIdData.get(getRowid($xeTable, row))) {
         return Object.assign({}, args, { row })
       }
       return null
@@ -1076,7 +1076,7 @@ export default {
       const { editStore } = reactData
       const { fullAllDataRowIdData } = internalData
       const { args, row } = editStore.actived
-      if (args && row && fullAllDataRowIdData[getRowid($xeTable, row)]) {
+      if (args && row && fullAllDataRowIdData.get(getRowid($xeTable, row))) {
         return Object.assign({}, args, { row })
       }
       return null

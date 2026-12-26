@@ -281,7 +281,7 @@ export default {
       const { fullColumnIdData } = internalData
       let column = filterStore.column
       if (!column) {
-        const colRest = fullColumnIdData[item._colId]
+        const colRest = fullColumnIdData.get(item._colId)
         if (colRest) {
           column = colRest.column
           filterStore.column = column
@@ -527,6 +527,7 @@ export default {
 
       const { filterStore } = reactData
       const { tableFullColumn } = internalData
+      const filterOpts = $xeTable.computeFilterOpts
       let column
       if (fieldOrColumn) {
         column = handleFieldOrColumn($xeTable, fieldOrColumn)
@@ -547,7 +548,10 @@ export default {
           visible: false
         })
       }
-      return $xeTable.updateData()
+      if (!filterOpts.remote) {
+        return $xeTable.updateData()
+      }
+      return $xeTable.$nextTick()
     },
     _updateFilterOptionStatus(item: any, checked: boolean) {
       const $xeTable = this as VxeTableConstructor & VxeTablePrivateMethods
