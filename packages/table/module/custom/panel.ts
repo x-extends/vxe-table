@@ -290,7 +290,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
         }
       } else {
         if (dragLineEl) {
-          dragLineEl.style.display = 'node'
+          dragLineEl.style.display = 'none'
         }
       }
       const dragTipEl = refDragTipElem.value

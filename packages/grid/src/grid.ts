@@ -669,11 +669,11 @@ export default /* define-vxe-component start */ defineVxeComponent({
     const submitFormEvent: VxeFormEvents.Submit = (params) => {
       const { proxyConfig } = props
       const proxyOpts = computeProxyOpts.value
-      const formOptions = proxyOpts.formOptions || {}
       if (reactData.tableLoading) {
         return
       }
       if (proxyConfig && isEnableConf(proxyOpts)) {
+        const formOptions = proxyOpts.formOptions || {}
         $xeGrid.dispatchEvent('form-submit', params, params.$event)
         internalData.uFoot = true
         $xeGrid.commitProxy(formOptions.submitMode || 'reload').then((rest) => {
@@ -1109,14 +1109,14 @@ export default /* define-vxe-component start */ defineVxeComponent({
             break
           case 'Table':
             childVNs.push(
-              h(
-                'div',
-                {
-                  key: 'table',
-                  class: 'vxe-grid--table-container'
-                },
-                [renderTableLeft(), renderTable(), renderTableRight()]
-              )
+              h('div', {
+                key: 'table',
+                class: 'vxe-grid--table-container'
+              }, [
+                renderTableLeft(),
+                renderTable(),
+                renderTableRight()
+              ])
             )
             break
           case 'Bottom':
@@ -1389,7 +1389,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
                     }
                     sortList = defaultSort.map((item) => {
                       const { field, order } = item
-                      const colRest = fullColumnFieldData[field]
+                      const colRest = fullColumnFieldData.get(field)
                       if (colRest) {
                         const column = colRest.column
                         if (column) {

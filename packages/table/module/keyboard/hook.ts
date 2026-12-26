@@ -46,7 +46,7 @@ hooks.add('tableKeyboardModule', {
             for (let i = _rowIndex; i < afterFullData.length; i++) {
               const item = afterFullData[i]
               const rowid = $xeTable.getRowid(item)
-              const rowRest = fullAllDataRowIdData[rowid] || {}
+              const rowRest = fullAllDataRowIdData.get(rowid) || ({} as VxeTableDefines.RowCacheItem)
               countHeight += rowRest.resizeHeight || cellOpts.height || rowOpts.height || rowRest.height || defaultRowHeight
               rangeRows.push(item)
               if (countHeight > moveSize) {
@@ -57,7 +57,7 @@ hooks.add('tableKeyboardModule', {
             for (let len = _rowIndex; len >= 0; len--) {
               const item = afterFullData[len]
               const rowid = $xeTable.getRowid(item)
-              const rowRest = fullAllDataRowIdData[rowid] || {}
+              const rowRest = fullAllDataRowIdData.get(rowid) || ({} as VxeTableDefines.RowCacheItem)
               countHeight += rowRest.resizeHeight || cellOpts.height || rowOpts.height || rowRest.height || defaultRowHeight
               rangeRows.push(item)
               if (countHeight > moveSize) {

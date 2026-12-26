@@ -68,7 +68,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
       return tableColumn.map((column, $columnIndex) => {
         const { type, showFooterOverflow, footerAlign, align, footerClassName, editRender, cellRender } = column
         const colid = column.id
-        const colRest = fullColumnIdData[colid] || {}
+        const colRest = fullColumnIdData.get(colid) || ({} as VxeTableDefines.ColumnCacheItem)
         const renderOpts = editRender || cellRender
         const compConf = renderOpts && renderOpts.name ? rendererOpts[renderOpts.name] || renderer.get(renderOpts.name) : null
         const showAllTip = footerTooltipOpts.showAll
@@ -139,7 +139,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
         let isMergeCell = false
         // 合并行或列
         if (mergeFootFlag && mergeFooterList.length) {
-          const spanRest = mergeFooterCellMaps[`${_rowIndex}:${_columnIndex}`]
+          const spanRest = mergeFooterCellMaps.get(`${_rowIndex}:${_columnIndex}`)
           if (spanRest) {
             const { rowspan, colspan } = spanRest
             if (!rowspan || !colspan) {
@@ -301,13 +301,13 @@ export default /* define-vxe-component start */ defineVxeComponent({
         // 列拖拽
         if (scrollXLoad && (dragColId && dragColObj)) {
           if (renderColumnList.length > 2) {
-            const dCowRest = fullColumnIdData[dragColId]
+            const dCowRest = fullColumnIdData.get(dragColId)
             if (dCowRest) {
               const dcIndex = dCowRest._index
               const firstCol = renderColumnList[0]
               const lastCol = renderColumnList[renderColumnList.length - 1]
-              const firstColRest = fullColumnIdData[firstCol.id]
-              const lastColRest = fullColumnIdData[lastCol.id]
+              const firstColRest = fullColumnIdData.get(firstCol.id)
+              const lastColRest = fullColumnIdData.get(lastCol.id)
               if (firstColRest && lastColRest) {
                 const fcIndex = firstColRest._index
                 const lcIndex = lastColRest._index

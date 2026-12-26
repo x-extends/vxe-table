@@ -25,7 +25,7 @@ export function getPropClass(property: any, params: any) {
 
 function getClsRE(cls: any) {
   if (!reClsMap[cls]) {
-    reClsMap[cls] = new RegExp(`(?:^|\\s)${cls}(?!\\S)`, 'g')
+    reClsMap[cls] = new RegExp(`(?:^|\\s)${cls}(?!\\S)`)
   }
   return reClsMap[cls]
 }
@@ -46,12 +46,16 @@ function getNodeOffset(elem: any, container: any, rest: any): any {
   return rest
 }
 
+const REGEXP_INT = /^\d+$/
+const REGEXP_PX = /^\d+(\.\d+)?(px)?$/
+const REGEXP_SCALE = /^\d+(\.\d+)?%$/
+
 export function isPx(val: any) {
-  return val && /^\d+(\.\d+)?(px)?$/.test(val)
+  return val && REGEXP_PX.test(val)
 }
 
 export function isScale(val: any) {
-  return val && /^\d+(\.\d+)?%$/.test(val)
+  return val && REGEXP_SCALE.test(val)
 }
 
 export function hasClass(elem: any, cls: any) {
@@ -82,7 +86,7 @@ export function hasControlKey(evnt: KeyboardEvent | MouseEvent | DragEvent) {
 }
 
 export function toCssUnit(val?: number | string, unit = 'px') {
-  if (XEUtils.isNumber(val) || /^\d+$/.test(`${val}`)) {
+  if (XEUtils.isNumber(val) || REGEXP_INT.test(`${val}`)) {
     return `${val}${unit}`
   }
   return `${val || ''}`

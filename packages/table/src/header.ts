@@ -83,7 +83,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
       return cols.map((column, $columnIndex) => {
         const { type, showHeaderOverflow, headerAlign, align, filters, headerClassName, editRender, cellRender } = column
         const colid = column.id
-        const colRest = fullColumnIdData[colid] || {}
+        const colRest = fullColumnIdData.get(colid) || ({} as VxeTableDefines.ColumnCacheItem)
         const renderOpts = editRender || cellRender
         const compConf = renderOpts && renderOpts.name ? rendererOpts[renderOpts.name] || renderer.get(renderOpts.name) : null
         const isColGroup = column.children && column.children.length
@@ -102,6 +102,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
         const showTitle = (headOverflow === true ? headerTooltipOpts.mode : headOverflow) === 'title'
         const showTooltip = (headOverflow === true ? headerTooltipOpts.mode : headOverflow) === 'tooltip'
         const hasEllipsis = showTitle || showTooltip || showEllipsis
+
         let hasFilter = false
         let firstFilterOption: VxeTableDefines.FilterOption | null = null
         if (filters) {
@@ -109,7 +110,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
           hasFilter = filters.some((item) => item.checked)
         }
         const columnIndex = colRest.index
-        const _columnIndex = colRest._index
+        const _columnIndex = showCustomHeader ? $columnIndex : colRest._index
 
         const cellParams: VxeTableDefines.CellRenderHeaderParams & {
           $table: VxeTableConstructor & VxeTablePrivateMethods
@@ -147,7 +148,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
           thAttrs.rowspan = column.rowSpan > 1 ? column.rowSpan : null
         }
         if (mergeHeadFlag && mergeHeaderList.length && (showCustomHeader || isLastRow)) {
-          const spanRest = mergeHeaderCellMaps[`${_rowIndex}:${showCustomHeader ? $columnIndex : _columnIndex}`]
+          const spanRest = mergeHeaderCellMaps.get(`${_rowIndex}:${showCustomHeader ? $columnIndex : _columnIndex}`)
           if (spanRest) {
             const { rowspan, colspan } = spanRest
             if (!rowspan || !colspan) {
@@ -314,7 +315,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
       return cols.map((column, $columnIndex) => {
         const { type, showHeaderOverflow, headerAlign, align, filters, editRender, cellRender, floatingFilters, filterRender, slots } = column
         const colid = column.id
-        const colRest = fullColumnIdData[colid] || {}
+        const colRest = fullColumnIdData.get(colid) || ({} as VxeTableDefines.ColumnCacheItem)
         const renderOpts = editRender || cellRender
         const flSlot = slots ? slots.floatingFilter || slots['floating-filter'] : null
         const compConf = renderOpts && renderOpts.name ? rendererOpts[renderOpts.name] || renderer.get(renderOpts.name) : null
@@ -331,9 +332,9 @@ export default /* define-vxe-component start */ defineVxeComponent({
         const headOverflow = XEUtils.eqNull(showHeaderOverflow) ? allColumnHeaderOverflow : showHeaderOverflow
 
         const headAlign = headerAlign || (compConf ? compConf.tableHeaderCellAlign : '') || allHeaderAlign || align || (compConf ? compConf.tableCellAlign : '') || allAlign
-        const showEllipsis = headOverflow === 'ellipsis'
-        const showTitle = headOverflow === 'title'
-        const showTooltip = headOverflow === true ? headerTooltipOpts.mode === 'tooltip' : headOverflow === 'tooltip'
+        const showEllipsis = (headOverflow === true ? headerTooltipOpts.mode : headOverflow) === 'ellipsis'
+        const showTitle = (headOverflow === true ? headerTooltipOpts.mode : headOverflow) === 'title'
+        const showTooltip = (headOverflow === true ? headerTooltipOpts.mode : headOverflow) === 'tooltip'
         const hasEllipsis = showTitle || showTooltip || showEllipsis
         let hasFilter = false
         let firstFilterOption: VxeTableDefines.FilterOption | null = null
@@ -507,13 +508,13 @@ export default /* define-vxe-component start */ defineVxeComponent({
         // 列拖拽
         if (scrollXLoad && (dragColId && dragColObj)) {
           if (renderColumnList.length > 2) {
-            const dCowRest = fullColumnIdData[dragColId]
+            const dCowRest = fullColumnIdData.get(dragColId)
             if (dCowRest) {
               const dcIndex = dCowRest._index
               const firstCol = renderColumnList[0]
               const lastCol = renderColumnList[renderColumnList.length - 1]
-              const firstColRest = fullColumnIdData[firstCol.id]
-              const lastColRest = fullColumnIdData[lastCol.id]
+              const firstColRest = fullColumnIdData.get(firstCol.id)
+              const lastColRest = fullColumnIdData.get(lastCol.id)
               if (firstColRest && lastColRest) {
                 const fcIndex = firstColRest._index
                 const lcIndex = lastColRest._index

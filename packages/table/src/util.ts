@@ -6,6 +6,10 @@ import { eqEmptyValue, hasEnableConf } from '../../ui/src/utils'
 
 import type { VxeTableConstructor, VxeTablePrivateMethods, VxeTableDefines, VxeTablePropTypes, TableReactData, TableInternalData } from '../../../types'
 
+function createMap() {
+  return new Map()
+}
+
 export function createInternalData(): TableInternalData {
   return {
     tZindex: 0,
@@ -65,7 +69,7 @@ export function createInternalData(): TableInternalData {
     // 单选框属性，已选中保留的行
     radioReserveRow: null,
     // 复选框属性，已选中保留的行集合
-    checkboxReserveRowMap: new Map(),
+    checkboxReserveRowMap: createMap(),
     // 行数据，已展开保留的行集合
     rowExpandedReserveRowMap: new Map(),
     // 树结构数据，已展开保留的行集合
@@ -78,7 +82,7 @@ export function createInternalData(): TableInternalData {
     afterTreeFullData: [],
     afterGroupFullData: [],
     // 列表条件处理后数据集合
-    afterFullRowMaps: {},
+    afterFullRowMaps: new Map(),
     // 树结构完整数据、条件处理后
     tableFullTreeData: [],
     // 行分组全量数据、条件处理后
@@ -93,61 +97,61 @@ export function createInternalData(): TableInternalData {
     visibleColumn: [],
 
     // 全量数据集（包括当前和已删除）
-    fullAllDataRowIdData: {},
+    fullAllDataRowIdData: new Map(),
     // 数据集（仅当前）
-    fullDataRowIdData: {},
+    fullDataRowIdData: new Map(),
     // 数据集（仅可视）
-    visibleDataRowIdData: {},
+    visibleDataRowIdData: new Map(),
 
     keepUpdateFieldMaps: new Set(),
 
-    headerFullDataColData: {},
-    footerFullDataRowData: {},
+    headerFullDataColData: new Map(),
+    footerFullDataRowData: new Map(),
 
     // 渲染中缓存数据
     sourceDataRowIdData: new Map(),
-    fullColumnIdData: {},
-    fullColumnFieldData: {},
+    fullColumnIdData: new Map(),
+    fullColumnFieldData: new Map(),
     fullCellHeightMaps: new Map(),
 
     fullCellStoreMaps: new Map(),
 
     // 合并表头单元格的数据
     mergeHeaderList: [],
-    mergeHeaderMaps: {},
+    mergeHeaderMaps: new Map(),
     // 已合并单元格数据集合
-    mergeHeaderCellMaps: {},
-    mergeHeaderRowMaps: {},
-    mergeHeaderColMaps: {},
+    mergeHeaderCellMaps: new Map(),
+    mergeHeaderRowMaps: new Map(),
+    mergeHeaderColMaps: new Map(),
     // 合并单元格的数据
     mergeBodyList: [],
-    mergeBodyMaps: {},
+    mergeBodyMaps: new Map(),
     // 已合并单元格数据集合
-    mergeBodyCellMaps: {},
-    mergeBodyRowMaps: {},
-    mergeBodyColMaps: {},
+    mergeBodyCellMaps: new Map(),
+    mergeBodyRowMaps: new Map(),
+    mergeBodyColMaps: new Map(),
     // 合并表尾的数据
     mergeFooterList: [],
-    mergeFooterMaps: {},
+    mergeFooterMaps: new Map(),
     // 已合并表尾数据集合
-    mergeFooterCellMaps: {},
-    mergeFooterRowMaps: {},
-    mergeFooterColMaps: {},
+    mergeFooterCellMaps: new Map(),
+    mergeFooterRowMaps: new Map(),
+    mergeFooterColMaps: new Map(),
 
     // 已展开的行集合
-    rowExpandedMaps: {},
+    rowExpandedMaps: new Map(),
     // 懒加载中的展开行的集合
     rowExpandLazyLoadedMaps: new Set(),
     // 已展开的分组行
     rowGroupExpandedMaps: new Map(),
     // 已展开树节点集合
-    treeExpandedMaps: {},
+    treeExpandedMaps: new Map(),
     // 懒加载中的树节点的集合
     treeExpandLazyLoadedMaps: new Set(),
     // 复选框属性，已选中的行集合
     selectCheckboxMaps: new Map(),
     // 已标记的对象集
-    pendingRowMaps: {},
+    pendingRowMaps: new Map(),
     // 已新增的临时行
     insertRowMaps: new Map(),
     // 已删除行
@@ -195,7 +199,7 @@ export function createInternalData(): TableInternalData {
     // 刷新布局
     // rceTimeout: undefined,
     // rceRunTime: undefined,
-    rceDelay: 0
+    rceDelay: 0,
 
     // rsePending: false,
 
@@ -231,7 +235,15 @@ export function createInternalData(): TableInternalData {
     // autoHeightTimer1: null,
     // autoHeightTimer2: null,
 
-    // _sToTime: null
+    _hasOjMp: true
+    // _sToTime: undefined,
+    // _lastResizeTime: undefined,
+    // _keyCtx: undefined,
+    // _lastCallTime: undefined,
+    // _importResolve: undefined,
+    // _importReject: undefined,
+    // _currFilterParams: undefined,
+    // _currMenuParams: undefined
   }
 }
 
@@ -673,7 +685,7 @@ export function getRowUniqueId() {
 export function createRowId(rowOpts: VxeTablePropTypes.RowConfig, row: any, keyField: string) {
   const { createKeyMethod } = rowOpts
   if (createKeyMethod) {
-    return createKeyMethod({ row, keyField })
+    return '' + createKeyMethod({ row, keyField })
   }
   return getRowUniqueId()
 }
@@ -1014,8 +1026,12 @@ export function getRootColumn($xeTable: VxeTableConstructor & VxeTablePrivateMet
     return null
   }
   let parentColId = column.parentId
-  while (fullColumnIdData[parentColId]) {
-    const column = fullColumnIdData[parentColId].column
+  while (parentColId) {
+    const colRest = fullColumnIdData.get(parentColId)
+    if (!colRest) {
+      break
+    }
+    const column = colRest.column
     parentColId = column.parentId
     if (!parentColId) {
       return column
@@ -1116,7 +1132,7 @@ export function rowToVisible($xeTable: VxeTableConstructor & VxeTablePrivateMeth
         if (!isCustomCellHeight && isAllOverflow) {
           return $xeTable.scrollTo(null, ($xeTable.findRowIndexOf(afterFullData, row) - 1) * defaultRowHeight)
         }
-        const rowRest = fullAllDataRowIdData[rowid] || {}
+        const rowRest = fullAllDataRowIdData.get(rowid) || ({} as VxeTableDefines.RowCacheItem)
         const rHeight = rowRest.resizeHeight || cellOpts.height || rowOpts.height || rowRest.height || defaultRowHeight
         const scrollTop = rowRest.oTop
         if (scrollTop < bodyScrollTop) {

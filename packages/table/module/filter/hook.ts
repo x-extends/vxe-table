@@ -269,7 +269,7 @@ hooks.add('tableFilterModule', {
         const { fullColumnIdData } = internalData
         let column = filterStore.column
         if (!column) {
-          const colRest = fullColumnIdData[item._colId]
+          const colRest = fullColumnIdData.get(item._colId)
           if (colRest) {
             column = colRest.column
             filterStore.column = column

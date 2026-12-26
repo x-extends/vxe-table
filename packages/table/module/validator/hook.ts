@@ -46,9 +46,22 @@ class Rule {
 }
 
 // 如果存在 pattern，判断正则
+const rePatternCache: Map<string, RegExp> = new Map()
 function validREValue(pattern: string | RegExp | undefined, val: string) {
-  if (pattern && !(XEUtils.isRegExp(pattern) ? pattern : new RegExp(pattern)).test(val)) {
-    return false
+  if (pattern) {
+    let regExp: RegExp
+    if (XEUtils.isRegExp(pattern)) {
+      regExp = pattern
+    } else {
+      regExp = rePatternCache.get(pattern) as RegExp
+      if (!regExp) {
+        regExp = new RegExp(pattern)
+        rePatternCache.set(pattern, regExp)
+      }
+    }
+    if (!regExp.test(val)) {
+      return false
+    }
   }
   return true
 }
@@ -307,7 +320,7 @@ hooks.add('tableValidatorModule', {
             return
           }
           // 是否标记删除
-          if (pendingRowMaps[rowid]) {
+          if (pendingRowMaps.get(rowid)) {
             return
           }
           if ($xeTable.isAggregateRecord(row)) {
@@ -432,6 +445,9 @@ hooks.add('tableValidatorModule', {
        * 快速校验行，如果存在记录不通过的记录，则返回不再继续校验（异步校验除外）
        */
       validate(rows, cb) {
+        if (XEUtils.isFunction(cb)) {
+          warnLog('vxe.error.notValidators', ['validate(rows, callback)', 'validate(rows)'])
+        }
         return beginValidate(rows, null, cb)
       },
       /**
@@ -590,7 +606,6 @@ hooks.add('tableValidatorModule', {
                 }
               })
               .catch(({ rule }: any) => {
-                debugger
                 // 如果校验不通过与触发方式一致，则聚焦提示错误，否则跳过并不作任何处理
                 if (!rule.trigger || type === rule.trigger) {
                   const rest = { rule, row, column, cell }
