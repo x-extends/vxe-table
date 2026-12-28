@@ -113,7 +113,7 @@ const setCustomStorageMap = ($xeTable: VxeTableConstructor, id: any, data: any) 
   return Promise.resolve()
 }
 
-function getRecoverRowMapObjs ($xeTable: VxeTableConstructor & VxeTablePrivateMethods, keyMaps: Map<string | number, any>) {
+function getRecoverRowMapObjs ($xeTable: VxeTableConstructor & VxeTablePrivateMethods, keyMaps: Map<string, any>) {
   const internalData = $xeTable as unknown as TableInternalData
 
   const { fullAllDataRowIdData } = internalData
@@ -124,7 +124,7 @@ function getRecoverRowMapObjs ($xeTable: VxeTableConstructor & VxeTablePrivateMe
   })
 }
 
-function getRecoverRowMaps ($xeTable: VxeTableConstructor & VxeTablePrivateMethods, keyMaps: Map<string | number, any>) {
+function getRecoverRowMaps ($xeTable: VxeTableConstructor & VxeTablePrivateMethods, keyMaps: Map<string, any>) {
   const internalData = $xeTable as unknown as TableInternalData
 
   const { fullAllDataRowIdData } = internalData
@@ -135,7 +135,7 @@ function getRecoverRowMaps ($xeTable: VxeTableConstructor & VxeTablePrivateMetho
   })
 }
 
-function handleReserveRow($xeTable: VxeTableConstructor & VxeTablePrivateMethods, reserveRowMap: Map<string | number, any>) {
+function handleReserveRow($xeTable: VxeTableConstructor & VxeTablePrivateMethods, reserveRowMap: Map<string, any>) {
   const internalData = $xeTable as unknown as TableInternalData
 
   const { fullDataRowIdData } = internalData
@@ -733,7 +733,7 @@ function updateAfterTreeIndex($xeTable: VxeTableConstructor & VxeTablePrivateMet
   const hasChildField = treeOpts.hasChild || treeOpts.hasChildField
   const showTreeLine = $xeTable.computeShowTreeLine
   const showTreeRootLine = $xeTable.computeShowTreeRootLine
-  const fullMaps = new Map<string | number, any>()
+  const fullMaps = new Map<string, any>()
   const treeFullSize = afterTreeFullData.length
   let rowNum = 0
   const { handleGetRowId } = createHandleGetRowId($xeTable)
@@ -1683,7 +1683,7 @@ function handleCheckedAllCheckboxRow($xeTable: VxeTableConstructor & VxeTablePri
   const { handleGetRowId } = createHandleGetRowId($xeTable)
   // indeterminateField 仅支持读取
   const indeterminateField = checkboxOpts.indeterminateField || checkboxOpts.halfField
-  const selectRowMaps = new Map<string | number, any>()
+  const selectRowMaps = new Map<string, any>()
 
   /**
    * 绑定属性方式（有污染）
@@ -2748,7 +2748,7 @@ function autoCellWidth($xeTable: VxeTableConstructor & VxeTablePrivateMethods) {
 /**
  * 计算自适应行高
  */
-const calcCellAutoHeight = ($xeTable: VxeTableConstructor, rowid: string | number, rowRest: VxeTableDefines.RowCacheItem, wrapperEl: HTMLDivElement, cacheElemList?: HTMLElement[]) => {
+const calcCellAutoHeight = ($xeTable: VxeTableConstructor, rowid: string, rowRest: VxeTableDefines.RowCacheItem, wrapperEl: HTMLDivElement, cacheElemList?: HTMLElement[]) => {
   const internalData = $xeTable as unknown as TableInternalData
 
   const { fullCellHeightMaps } = internalData
@@ -6554,7 +6554,7 @@ const tableMethods: any = {
     const { fullDataRowIdData, sourceDataRowIdData } = internalData
     const keepFields = $xeTable.computeKeepFields
     if (keepSource && editConfig) {
-      const rowid = XEUtils.isString(rowOrId) || XEUtils.isNumber(rowOrId) ? '' + rowOrId : getRowid($xeTable, rowOrId)
+      const rowid = XEUtils.isString(rowOrId) || XEUtils.isNumber(rowOrId) ? ('' + rowOrId) : getRowid($xeTable, rowOrId)
       const rowRest = fullDataRowIdData.get(rowid)
       // 新增的数据不需要检测
       if (!rowRest) {
@@ -8002,8 +8002,8 @@ const tableMethods: any = {
     if (el) {
       const { handleGetRowId } = createHandleGetRowId($xeTable)
       el.setAttribute('data-calc-row', 'Y')
-      rows.forEach((row) => {
-        const rowid = XEUtils.isString(row) || XEUtils.isNumber(row) ? '' + row : handleGetRowId(row)
+      rows.forEach((rowOrId) => {
+        const rowid = XEUtils.isString(rowOrId) || XEUtils.isNumber(rowOrId) ? ('' + rowOrId) : handleGetRowId(rowOrId)
         const rowRest = fullAllDataRowIdData.get(rowid)
         if (rowRest) {
           rowRest.resizeHeight = calcCellAutoHeight($xeTable, rowid, rowRest, el)
@@ -8034,8 +8034,8 @@ const tableMethods: any = {
     }
     if (rHeight) {
       const { handleGetRowId } = createHandleGetRowId($xeTable)
-      rows.forEach((row) => {
-        const rowid = XEUtils.isString(row) || XEUtils.isNumber(row) ? '' + row : handleGetRowId(row)
+      rows.forEach((rowOrId) => {
+        const rowid = XEUtils.isString(rowOrId) || XEUtils.isNumber(rowOrId) ? ('' + rowOrId) : handleGetRowId(rowOrId)
         const rowRest = fullAllDataRowIdData.get(rowid)
         if (rowRest) {
           rowRest.resizeHeight = rHeight
@@ -8059,7 +8059,7 @@ const tableMethods: any = {
     const rowOpts = $xeTable.computeRowOpts
     const cellOpts = $xeTable.computeCellOpts
     const defaultRowHeight = $xeTable.computeDefaultRowHeight
-    const rowid = XEUtils.isString(rowOrId) || XEUtils.isNumber(rowOrId) ? '' + rowOrId : getRowid($xeTable, rowOrId)
+    const rowid = XEUtils.isString(rowOrId) || XEUtils.isNumber(rowOrId) ? ('' + rowOrId) : getRowid($xeTable, rowOrId)
     const rowRest = fullAllDataRowIdData.get(rowid)
     if (rowRest) {
       return getCellRestHeight(rowRest, cellOpts, rowOpts, defaultRowHeight)

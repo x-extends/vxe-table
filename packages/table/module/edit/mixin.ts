@@ -152,7 +152,7 @@ function handleInsertRowAt($xeTable: VxeTableConstructor & VxeTablePrivateMethod
   }
   let targetRow = targetRowOrRowid
   if (XEUtils.isString(targetRowOrRowid) || XEUtils.isNumber(targetRowOrRowid)) {
-    const rowRest = fullAllDataRowIdData.get(targetRowOrRowid)
+    const rowRest = fullAllDataRowIdData.get('' + targetRowOrRowid)
     if (rowRest) {
       targetRow = rowRest.row
     }
@@ -431,7 +431,7 @@ function handleInsertChildRowAt($xeTable: VxeTableConstructor & VxeTablePrivateM
     }
     let parentRow = parentRowOrParentId
     if (XEUtils.isString(parentRowOrParentId) || XEUtils.isNumber(parentRowOrParentId)) {
-      const rowRest = fullAllDataRowIdData.get(parentRowOrParentId)
+      const rowRest = fullAllDataRowIdData.get('' + parentRowOrParentId)
       if (rowRest) {
         parentRow = rowRest.row
       }

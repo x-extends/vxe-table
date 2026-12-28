@@ -1,3 +1,4 @@
+import XEUtils from 'xe-utils'
 import type { VxeTablePropTypes } from '../../../../types'
 
 // 默认导出或打印的 HTML 样式
@@ -8,16 +9,16 @@ export function getExportBlobByContent(content: string, options: { type: string 
   return new Blob([content], { type: `text/${options.type};charset=utf-8;` })
 }
 
-export function createHtmlPage(opts: VxeTablePropTypes.PrintConfig, content: string): string {
+export function createHtmlPage(opts: VxeTablePropTypes.ExportHandleOptions, content: string): string {
   const { style } = opts
   return [
     '<!DOCTYPE html><html>',
     '<head>',
     '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,minimal-ui">',
-    `<title>${opts.sheetName}</title>`,
+    `<title>${XEUtils.escape(opts.sheetName)}</title>`,
     '<style media="print">.vxe-page-break-before{page-break-before:always;}.vxe-page-break-after{page-break-after:always;}</style>',
     `<style>${defaultHtmlStyle}</style>`,
-    style ? `<style>${style}</style>` : '',
+    style ? `<style>${style.replace(/<\/style/gi, '&lt;/style')}</style>` : '',
     '</head>',
     `<body>${content}</body>`,
     '</html>'

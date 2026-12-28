@@ -625,9 +625,9 @@ function toHtml($xeTable: VxeTableConstructor & VxeTablePrivateMethods, opts: Vx
                 classNames.push(`col--${headAlign}`)
               }
               if (column.type === 'checkbox') {
-                return `<th class="${classNames.join(' ')}" colspan="${column._colSpan}" rowspan="${column._rowSpan}"><div style="${getCellWidthStyle(column)}"><input type="checkbox" class="${allCls}" ${isAllSelected ? 'checked' : ''}><span>${cellTitle}</span></div></th>`
+                return `<th class="${classNames.join(' ')}" colspan="${column._colSpan}" rowspan="${column._rowSpan}"><div style="${getCellWidthStyle(column)}"><input type="checkbox" class="${allCls}" ${isAllSelected ? 'checked' : ''}><span>${XEUtils.escape(cellTitle)}</span></div></th>`
               }
-              return `<th class="${classNames.join(' ')}" colspan="${column._colSpan}" rowspan="${column._rowSpan}" title="${cellTitle}"><div style="${getCellWidthStyle(column)}"><span>${formatText(cellTitle, true)}</span></div></th>`
+              return `<th class="${classNames.join(' ')}" colspan="${column._colSpan}" rowspan="${column._rowSpan}" title="${XEUtils.escape(cellTitle)}"><div style="${getCellWidthStyle(column)}"><span>${XEUtils.escape(formatText(cellTitle, true))}</span></div></th>`
             })
             .join('')}</tr>`
         )
@@ -643,9 +643,9 @@ function toHtml($xeTable: VxeTableConstructor & VxeTablePrivateMethods, opts: Vx
               classNames.push(`col--${headAlign}`)
             }
             if (column.type === 'checkbox') {
-              return `<th class="${classNames.join(' ')}"><div style="${getCellWidthStyle(column)}"><input type="checkbox" class="${allCls}" ${isAllSelected ? 'checked' : ''}><span>${cellTitle}</span></div></th>`
+              return `<th class="${classNames.join(' ')}"><div style="${getCellWidthStyle(column)}"><input type="checkbox" class="${allCls}" ${isAllSelected ? 'checked' : ''}><span>${XEUtils.escape(cellTitle)}</span></div></th>`
             }
-            return `<th class="${classNames.join(' ')}" title="${cellTitle}"><div style="${getCellWidthStyle(column)}"><span>${formatText(cellTitle, true)}</span></div></th>`
+            return `<th class="${classNames.join(' ')}" title="${XEUtils.escape(cellTitle)}"><div style="${getCellWidthStyle(column)}"><span>${XEUtils.escape(formatText(cellTitle, true))}</span></div></th>`
           })
           .join('')}</tr>`
       )
@@ -673,18 +673,18 @@ function toHtml($xeTable: VxeTableConstructor & VxeTablePrivateMethods, opts: Vx
                   }
                   classNames.push('vxe-table--tree-node')
                   if (column.type === 'radio') {
-                    return `<td class="${classNames.join(' ')}" title="${cellValue}"><div style="${getCellWidthStyle(column)}"><div class="vxe-table--tree-node-wrapper" style="padding-left: ${item._level * treeIndent}px"><div class="vxe-table--tree-icon-wrapper">${treeIcon}</div><div class="vxe-table--tree-cell"><input type="radio" name="radio_${id}" ${item._radioDisabled ? 'disabled ' : ''}${getBooleanValue(cellValue) ? 'checked' : ''}><span>${item._radioLabel}</span></div></div></div></td>`
+                    return `<td class="${classNames.join(' ')}" title="${XEUtils.escape(cellValue)}"><div style="${getCellWidthStyle(column)}"><div class="vxe-table--tree-node-wrapper" style="padding-left: ${item._level * treeIndent}px"><div class="vxe-table--tree-icon-wrapper">${treeIcon}</div><div class="vxe-table--tree-cell"><input type="radio" name="radio_${id}" ${item._radioDisabled ? 'disabled ' : ''}${getBooleanValue(cellValue) ? 'checked' : ''}><span>${XEUtils.escape(item._radioLabel)}</span></div></div></div></td>`
                   } else if (column.type === 'checkbox') {
-                    return `<td class="${classNames.join(' ')}" title="${cellValue}"><div style="${getCellWidthStyle(column)}"><div class="vxe-table--tree-node-wrapper" style="padding-left: ${item._level * treeIndent}px"><div class="vxe-table--tree-icon-wrapper">${treeIcon}</div><div class="vxe-table--tree-cell"><input type="checkbox" ${item._checkboxDisabled ? 'disabled ' : ''}${getBooleanValue(cellValue) ? 'checked' : ''}><span>${item._checkboxLabel}</span></div></div></div></td>`
+                    return `<td class="${classNames.join(' ')}" title="${XEUtils.escape(cellValue)}"><div style="${getCellWidthStyle(column)}"><div class="vxe-table--tree-node-wrapper" style="padding-left: ${item._level * treeIndent}px"><div class="vxe-table--tree-icon-wrapper">${treeIcon}</div><div class="vxe-table--tree-cell"><input type="checkbox" ${item._checkboxDisabled ? 'disabled ' : ''}${getBooleanValue(cellValue) ? 'checked' : ''}><span>${XEUtils.escape(item._checkboxLabel)}</span></div></div></div></td>`
                   }
-                  return `<td class="${classNames.join(' ')}" title="${cellValue}"><div style="${getCellWidthStyle(column)}"><div class="vxe-table--tree-node-wrapper" style="padding-left: ${item._level * treeIndent}px"><div class="vxe-table--tree-icon-wrapper">${treeIcon}</div><div class="vxe-table--tree-cell">${cellValue}</div></div></div></td>`
+                  return `<td class="${classNames.join(' ')}" title="${XEUtils.escape(cellValue)}"><div style="${getCellWidthStyle(column)}"><div class="vxe-table--tree-node-wrapper" style="padding-left: ${item._level * treeIndent}px"><div class="vxe-table--tree-icon-wrapper">${treeIcon}</div><div class="vxe-table--tree-cell">${XEUtils.escape(cellValue)}</div></div></div></td>`
                 }
                 if (column.type === 'radio') {
-                  return `<td class="${classNames.join(' ')}"><div style="${getCellWidthStyle(column)}"><input type="radio" name="radio_${id}" ${item._radioDisabled ? 'disabled ' : ''}${getBooleanValue(cellValue) ? 'checked' : ''}><span>${item._radioLabel}</span></div></td>`
+                  return `<td class="${classNames.join(' ')}"><div style="${getCellWidthStyle(column)}"><input type="radio" name="radio_${id}" ${item._radioDisabled ? 'disabled ' : ''}${getBooleanValue(cellValue) ? 'checked' : ''}><span>${XEUtils.escape(item._radioLabel)}</span></div></td>`
                 } else if (column.type === 'checkbox') {
-                  return `<td class="${classNames.join(' ')}"><div style="${getCellWidthStyle(column)}"><input type="checkbox" ${item._checkboxDisabled ? 'disabled ' : ''}${getBooleanValue(cellValue) ? 'checked' : ''}><span>${item._checkboxLabel}</span></div></td>`
+                  return `<td class="${classNames.join(' ')}"><div style="${getCellWidthStyle(column)}"><input type="checkbox" ${item._checkboxDisabled ? 'disabled ' : ''}${getBooleanValue(cellValue) ? 'checked' : ''}><span>${XEUtils.escape(item._checkboxLabel)}</span></div></td>`
                 }
-                return `<td class="${classNames.join(' ')}" title="${cellValue}"><div style="${getCellWidthStyle(column)}">${formatText(cellValue, true)}</div></td>`
+                return `<td class="${classNames.join(' ')}" title="${XEUtils.escape(cellValue)}"><div style="${getCellWidthStyle(column)}">${XEUtils.escape(formatText(cellValue, true))}</div></td>`
               })
               .join('') +
             '</tr>'
@@ -723,11 +723,11 @@ function toHtml($xeTable: VxeTableConstructor & VxeTablePrivateMethods, opts: Vx
                   classNames.push(`col--${cellAlign}`)
                 }
                 if (column.type === 'radio') {
-                  return `<td class="${classNames.join(' ')}" rowspan="${rowSpan}" colspan="${colSpan}"><div style="${getCellWidthStyle(column)}"><input type="radio" name="radio_${id}" ${item._radioDisabled ? 'disabled ' : ''}${getBooleanValue(cellValue) ? 'checked' : ''}><span>${item._radioLabel}</span></div></td>`
+                  return `<td class="${classNames.join(' ')}" rowspan="${rowSpan}" colspan="${colSpan}"><div style="${getCellWidthStyle(column)}"><input type="radio" name="radio_${id}" ${item._radioDisabled ? 'disabled ' : ''}${getBooleanValue(cellValue) ? 'checked' : ''}><span>${XEUtils.escape(item._radioLabel)}</span></div></td>`
                 } else if (column.type === 'checkbox') {
-                  return `<td class="${classNames.join(' ')}" rowspan="${rowSpan}" colspan="${colSpan}"><div style="${getCellWidthStyle(column)}"><input type="checkbox" ${item._checkboxDisabled ? 'disabled ' : ''}${getBooleanValue(cellValue) ? 'checked' : ''}><span>${item._checkboxLabel}</span></div></td>`
+                  return `<td class="${classNames.join(' ')}" rowspan="${rowSpan}" colspan="${colSpan}"><div style="${getCellWidthStyle(column)}"><input type="checkbox" ${item._checkboxDisabled ? 'disabled ' : ''}${getBooleanValue(cellValue) ? 'checked' : ''}><span>${XEUtils.escape(item._checkboxLabel)}</span></div></td>`
                 }
-                return `<td class="${classNames.join(' ')}" rowspan="${rowSpan}" colspan="${colSpan}" title="${cellValue}"><div style="${getCellWidthStyle(column)}">${formatText(cellValue, true)}</div></td>`
+                return `<td class="${classNames.join(' ')}" rowspan="${rowSpan}" colspan="${colSpan}" title="${XEUtils.escape(cellValue)}"><div style="${getCellWidthStyle(column)}">${XEUtils.escape(formatText(cellValue, true))}</div></td>`
               })
               .join('') +
             '</tr>'
@@ -770,7 +770,7 @@ function toHtml($xeTable: VxeTableConstructor & VxeTablePrivateMethods, opts: Vx
               if (footAlign) {
                 classNames.push(`col--${footAlign}`)
               }
-              return `<td class="${classNames.join(' ')}" rowspan="${rowSpan}" colspan="${colSpan}" title="${cellValue}"><div style="${getCellWidthStyle(column)}">${formatText(cellValue, true)}</div></td>`
+              return `<td class="${classNames.join(' ')}" rowspan="${rowSpan}" colspan="${colSpan}" title="${XEUtils.escape(cellValue)}"><div style="${getCellWidthStyle(column)}">${XEUtils.escape(formatText(cellValue, true))}</div></td>`
             })
             .join('')}</tr>`
         )
@@ -802,21 +802,21 @@ function toXML($xeTable: VxeTableConstructor & VxeTablePrivateMethods, opts: any
     '<ProtectStructure>False</ProtectStructure>',
     '<ProtectWindows>False</ProtectWindows>',
     '</ExcelWorkbook>',
-    `<Worksheet ss:Name="${opts.sheetName}">`,
+    `<Worksheet ss:Name="${XEUtils.escape(opts.sheetName)}">`,
     '<Table>',
     columns.map((column) => `<Column ss:Width="${column.renderWidth}"/>`).join('')
   ].join('')
   if (opts.isHeader) {
-    xml += `<Row>${columns.map((column) => `<Cell><Data ss:Type="String">${getHeaderTitle($xeTable, opts, column)}</Data></Cell>`).join('')}</Row>`
+    xml += `<Row>${columns.map((column) => `<Cell><Data ss:Type="String">${XEUtils.escape(getHeaderTitle($xeTable, opts, column))}</Data></Cell>`).join('')}</Row>`
   }
   datas.forEach((row) => {
-    xml += '<Row>' + columns.map((column) => `<Cell><Data ss:Type="String">${row[column.id]}</Data></Cell>`).join('') + '</Row>'
+    xml += '<Row>' + columns.map((column) => `<Cell><Data ss:Type="String">${XEUtils.escape(row[column.id])}</Data></Cell>`).join('') + '</Row>'
   })
   if (opts.isFooter) {
     const { footerTableData } = reactData
     const footers = getFooterData($xeTable, opts, footerTableData)
     footers.forEach((row: any) => {
-      xml += `<Row>${columns.map((column) => `<Cell><Data ss:Type="String">${getFooterCellValue($xeTable, opts, row, column)}</Data></Cell>`).join('')}</Row>`
+      xml += `<Row>${columns.map((column) => `<Cell><Data ss:Type="String">${XEUtils.escape(getFooterCellValue($xeTable, opts, row, column))}</Data></Cell>`).join('')}</Row>`
     })
   }
   return `${xml}</Table></Worksheet></Workbook>`

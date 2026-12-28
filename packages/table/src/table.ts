@@ -64,6 +64,34 @@ function bindScrollbarResize($xeTable: VxeTableConstructor & VxeTablePrivateMeth
   }
 }
 
+function handleAutoResizeChange($xeTable: VxeTableConstructor & VxeTablePrivateMethods) {
+  const props = $xeTable
+  const internalData = $xeTable as unknown as TableInternalData
+
+  const { resizeObserver } = internalData
+  if (props.autoResize) {
+    if (!resizeObserver) {
+      const el = $xeTable.$refs.refElem as HTMLDivElement
+      const parentEl = $xeTable.getParentElem()
+      const resizeObserver = globalResize.create(() => {
+        if (props.autoResize) {
+          $xeTable.handleResizeEvent()
+        }
+      })
+      if (el) {
+        resizeObserver.observe(el)
+      }
+      if (parentEl) {
+        resizeObserver.observe(parentEl)
+      }
+      internalData.resizeObserver = resizeObserver
+    }
+  } else if (resizeObserver) {
+    resizeObserver.disconnect()
+    internalData.resizeObserver = undefined
+  }
+}
+
 function handleUpdateMergeBodyCells($xeTable: VxeTableConstructor & VxeTablePrivateMethods, merges: VxeTableDefines.MergeOptions | VxeTableDefines.MergeOptions[]) {
   const internalData = $xeTable as unknown as TableInternalData
 
@@ -1915,6 +1943,11 @@ export default {
 
       $xeTable.reLayoutFlag++
     },
+    minHeight() {
+      const $xeTable = this
+
+      $xeTable.reLayoutFlag++
+    },
     computeVxeLanguage() {
       const $xeTable = this
 
@@ -2035,6 +2068,12 @@ export default {
           setTimeout(() => handleUpdateResize($xeTable))
         })
       }
+    },
+
+    autoResize() {
+      const $xeTable = this as VxeTableConstructor & VxeTablePrivateMethods
+
+      handleAutoResizeChange($xeTable)
     },
 
     combineTabsResizeFlag() {
@@ -2553,19 +2592,7 @@ export default {
         internalData.scrollObserver = scrollObserver
       }
       if (autoResize) {
-        const parentEl = $xeTable.getParentElem()
-        const resizeObserver = globalResize.create(() => {
-          if (props.autoResize) {
-            $xeTable.handleResizeEvent()
-          }
-        })
-        if (el) {
-          resizeObserver.observe(el)
-        }
-        if (parentEl) {
-          resizeObserver.observe(parentEl)
-        }
-        internalData.resizeObserver = resizeObserver
+        handleAutoResizeChange($xeTable)
       }
     })
 
