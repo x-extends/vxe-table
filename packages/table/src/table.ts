@@ -1160,7 +1160,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
       return Promise.resolve()
     }
 
-    const getRecoverRowMapObjs = (keyMaps: Map<string | number, any>) => {
+    const getRecoverRowMapObjs = (keyMaps: Map<string, any>) => {
       const { fullAllDataRowIdData } = internalData
       keyMaps.forEach((row, rowid) => {
         if (!fullAllDataRowIdData.get(rowid)) {
@@ -1169,7 +1169,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
       })
     }
 
-    const getRecoverRowMaps = (keyMaps: Map<string | number, any>) => {
+    const getRecoverRowMaps = (keyMaps: Map<string, any>) => {
       const { fullAllDataRowIdData } = internalData
       keyMaps.forEach((row, rowid) => {
         if (!fullAllDataRowIdData.get(rowid)) {
@@ -1178,7 +1178,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
       })
     }
 
-    const handleReserveRow = (reserveRowMap: Map<string | number, any>) => {
+    const handleReserveRow = (reserveRowMap: Map<string, any>) => {
       const { fullDataRowIdData } = internalData
       const reserveList: any[] = []
       const rowSet = new Set()
@@ -2302,7 +2302,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
     /**
      * 计算自适应行高
      */
-    const calcCellAutoHeight = (rowid: string | number, rowRest: VxeTableDefines.RowCacheItem, wrapperEl: HTMLDivElement, cacheElemList?: HTMLElement[]) => {
+    const calcCellAutoHeight = (rowid: string, rowRest: VxeTableDefines.RowCacheItem, wrapperEl: HTMLDivElement, cacheElemList?: HTMLElement[]) => {
       const { fullCellHeightMaps } = internalData
       let chRest = fullCellHeightMaps.get(rowid)
       if (!chRest) {
@@ -2448,7 +2448,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
       const hasChildField = treeOpts.hasChild || treeOpts.hasChildField
       const showTreeLine = computeShowTreeLine.value
       const showTreeRootLine = computeShowTreeRootLine.value
-      const fullMaps = new Map<string | number, any>()
+      const fullMaps = new Map<string, any>()
       const treeFullSize = afterTreeFullData.length
       let rowNum = 0
       const { handleGetRowId } = createHandleGetRowId($xeTable)
@@ -3344,7 +3344,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
       const { handleGetRowId } = createHandleGetRowId($xeTable)
       // indeterminateField 仅支持读取
       const indeterminateField = checkboxOpts.indeterminateField || checkboxOpts.halfField
-      const selectRowMaps = new Map<string | number, any>()
+      const selectRowMaps = new Map<string, any>()
 
       /**
        * 绑定属性方式（有污染）
@@ -6371,7 +6371,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
         const { fullDataRowIdData, sourceDataRowIdData } = internalData
         const keepFields = computeKeepFields.value
         if (keepSource) {
-          const rowid = XEUtils.isString(rowidOrRow) || XEUtils.isNumber(rowidOrRow) ? rowidOrRow : getRowid($xeTable, rowidOrRow)
+          const rowid = XEUtils.isString(rowidOrRow) || XEUtils.isNumber(rowidOrRow) ? ('' + rowidOrRow) : getRowid($xeTable, rowidOrRow)
           const rowRest = fullDataRowIdData.get(rowid)
           // 新增的数据不需要检测
           if (!rowRest) {
@@ -6923,8 +6923,8 @@ export default /* define-vxe-component start */ defineVxeComponent({
         if (el) {
           const { handleGetRowId } = createHandleGetRowId($xeTable)
           el.setAttribute('data-calc-row', 'Y')
-          rows.forEach((row) => {
-            const rowid = XEUtils.isString(row) || XEUtils.isNumber(row) ? row : handleGetRowId(row)
+          rows.forEach((rowOrId) => {
+            const rowid = XEUtils.isString(rowOrId) || XEUtils.isNumber(rowOrId) ? ('' + rowOrId) : handleGetRowId(rowOrId)
             const rowRest = fullAllDataRowIdData.get(rowid)
             if (rowRest) {
               rowRest.resizeHeight = calcCellAutoHeight(rowid, rowRest, el)
@@ -6951,8 +6951,8 @@ export default /* define-vxe-component start */ defineVxeComponent({
         }
         if (rHeight) {
           const { handleGetRowId } = createHandleGetRowId($xeTable)
-          rows.forEach((row) => {
-            const rowid = XEUtils.isString(row) || XEUtils.isNumber(row) ? row : handleGetRowId(row)
+          rows.forEach((rowOrId) => {
+            const rowid = XEUtils.isString(rowOrId) || XEUtils.isNumber(rowOrId) ? ('' + rowOrId) : handleGetRowId(rowOrId)
             const rowRest = fullAllDataRowIdData.get(rowid)
             if (rowRest) {
               rowRest.resizeHeight = rHeight
@@ -6975,7 +6975,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
         const rowOpts = computeRowOpts.value
         const cellOpts = computeCellOpts.value
         const defaultRowHeight = computeDefaultRowHeight.value
-        const rowid = XEUtils.isString(rowOrId) || XEUtils.isNumber(rowOrId) ? rowOrId : getRowid($xeTable, rowOrId)
+        const rowid = XEUtils.isString(rowOrId) || XEUtils.isNumber(rowOrId) ? ('' + rowOrId) : getRowid($xeTable, rowOrId)
         const rowRest = fullAllDataRowIdData.get(rowid)
         if (rowRest) {
           return getCellRestHeight(rowRest, cellOpts, rowOpts, defaultRowHeight)
@@ -8453,7 +8453,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
         const rest = []
         let row: any
         if (XEUtils.isString(rowOrRowid) || XEUtils.isNumber(rowOrRowid)) {
-          const rowid = rowOrRowid
+          const rowid = '' + rowOrRowid
           const rowRest = rowid ? fullAllDataRowIdData.get(rowid) : null
           if (rowRest) {
             row = rowRest.row
@@ -14475,6 +14475,31 @@ export default /* define-vxe-component start */ defineVxeComponent({
       }
     }
 
+    const handleAutoResizeChange = () => {
+      const { resizeObserver } = internalData
+      if (props.autoResize) {
+        if (!resizeObserver) {
+          const el = refElem.value
+          const parentEl = $xeTable.getParentElem()
+          const resizeObserver = globalResize.create(() => {
+            if (props.autoResize) {
+              handleResizeEvent()
+            }
+          })
+          if (el) {
+            resizeObserver.observe(el)
+          }
+          if (parentEl) {
+            resizeObserver.observe(parentEl)
+          }
+          internalData.resizeObserver = resizeObserver
+        }
+      } else if (resizeObserver) {
+        resizeObserver.disconnect()
+        internalData.resizeObserver = undefined
+      }
+    }
+
     // 检测对应模块是否安装
     // 'openExport,openPrint,exportData,openImport,importData,saveFile,readFile,importByFile,print'.split(',').forEach(name => {
     //   ($xeTable as any)[name] = function () {
@@ -15713,6 +15738,12 @@ export default /* define-vxe-component start */ defineVxeComponent({
       }
     )
     watch(
+      () => props.minHeight,
+      () => {
+        reLayoutFlag.value++
+      }
+    )
+    watch(
       () => VxeUI.getLanguage(),
       () => {
         reLayoutFlag.value++
@@ -15799,6 +15830,13 @@ export default /* define-vxe-component start */ defineVxeComponent({
             setTimeout(() => handleUpdateResize())
           })
         }
+      }
+    )
+
+    watch(
+      () => props.autoResize,
+      () => {
+        handleAutoResizeChange()
       }
     )
 
@@ -16247,23 +16285,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
       initData()
 
       nextTick(() => {
-        const { autoResize } = props
-        if (autoResize) {
-          const el = refElem.value
-          const parentEl = $xeTable.getParentElem()
-          const resizeObserver = globalResize.create(() => {
-            if (props.autoResize) {
-              handleResizeEvent()
-            }
-          })
-          if (el) {
-            resizeObserver.observe(el)
-          }
-          if (parentEl) {
-            resizeObserver.observe(parentEl)
-          }
-          internalData.resizeObserver = resizeObserver
-        }
+        handleAutoResizeChange()
         bindScrollbarResize()
       })
 

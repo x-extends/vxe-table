@@ -71,18 +71,18 @@ export function createInternalData(): TableInternalData {
     // 复选框属性，已选中保留的行集合
     checkboxReserveRowMap: createMap(),
     // 行数据，已展开保留的行集合
-    rowExpandedReserveRowMap: new Map(),
+    rowExpandedReserveRowMap: createMap(),
     // 树结构数据，已展开保留的行集合
-    treeExpandedReserveRowMap: new Map(),
+    treeExpandedReserveRowMap: createMap(),
     // 树结构数据，不确定状态的集合
-    treeIndeterminateRowMaps: new Map(),
+    treeIndeterminateRowMaps: createMap(),
     // 列表完整数据、条件处理后
     tableFullData: [],
     afterFullData: [],
     afterTreeFullData: [],
     afterGroupFullData: [],
     // 列表条件处理后数据集合
-    afterFullRowMaps: new Map(),
+    afterFullRowMaps: createMap(),
     // 树结构完整数据、条件处理后
     tableFullTreeData: [],
     // 行分组全量数据、条件处理后
@@ -97,67 +97,67 @@ export function createInternalData(): TableInternalData {
     visibleColumn: [],
 
     // 全量数据集（包括当前和已删除）
-    fullAllDataRowIdData: new Map(),
+    fullAllDataRowIdData: createMap(),
     // 数据集（仅当前）
-    fullDataRowIdData: new Map(),
+    fullDataRowIdData: createMap(),
     // 数据集（仅可视）
-    visibleDataRowIdData: new Map(),
+    visibleDataRowIdData: createMap(),
 
     keepUpdateFieldMaps: new Set(),
 
-    headerFullDataColData: new Map(),
-    footerFullDataRowData: new Map(),
+    headerFullDataColData: createMap(),
+    footerFullDataRowData: createMap(),
 
     // 渲染中缓存数据
-    sourceDataRowIdData: new Map(),
-    fullColumnIdData: new Map(),
-    fullColumnFieldData: new Map(),
-    fullCellHeightMaps: new Map(),
+    sourceDataRowIdData: createMap(),
+    fullColumnIdData: createMap(),
+    fullColumnFieldData: createMap(),
+    fullCellHeightMaps: createMap(),
 
-    fullCellStoreMaps: new Map(),
+    fullCellStoreMaps: createMap(),
 
     // 合并表头单元格的数据
     mergeHeaderList: [],
-    mergeHeaderMaps: new Map(),
+    mergeHeaderMaps: createMap(),
     // 已合并单元格数据集合
-    mergeHeaderCellMaps: new Map(),
-    mergeHeaderRowMaps: new Map(),
-    mergeHeaderColMaps: new Map(),
+    mergeHeaderCellMaps: createMap(),
+    mergeHeaderRowMaps: createMap(),
+    mergeHeaderColMaps: createMap(),
     // 合并单元格的数据
     mergeBodyList: [],
-    mergeBodyMaps: new Map(),
+    mergeBodyMaps: createMap(),
     // 已合并单元格数据集合
-    mergeBodyCellMaps: new Map(),
-    mergeBodyRowMaps: new Map(),
-    mergeBodyColMaps: new Map(),
+    mergeBodyCellMaps: createMap(),
+    mergeBodyRowMaps: createMap(),
+    mergeBodyColMaps: createMap(),
     // 合并表尾的数据
     mergeFooterList: [],
-    mergeFooterMaps: new Map(),
+    mergeFooterMaps: createMap(),
     // 已合并表尾数据集合
-    mergeFooterCellMaps: new Map(),
-    mergeFooterRowMaps: new Map(),
-    mergeFooterColMaps: new Map(),
+    mergeFooterCellMaps: createMap(),
+    mergeFooterRowMaps: createMap(),
+    mergeFooterColMaps: createMap(),
 
     // 已展开的行集合
-    rowExpandedMaps: new Map(),
+    rowExpandedMaps: createMap(),
     // 懒加载中的展开行的集合
     rowExpandLazyLoadedMaps: new Set(),
     // 已展开的分组行
-    rowGroupExpandedMaps: new Map(),
+    rowGroupExpandedMaps: createMap(),
     // 已展开树节点集合
-    treeExpandedMaps: new Map(),
+    treeExpandedMaps: createMap(),
     // 懒加载中的树节点的集合
     treeExpandLazyLoadedMaps: new Set(),
     // 复选框属性，已选中的行集合
-    selectCheckboxMaps: new Map(),
+    selectCheckboxMaps: createMap(),
     // 已标记的对象集
-    pendingRowMaps: new Map(),
+    pendingRowMaps: createMap(),
     // 已新增的临时行
-    insertRowMaps: new Map(),
+    insertRowMaps: createMap(),
     // 已删除行
-    removeRowMaps: new Map(),
+    removeRowMaps: createMap(),
 
-    cvCacheMaps: new Map(),
+    cvCacheMaps: createMap(),
 
     // 上一个拖动的行
     // prevDragRow: null,
