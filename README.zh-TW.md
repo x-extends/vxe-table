@@ -21,6 +21,12 @@
 --- | --- | --- | --- | --- |
 Latest ✔ | Latest ✔ | Latest ✔ | Latest ✔ | Latest ✔ |
 
+## AI Skill
+
+```
+npx skills add https://github.com/x-extends/vxe-skills --skill vxe-ui-v4
+```
+
 ## 安裝
 
 版本：[vue](https://www.npmjs.com/package/vue) 3.x

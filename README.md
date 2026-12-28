@@ -147,6 +147,12 @@
 * [x] ([企业版](https://store.vxeui.com)) 单元格查找和替换
 * [x] ([企业版](https://store.vxeui.com)) 集成图表
 
+## AI Skill
+
+```
+npx skills add https://github.com/x-extends/vxe-skills --skill vxe-ui-v4
+```
+
 ## 安装
 
 版本：[vue](https://www.npmjs.com/package/vue) 3.x
