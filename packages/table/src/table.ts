@@ -25,6 +25,7 @@ import {
   restoreScrollLocation,
   getRootColumn,
   getRefElem,
+  syncFixedScrollTop,
   getColReMinWidth,
   getColReMaxWidth,
   createHandleUpdateRowId,
@@ -3875,8 +3876,11 @@ export default /* define-vxe-component start */ defineVxeComponent({
         updateScrollbar()
         internalData.rceRunTime = Date.now()
         if (reFull) {
-          return computeScrollLoad()
+          return computeScrollLoad().then(() => {
+            syncFixedScrollTop(internalData.elemStore)
+          })
         }
+        syncFixedScrollTop(internalData.elemStore)
       })
     }
 
@@ -13698,6 +13702,9 @@ export default /* define-vxe-component start */ defineVxeComponent({
         }
         const isRollX = scrollLeft !== lastScrollLeft
         const isRollY = scrollTop !== lastScrollTop
+        if (!isRollX && !isRollY) {
+          return
+        }
         internalData.inBodyScroll = true
         internalData.scrollRenderType = fixedType
         if (isRollY) {
