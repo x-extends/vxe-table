@@ -3,7 +3,7 @@ import XEUtils from 'xe-utils'
 import { VxeUI } from '@vxe-ui/core'
 import { defineVxeComponent } from '../../ui/src/comp'
 import { isEnableConf, getClass, getDefaultConfig, hasEnableConf } from '../../ui/src/utils'
-import { getRowid, createHandleGetRowId, getCellRestHeight } from './util'
+import { getRowid, createHandleGetRowId, getCellRestHeight, syncFixedScrollTop } from './util'
 import { updateCellTitle, getPropClass } from '../../ui/src/dom'
 import { getSlotVNs } from '../../ui/src/vn'
 
@@ -821,6 +821,9 @@ export default /* define-vxe-component start */ defineVxeComponent({
     elemStore[`${prefix}xSpace`] = _vm.$refs.refBodyXSpace
     elemStore[`${prefix}ySpace`] = _vm.$refs.refBodyYSpace
     elemStore[`${prefix}emptyBlock`] = _vm.$refs.refBodyEmptyBlock
+    if (fixedType) {
+      syncFixedScrollTop(elemStore)
+    }
   },
   destroyed() {
     const props = this

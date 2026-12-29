@@ -1,6 +1,6 @@
 import XEUtils from 'xe-utils'
 import { ColumnInfo } from './columnInfo'
-import { isScale, isPx, queryElement } from '../../ui/src/dom'
+import { isScale, isPx, queryElement, setScrollTop } from '../../ui/src/dom'
 import { createComponentLog } from '../../ui/src/log'
 import { eqEmptyValue, hasEnableConf } from '../../ui/src/utils'
 
@@ -1015,6 +1015,22 @@ export function getCellValue(row: any, column: VxeTableDefines.ColumnInfo | null
 export function setCellValue(row: any, column: VxeTableDefines.ColumnInfo | null, value: any) {
   if (column) {
     XEUtils.set(row, column.field, value)
+  }
+}
+
+export function syncFixedScrollTop(elemStore: Record<string, any>) {
+  const mainScrollElem = getRefElem(elemStore['main-body-scroll'])
+  if (!mainScrollElem) {
+    return
+  }
+  const scrollTop = mainScrollElem.scrollTop
+  const leftScrollElem = getRefElem(elemStore['left-body-scroll'])
+  const rightScrollElem = getRefElem(elemStore['right-body-scroll'])
+  if (leftScrollElem && leftScrollElem.scrollTop !== scrollTop) {
+    setScrollTop(leftScrollElem, scrollTop)
+  }
+  if (rightScrollElem && rightScrollElem.scrollTop !== scrollTop) {
+    setScrollTop(rightScrollElem, scrollTop)
   }
 }
 

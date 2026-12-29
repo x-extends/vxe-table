@@ -25,6 +25,7 @@ import {
   createHandleUpdateRowId,
   createHandleGetRowId,
   getRefElem,
+  syncFixedScrollTop,
   getCellRestHeight,
   getLastChildColumn,
   getRowMaxHeight,
@@ -3466,8 +3467,11 @@ function handleRecalculateStyle($xeTable: VxeTableConstructor & VxeTablePrivateM
     $xeTable.updateScrollbar()
     internalData.rceRunTime = Date.now()
     if (reFull) {
-      return computeScrollLoad($xeTable)
+      return computeScrollLoad($xeTable).then(() => {
+        syncFixedScrollTop(internalData.elemStore)
+      })
     }
+    syncFixedScrollTop(internalData.elemStore)
   })
 }
 
@@ -13503,6 +13507,9 @@ const tableMethods: any = {
     }
     const isRollX = scrollLeft !== lastScrollLeft
     const isRollY = scrollTop !== lastScrollTop
+    if (!isRollX && !isRollY) {
+      return
+    }
     internalData.inBodyScroll = true
     internalData.scrollRenderType = fixedType
     if (isRollY) {
