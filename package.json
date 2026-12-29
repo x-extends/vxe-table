@@ -57,7 +57,7 @@
     "esbuild": "~0.28.2",
     "oxfmt": "~0.51.0",
     "postcss": "8.5.35",
-    "rollup": "4.53.3",
+    "rollup": "4.59.0",
     "sass": "~1.101.7",
     "sass-loader": "14.2.0",
     "sass-embedded": "1.106.1",
