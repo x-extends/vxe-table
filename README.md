@@ -90,13 +90,6 @@
 👉 [甘特图](https://gantt.vxeui.com)  
 👉 [可视化](https://design.vxeui.com)  
 
-## QQ 交流群
-
-该群供大家交流問題，如果群人数已满，将会不定期剔除不活跃的。  
-
-![qq](https://vxeui.com/resource/donation/qq1.png)
-![qq](https://vxeui.com/resource/donation/qq2.png)
-
 ## 功能点
 
 * [x] 基础表格

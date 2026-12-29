@@ -3585,7 +3585,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
       const treeOpts = computeTreeOpts.value
       const checkboxOpts = computeCheckboxOpts.value
       const { transform, loadMethod } = treeOpts
-      const { checkStrictly } = checkboxOpts
+      const { checkStrictly, cascadeChild } = checkboxOpts
       return new Promise<void>((resolve) => {
         if (loadMethod) {
           const { fullAllDataRowIdData, treeExpandLazyLoadedMaps } = internalData
@@ -3611,7 +3611,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
                   }
                   reactData.treeExpandedFlag++
                   // 如果当前节点已选中，则展开后子节点也被选中
-                  if (!checkStrictly && $xeTable.isCheckedByCheckboxRow(row)) {
+                  if ((!checkStrictly || cascadeChild) && $xeTable.isCheckedByCheckboxRow(row)) {
                     handleCheckedCheckboxRow(childRows, true, false)
                   }
                   return nextTick().then(() => {
@@ -11365,12 +11365,13 @@ export default /* define-vxe-component start */ defineVxeComponent({
         const childrenField = treeOpts.children || treeOpts.childrenField
         const checkboxOpts = computeCheckboxOpts.value
         const { checkField, checkStrictly, checkMethod } = checkboxOpts
+        const isCascadeChild = !checkStrictly || !!checkboxOpts.cascadeChild
         const { handleGetRowId } = createHandleGetRowId($xeTable)
         // indeterminateField 仅支持读取
         const indeterminateField = checkboxOpts.indeterminateField || checkboxOpts.halfField
         if (checkField) {
           // 树结构
-          if ((treeConfig || isRowGroupStatus) && !checkStrictly) {
+          if ((treeConfig || isRowGroupStatus) && isCascadeChild) {
             // 更新子节点状态
             XEUtils.eachTree(
               rows,
@@ -11400,7 +11401,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
         }
 
         // 树结构
-        if (!checkStrictly) {
+        if (isCascadeChild) {
           if (isRowGroupStatus) {
             // 更新行分组节点状态
             XEUtils.eachTree(
