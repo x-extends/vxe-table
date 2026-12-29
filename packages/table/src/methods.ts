@@ -1934,7 +1934,7 @@ const handleAsyncTreeExpandChilds = ($xeTable: VxeTableConstructor & VxeTablePri
   const treeOpts = $xeTable.computeTreeOpts
   const checkboxOpts = $xeTable.computeCheckboxOpts
   const { transform, loadMethod } = treeOpts
-  const { checkStrictly } = checkboxOpts
+  const { checkStrictly, cascadeChild } = checkboxOpts
   return new Promise<void>((resolve) => {
     if (loadMethod) {
       const { fullAllDataRowIdData, treeExpandLazyLoadedMaps } = internalData
@@ -1960,7 +1960,7 @@ const handleAsyncTreeExpandChilds = ($xeTable: VxeTableConstructor & VxeTablePri
               }
               reactData.treeExpandedFlag++
               // 如果当前节点已选中，则展开后子节点也被选中
-              if (!checkStrictly && $xeTable.isCheckedByCheckboxRow(row)) {
+              if ((!checkStrictly || cascadeChild) && $xeTable.isCheckedByCheckboxRow(row)) {
                 handleCheckedCheckboxRow($xeTable, childRows, true, false)
               }
               return $xeTable.$nextTick().then(() => {
@@ -9373,12 +9373,13 @@ const tableMethods: any = {
     const childrenField = treeOpts.children || treeOpts.childrenField
     const checkboxOpts = $xeTable.computeCheckboxOpts
     const { checkField, checkStrictly, checkMethod } = checkboxOpts
+    const isCascadeChild = !checkStrictly || !!checkboxOpts.cascadeChild
     const { handleGetRowId } = createHandleGetRowId($xeTable)
     // indeterminateField 仅支持读取
     const indeterminateField = checkboxOpts.indeterminateField || checkboxOpts.halfField
     if (checkField) {
       // 树结构
-      if ((treeConfig || isRowGroupStatus) && !checkStrictly) {
+      if ((treeConfig || isRowGroupStatus) && isCascadeChild) {
         // 更新子节点状态
         XEUtils.eachTree(
           rows,
@@ -9408,7 +9409,7 @@ const tableMethods: any = {
     }
 
     // 树结构
-    if (!checkStrictly) {
+    if (isCascadeChild) {
       if (isRowGroupStatus) {
         // 更新行分组节点状态
         XEUtils.eachTree(
