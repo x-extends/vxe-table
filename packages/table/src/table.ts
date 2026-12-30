@@ -25,6 +25,7 @@ import {
   restoreScrollLocation,
   getRootColumn,
   getRefElem,
+  syncFixedScrollTop,
   getColReMinWidth,
   getColReMaxWidth,
   createHandleUpdateRowId,
@@ -3917,8 +3918,12 @@ export default /* define-vxe-component start */ defineVxeComponent({
         updateScrollbar()
         internalData.rceRunTime = Date.now()
         if (reFull) {
-          return computeScrollLoad()
+          // 虚拟滚动区域高度更新后，固定列才能滚动到目标位置
+          return computeScrollLoad().then(() => {
+            syncFixedScrollTop(internalData.elemStore)
+          })
         }
+        syncFixedScrollTop(internalData.elemStore)
       })
     }
 
@@ -13659,6 +13664,10 @@ export default /* define-vxe-component start */ defineVxeComponent({
         }
         const isRollX = scrollLeft !== lastScrollLeft
         const isRollY = scrollTop !== lastScrollTop
+        // 忽略同步固定列产生的重复滚动事件
+        if (!isRollX && !isRollY) {
+          return
+        }
         internalData.inBodyScroll = true
         internalData.scrollRenderType = fixedType
         if (isRollY) {

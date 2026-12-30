@@ -1,7 +1,7 @@
 import { watch, reactive } from 'vue'
 import XEUtils from 'xe-utils'
 import { ColumnInfo } from './columnInfo'
-import { isPx, isScale, queryElement } from '../../ui/src/dom'
+import { isPx, isScale, queryElement, setScrollTop } from '../../ui/src/dom'
 import { eqEmptyValue, hasEnableConf } from '../../ui/src/utils'
 
 import type { VxeTableConstructor, VxeTablePrivateMethods, VxeTableDefines, VxeTablePropTypes, TableReactData, TableInternalData } from '../../../types'
@@ -828,6 +828,29 @@ export function getCellValue(row: any, column: VxeTableDefines.ColumnInfo | null
 export function setCellValue(row: any, column: VxeTableDefines.ColumnInfo | null, value: any) {
   if (column) {
     XEUtils.set(row, column.field, value)
+  }
+}
+
+/**
+ * 将主表的纵向滚动位置同步到已挂载的固定列。
+ * @param elemStore 当前表格的元素引用，未渲染的固定列可能不存在
+ */
+export function syncFixedScrollTop(elemStore: Record<string, any>) {
+  // 1. 以主表实际位置为准，重算后浏览器可能已调整滚动范围
+  const mainScrollElem = getRefElem(elemStore['main-body-scroll'])
+  if (!mainScrollElem) {
+    return
+  }
+  // 主表距顶部的偏移量（px）
+  const scrollTop = mainScrollElem.scrollTop
+  // 2. 左右固定列可以独立挂载，只更新位置不一致的表体
+  const leftScrollElem = getRefElem(elemStore['left-body-scroll'])
+  const rightScrollElem = getRefElem(elemStore['right-body-scroll'])
+  if (leftScrollElem && leftScrollElem.scrollTop !== scrollTop) {
+    setScrollTop(leftScrollElem, scrollTop)
+  }
+  if (rightScrollElem && rightScrollElem.scrollTop !== scrollTop) {
+    setScrollTop(rightScrollElem, scrollTop)
   }
 }
 
