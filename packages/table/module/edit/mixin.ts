@@ -391,30 +391,39 @@ function handleInsertRowAt($xeTable: VxeTableConstructor & VxeTablePrivateMethod
   }
   reactData.removeRowFlag++
   reactData.insertRowFlag++
-  $xeTable.cacheRowMap(false, false)
-  $xeTable.updateScrollYStatus()
-  $xeTable.handleTableData(treeConfig && transform)
-  if (!(treeConfig && transform)) {
-    $xeTable.updateAfterDataIndex()
-  }
-  $xeTable.updateFooter()
-  $xeTable.handleUpdateBodyMerge()
-  $xeTable.checkSelectionStatus()
-  if (reactData.scrollYLoad) {
-    $xeTable.updateScrollYSpace()
-  }
-  return $xeTable
-    .$nextTick()
-    .then(() => {
-      $xeTable.updateCellAreas()
-      return $xeTable.recalculate(true)
-    })
-    .then(() => {
+  const cachePromise = $xeTable.handleCacheRowMap(false, false)
+  const cacheToken = internalData.rowCacheMapFlag
+  return cachePromise.then(() => {
+    if (cacheToken !== internalData.rowCacheMapFlag) {
       return {
-        row: newRecords.length ? newRecords[newRecords.length - 1] : null,
-        rows: newRecords
+        row: null,
+        rows: []
       }
-    })
+    }
+    $xeTable.updateScrollYStatus()
+    $xeTable.handleTableData(treeConfig && transform)
+    if (!(treeConfig && transform)) {
+      $xeTable.updateAfterDataIndex()
+    }
+    $xeTable.updateFooter()
+    $xeTable.handleUpdateBodyMerge()
+    $xeTable.checkSelectionStatus()
+    if (reactData.scrollYLoad) {
+      $xeTable.updateScrollYSpace()
+    }
+    return $xeTable
+      .$nextTick()
+      .then(() => {
+        $xeTable.updateCellAreas()
+        return $xeTable.recalculate(true)
+      })
+      .then(() => {
+        return {
+          row: newRecords.length ? newRecords[newRecords.length - 1] : null,
+          rows: newRecords
+        }
+      })
+  })
 }
 
 function handleInsertChildRowAt($xeTable: VxeTableConstructor & VxeTablePrivateMethods, records: any, parentRowOrParentId: any, targetRowOrRowid: any, isInsertNextRow?: boolean) {
@@ -843,26 +852,35 @@ export default {
       reactData.removeRowFlag++
       reactData.insertRowFlag++
       reactData.pendingRowFlag++
-      $xeTable.cacheRowMap(false, false)
-      $xeTable.handleTableData(treeConfig && transform)
-      $xeTable.updateFooter()
-      $xeTable.handleUpdateBodyMerge()
-      if (!(treeConfig && transform)) {
-        $xeTable.updateAfterDataIndex()
-      }
-      $xeTable.checkSelectionStatus()
-      if (reactData.scrollYLoad) {
-        $xeTable.updateScrollYSpace()
-      }
-      return $xeTable
-        .$nextTick()
-        .then(() => {
-          $xeTable.updateCellAreas()
-          return $xeTable.recalculate(true)
-        })
-        .then(() => {
-          return { row: delList.length ? delList[delList.length - 1] : null, rows: delList }
-        })
+      const cachePromise = $xeTable.handleCacheRowMap(false, false)
+      const cacheToken = internalData.rowCacheMapFlag
+      return cachePromise.then(() => {
+        if (cacheToken !== internalData.rowCacheMapFlag) {
+          return {
+            row: null,
+            rows: []
+          }
+        }
+        $xeTable.handleTableData(treeConfig && transform)
+        $xeTable.updateFooter()
+        $xeTable.handleUpdateBodyMerge()
+        if (!(treeConfig && transform)) {
+          $xeTable.updateAfterDataIndex()
+        }
+        $xeTable.checkSelectionStatus()
+        if (reactData.scrollYLoad) {
+          $xeTable.updateScrollYSpace()
+        }
+        return $xeTable
+          .$nextTick()
+          .then(() => {
+            $xeTable.updateCellAreas()
+            return $xeTable.recalculate(true)
+          })
+          .then(() => {
+            return { row: delList.length ? delList[delList.length - 1] : null, rows: delList }
+          })
+      })
     },
     /**
      * 删除复选框选中的数据

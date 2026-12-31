@@ -172,12 +172,12 @@ function renderRows(h: CreateElement, _vm: any, fixedType: 'left' | 'right' | ''
   tableData.forEach((row, $rowIndex) => {
     const trOn: Record<string, any> = {}
     const rowid = handleGetRowId(row)
-    const rowRest = fullAllDataRowIdData.get(rowid) || ({} as VxeTableDefines.RowCacheItem)
-    const rowCellHeight = getCellRestHeight(rowRest, cellOpts, rowOpts, defaultRowHeight)
-    const isRsHeight = !!(resizeHeightFlag && rowRest.resizeHeight > 0)
+    const rowRest = fullAllDataRowIdData.get(rowid)
+    const rowCellHeight = getCellRestHeight(rowRest || ({} as VxeTableDefines.RowCacheItem), cellOpts, rowOpts, defaultRowHeight)
+    const isRsHeight = rowRest && !!(resizeHeightFlag && rowRest.resizeHeight > 0)
     let rowIndex = $rowIndex
     let rowLevel = 0
-    let seq: string | number = -1
+    let seq: string | number = $rowIndex + 1 // 默认值，避免未初始化完成时显示空或0
     let _rowIndex = -1
     const hasRowGroupAggregate = isRowGroupStatus && row.isAggregate
     // 当前行事件
@@ -250,7 +250,7 @@ function renderRows(h: CreateElement, _vm: any, fixedType: 'left' | 'right' | ''
         'is--expand-tree': isExpandTree,
         'row--new': isNewRow && (editOpts.showStatus || editOpts.showInsertStatus),
         'row--radio': radioOpts.highlight && selectRadioRowId === rowid,
-        'row--checked': checkboxOpts.highlight && (checkboxCheckField ? XEUtils.get(rowRest.row, checkboxCheckField) : (updateCheckboxFlag && selectCheckboxMaps.has(rowid))),
+        'row--checked': checkboxOpts.highlight && (checkboxCheckField ? XEUtils.get(row, checkboxCheckField) : (updateCheckboxFlag && selectCheckboxMaps.has(rowid))),
         'row--pending': !!pendingRowFlag && !!pendingRowMaps.get(rowid),
         'row--group': hasRowGroupAggregate,
         'row--current': currentRowId && currentRowObj && rowid === currentRowId
@@ -438,7 +438,7 @@ function renderRows(h: CreateElement, _vm: any, fixedType: 'left' | 'right' | ''
         }
       }
 
-      if (mergeRowspan > 1) {
+      if (rowRest && mergeRowspan > 1) {
         const mEndRow = afterFullData[_rowIndex + mergeRowspan - 1]
         if (mEndRow) {
           const meRowRest = fullAllDataRowIdData.get(getRowid($xeTable, mEndRow))
@@ -672,7 +672,7 @@ function renderRows(h: CreateElement, _vm: any, fixedType: 'left' | 'right' | ''
       const expandOpts = $xeTable.computeExpandOpts
       const { height: expandHeight, padding, mode: expandMode } = expandOpts
       if (expandMode === 'fixed') {
-        const currExpHeight = rowRest.expandHeight
+        const currExpHeight = rowRest ? rowRest.expandHeight : 0
         let expHeight = 0
         if (rowExpandHeightFlag) {
           if (currExpHeight || expandHeight) {

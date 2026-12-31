@@ -159,6 +159,14 @@ export function createInternalData(): TableInternalData {
     // 已删除行
     removeRowMaps: createMap(),
 
+    // 列状态数据缓存
+    colCacheMapFlag: 0,
+    // colCacheMapResolve: undefined,
+
+    // 行状态数据缓存
+    rowCacheMapFlag: 0,
+    // rowCacheMapResolve: undefined,
+
     cvCacheMaps: createMap(),
 
     // 上一个拖动的行
@@ -737,9 +745,20 @@ export function createHandleGetRowId($xeTable: VxeTableConstructor) {
   }
 }
 
+const safeRowIdReg = /^[A-Za-z0-9_\-.!~*'()]*$/
+
 // 编码行主键
 export function encodeRowid(rowVal: string | number) {
-  return XEUtils.eqNull(rowVal) ? '' : encodeURIComponent(rowVal)
+  if (XEUtils.eqNull(rowVal)) {
+    return ''
+  }
+  if (XEUtils.isNumber(rowVal)) {
+    return '' + rowVal
+  }
+  if (XEUtils.isString(rowVal) && safeRowIdReg.test(rowVal)) {
+    return rowVal
+  }
+  return encodeURIComponent(rowVal)
 }
 
 function getDeepRowIdByKey(row: any, rowKeyField: string | number) {
@@ -1236,4 +1255,48 @@ export function handleCustomStoreConfig($xeTable: VxeTableConstructor) {
     isCustomAggFunc,
     isCustomPager
   }
+}
+
+const rowCacheSliceQueue: Array<() => void> = []
+let rowCacheSliceChannel: MessageChannel | null = null
+
+const flushRowCacheSlice = () => {
+  const task = rowCacheSliceQueue.shift()
+  if (task) {
+    try {
+      task()
+    } catch (err) {
+      console.error(err)
+    }
+  }
+}
+
+export function scheduleRowCacheSlice(task: () => void) {
+  rowCacheSliceQueue.push(task)
+  if (typeof window !== 'undefined' && typeof MessageChannel !== 'undefined') {
+    if (!rowCacheSliceChannel) {
+      rowCacheSliceChannel = new MessageChannel()
+      rowCacheSliceChannel.port1.onmessage = flushRowCacheSlice
+    }
+    rowCacheSliceChannel.port2.postMessage(null)
+  } else {
+    setTimeout(flushRowCacheSlice, 0)
+  }
+}
+
+// 开始新一轮行缓存：递增标记抢占旧切片，旧切片在下一宏任务检测到标记变化后自行结束并 resolve
+export function beginRowCacheSlice($xeTable: VxeTableConstructor) {
+  const internalData = $xeTable as unknown as TableInternalData
+  internalData.rowCacheMapResolve = undefined
+  return ++internalData.rowCacheMapFlag
+}
+
+// 列缓存与行缓存共用宏任务调度队列
+export const scheduleColumnCacheSlice = scheduleRowCacheSlice
+
+// 开始新一轮列缓存：递增标记抢占旧切片，旧切片在下一宏任务检测到标记变化后自行结束并 resolve
+export function beginColumnCacheSlice($xeTable: VxeTableConstructor) {
+  const internalData = $xeTable as unknown as TableInternalData
+  internalData.colCacheMapResolve = undefined
+  return ++internalData.colCacheMapFlag
 }

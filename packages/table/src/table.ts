@@ -1858,10 +1858,16 @@ export default {
       const reactData = $xeTable as unknown as TableReactData
 
       const { initStatus } = this
-      if (value && value.length >= 20000) {
-        warnLog('vxe.error.errLargeData', ['loadData(data), reloadData(data)'])
-      }
-      this.loadTableData(value || [], true, true).then(() => {
+      // if (value && value.length >= 20000) {
+      //   warnLog('vxe.error.errLargeData', ['loadData(data), reloadData(data)'])
+      // }
+      const internalData = $xeTable as unknown as TableInternalData
+      const loadPromise = this.loadTableData(value || [], true, true)
+      const loadToken = internalData.rowCacheMapFlag
+      loadPromise.then(() => {
+        if (loadToken !== internalData.rowCacheMapFlag) {
+          return
+        }
         const { scrollXLoad, scrollYLoad, expandColumn } = reactData
         const expandOpts = $xeTable.computeExpandOpts
         this.inited = true
