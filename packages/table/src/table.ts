@@ -1,4 +1,4 @@
-import { h, ComponentPublicInstance, reactive, ref, Ref, provide, inject, nextTick, Teleport, onActivated, onDeactivated, onBeforeUnmount, onUnmounted, watch, computed, onMounted, VNode } from 'vue'
+import { h, ComponentPublicInstance, toRaw, reactive, ref, Ref, provide, inject, nextTick, Teleport, onActivated, onDeactivated, onBeforeUnmount, onUnmounted, watch, computed, onMounted, VNode } from 'vue'
 import { defineVxeComponent } from '../../ui/src/comp'
 import XEUtils from 'xe-utils'
 import { VxeUI } from '@vxe-ui/core'
@@ -35,7 +35,11 @@ import {
   getLastChildColumn,
   getRowMaxHeight,
   handleCustomStoreConfig,
-  encodeRowid
+  encodeRowid,
+  scheduleRowCacheSlice,
+  beginRowCacheSlice,
+  scheduleColumnCacheSlice,
+  beginColumnCacheSlice
 } from './util'
 import { getSlotVNs } from '../../ui/src/vn'
 import { moveRowAnimateToTb, clearRowAnimate, moveColAnimateToLr, clearColAnimate } from '../../ui/src/anime'
@@ -94,6 +98,22 @@ const maxYHeight = 5e6
 const maxXWidth = 5e6
 
 const sourceType = 'table'
+
+// 行状态缓存切片，单片最多处理行数
+const rowCacheSliceSize = 5000
+// 行状态缓存切片，单片时间预算（毫秒）
+const rowCacheSliceTime = 16
+// 行状态缓存切片，单片最少处理行数
+const rowCacheSliceMin = 500
+
+// 列状态缓存切片，单片最多处理列数
+const columnCacheSliceSize = 5000
+// 列状态缓存切片，单片时间预算（毫秒）
+const columnCacheSliceTime = 16
+// 列状态缓存切片，单片最少处理列数
+const columnCacheSliceMin = 500
+// 列状态缓存切片，同步快路径最大列数
+const columnCacheSliceSyncMax = 1000
 
 let crossTableDragRowObj: {
   $oldTable: VxeTableConstructor & VxeTablePrivateMethods
@@ -1856,34 +1876,43 @@ export default /* define-vxe-component start */ defineVxeComponent({
           colKeyMaps[colKey] = column
           allCols.push(column)
         })
+        let cachePromise: Promise<any> = Promise.resolve()
+        let cacheToken: number | null = null
         if ((aggregateConfig || rowGroupConfig) && aggGroupConfs.length) {
           const groupRest = handleGroupData(internalData.tableFullData, aggGroupConfs)
           internalData.tableFullTreeData = []
           internalData.tableFullGroupData = groupRest.treeData
           reactData.isRowGroupStatus = true
           reactData.rowGroupList = aggGroupConfs
-          $xeTable.cacheRowMap(false, false)
+          cachePromise = $xeTable.handleCacheRowMap(false, false)
+          cacheToken = internalData.rowCacheMapFlag
         }
-        // 如果自定义了顺序
-        if (isCustomSort && sortData) {
-          allCols.forEach((column) => {
-            const colKey = column.getKey()
-            const scItem = sortColMaps[colKey]
-            if (scItem) {
-              const parentColumn = scItem.pKey ? colKeyMaps[scItem.pKey] : null
-              column.parentId = parentColumn ? parentColumn.id : null
-              column.renderSortNumber = scItem.sNum
-            }
-          })
-          const newCollectCols = XEUtils.toArrayTree(XEUtils.orderBy(allCols, 'renderSortNumber'), { key: 'id', parentKey: 'parentId', children: 'children' })
-          internalData.collectColumn = newCollectCols
-          internalData.tableFullColumn = getColumnList(newCollectCols)
-          reactData.updateColFlag++
-        }
-        reactData.isCustomStatus = true
+        return cachePromise.then(() => {
+          if (cacheToken !== null && cacheToken !== internalData.rowCacheMapFlag) {
+            return
+          }
+          // 如果自定义了顺序
+          if (isCustomSort && sortData) {
+            allCols.forEach((column) => {
+              const colKey = column.getKey()
+              const scItem = sortColMaps[colKey]
+              if (scItem) {
+                const parentColumn = scItem.pKey ? colKeyMaps[scItem.pKey] : null
+                column.parentId = parentColumn ? parentColumn.id : null
+                column.renderSortNumber = scItem.sNum
+              }
+            })
+            const newCollectCols = XEUtils.toArrayTree(XEUtils.orderBy(allCols, 'renderSortNumber'), { key: 'id', parentKey: 'parentId', children: 'children' })
+            internalData.collectColumn = newCollectCols
+            internalData.tableFullColumn = getColumnList(newCollectCols)
+            reactData.updateColFlag++
+          }
+          reactData.isCustomStatus = true
+        })
       } else {
         reactData.isCustomStatus = false
       }
+      return Promise.resolve()
     }
 
     /**
@@ -1940,12 +1969,17 @@ export default /* define-vxe-component start */ defineVxeComponent({
     }
 
     /**
-     * 更新数据列的 Map
-     * 牺牲数据组装的耗时，用来换取使用过程中的流畅
+     * 缓存列状态数据
+     * 切片缓存
      */
-    const cacheColumnMap = () => {
+    const handleCacheColumnMap = () => {
+      const currToken = beginColumnCacheSlice($xeTable)
+      const isAborted = () => currToken !== internalData.colCacheMapFlag
       const { treeConfig, showOverflow } = props
       const { tableFullColumn, collectColumn } = internalData
+      // 快照列配置，避免切片期间被并发列操作替换
+      const tableFullColumnSnapshot = tableFullColumn.slice()
+      const collectColumnSnapshot = collectColumn.slice()
       const { fullColumnIdData: fullColIdData, fullColumnFieldData: fullColFieldData } = internalData
       fullColIdData.clear()
       fullColFieldData.clear()
@@ -1959,7 +1993,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
       const treeOpts = computeTreeOpts.value
       const { storage } = customOpts
       const rowOpts = computeRowOpts.value
-      const isGroup = collectColumn.some(hasChildrenList)
+      const isGroup = collectColumnSnapshot.some(hasChildrenList)
       let isAllOverflow = !!showOverflow
       let rowGroupColumn: VxeTableDefines.ColumnInfo | undefined
       let expandColumn: VxeTableDefines.ColumnInfo | undefined
@@ -1968,6 +2002,41 @@ export default /* define-vxe-component start */ defineVxeComponent({
       let radioColumn: VxeTableDefines.ColumnInfo | undefined
       let htmlColumn: VxeTableDefines.ColumnInfo | undefined
       let hasFixed: VxeColumnPropTypes.Fixed | undefined
+      const finishColumnCache = () => {
+        internalData.colCacheMapResolve = undefined
+        reactData.isGroup = isGroup
+        reactData.rowGroupColumn = rowGroupColumn
+        reactData.treeNodeColumn = treeNodeColumn
+        reactData.expandColumn = expandColumn
+        reactData.checkboxColumn = checkboxColumn
+        reactData.radioColumn = radioColumn
+        reactData.isAllOverflow = isAllOverflow
+      }
+      const handleFinalChecks = () => {
+        if (expandColumn) {
+          if (expandOpts.mode !== 'fixed' && virtualYOpts.enabled) {
+            warnLog('vxe.error.notConflictProp', ['column.type="expand', 'virtual-y-config.enabled=false'])
+          }
+          if (expandOpts.mode !== 'fixed' && mouseOpts.area) {
+            errLog('vxe.error.errConflicts', ['mouse-config.area', 'column.type=expand'])
+          }
+          if (expandOpts.mode !== 'inside' && treeConfig && !treeOpts.transform) {
+            errLog('vxe.error.notConflictProp', ['tree-config.transform=false', 'expand-config.mode=inside'])
+          }
+          // if (props.spanMethod) {
+          //   warnLog('vxe.error.notSupportProp', ['column.type=expand', 'span-method', 'span-method=null'])
+          // }
+        }
+
+        if (htmlColumn) {
+          if (!columnOpts.useKey) {
+            errLog('vxe.error.notSupportProp', ['column.type=html', 'column-config.useKey=false', 'column-config.useKey=true'])
+          }
+          if (!rowOpts.useKey) {
+            errLog('vxe.error.notSupportProp', ['column.type=html', 'row-config.useKey=false', 'row-config.useKey=true'])
+          }
+        }
+      }
       const handleFunc = (column: VxeTableDefines.ColumnInfo, index: number, items: VxeTableDefines.ColumnInfo[], path?: string[], parentColumn?: VxeTableDefines.ColumnInfo) => {
         const { id: colid, field, fixed, type, treeNode, rowGroupNode } = column
         const rest = { $index: -1, _index: -1, column, colid, index, items, parent: parentColumn || null, width: 0, oLeft: 0 }
@@ -2037,46 +2106,248 @@ export default /* define-vxe-component start */ defineVxeComponent({
         }
         fullColIdData.set(colid, rest)
       }
-      if (isGroup) {
-        XEUtils.eachTree(collectColumn, (column, index, items, path, parentColumn, nodes) => {
-          column.level = nodes.length
-          handleFunc(column, index, items, path, parentColumn)
+      if (!isGroup) {
+        const total = tableFullColumnSnapshot.length
+        const handleRange = (startIndex: number, endIndex: number) => {
+          for (let index = startIndex; index < endIndex; index++) {
+            handleFunc(tableFullColumnSnapshot[index], index, tableFullColumnSnapshot)
+          }
+        }
+        if (total <= columnCacheSliceSyncMax) {
+          handleRange(0, total)
+          handleFinalChecks()
+          finishColumnCache()
+          return Promise.resolve()
+        }
+        return new Promise<void>((resolve, reject) => {
+          internalData.colCacheMapResolve = resolve
+          let cursor = 0
+          const step = () => {
+            if (isAborted()) {
+              resolve()
+              return
+            }
+            const startTime = Date.now()
+            const endIndex = Math.min(cursor + columnCacheSliceSize, total)
+            let count = 0
+            while (cursor < endIndex) {
+              handleFunc(tableFullColumnSnapshot[cursor], cursor, tableFullColumnSnapshot)
+              cursor++
+              count++
+              if (count >= columnCacheSliceMin && Date.now() - startTime >= columnCacheSliceTime) {
+                break
+              }
+            }
+            if (cursor < total) {
+              scheduleColumnCacheSlice(runStep)
+            } else {
+              if (!isAborted()) {
+                handleFinalChecks()
+                finishColumnCache()
+              }
+              resolve()
+            }
+          }
+          const runStep = () => {
+            try {
+              step()
+            } catch (err) {
+              if (internalData.colCacheMapResolve === resolve) {
+                internalData.colCacheMapResolve = undefined
+              }
+              reject(err)
+            }
+          }
+          runStep()
         })
-      } else {
-        tableFullColumn.forEach(handleFunc)
       }
 
-      if (expandColumn) {
-        if (expandOpts.mode !== 'fixed' && virtualYOpts.enabled) {
-          warnLog('vxe.error.notConflictProp', ['column.type="expand', 'virtual-y-config.enabled=false'])
+      // 分组表头采用显式栈遍历以支持中断与切片
+      return new Promise<void>((resolve, reject) => {
+        const stack: Array<{ items: VxeTableDefines.ColumnInfo[]; index: number; path: string[]; level: number; parentColumn?: VxeTableDefines.ColumnInfo }> = [
+          { items: collectColumnSnapshot, index: 0, path: [], level: 1 }
+        ]
+        const step = () => {
+          if (isAborted()) {
+            resolve()
+            return
+          }
+          const startTime = Date.now()
+          let count = 0
+          while (stack.length) {
+            const frame = stack[stack.length - 1]
+            if (frame.index >= frame.items.length) {
+              stack.pop()
+              continue
+            }
+            const index = frame.index
+            const column = frame.items[index]
+            frame.index++
+            const path = frame.path.slice()
+            path.push('' + index)
+            column.level = frame.level
+            const parentColumn = frame.parentColumn
+            handleFunc(column, index, frame.items, path, parentColumn)
+            const children = column.children
+            if (children && children.length) {
+              stack.push({ items: children, index: 0, path, level: frame.level + 1, parentColumn: column })
+            }
+            count++
+            if (count >= columnCacheSliceMin && Date.now() - startTime >= columnCacheSliceTime) {
+              break
+            }
+          }
+          if (stack.length) {
+            internalData.colCacheMapResolve = resolve
+            scheduleColumnCacheSlice(runStep)
+          } else {
+            if (!isAborted()) {
+              handleFinalChecks()
+              finishColumnCache()
+            }
+            resolve()
+          }
         }
-        if (expandOpts.mode !== 'fixed' && mouseOpts.area) {
-          errLog('vxe.error.errConflicts', ['mouse-config.area', 'column.type=expand'])
+        const runStep = () => {
+          try {
+            step()
+          } catch (err) {
+            if (internalData.colCacheMapResolve === resolve) {
+              internalData.colCacheMapResolve = undefined
+            }
+            reject(err)
+          }
         }
-        if (expandOpts.mode !== 'inside' && treeConfig && !treeOpts.transform) {
-          errLog('vxe.error.notConflictProp', ['tree-config.transform=false', 'expand-config.mode=inside'])
-        }
-        // if (props.spanMethod) {
-        //   warnLog('vxe.error.notSupportProp', ['column.type=expand', 'span-method', 'span-method=null'])
-        // }
+        runStep()
+      })
+    }
+
+    /**
+     * 缓存原始数据
+     * 切片缓存
+     */
+    const handleCacheSourceMap = (fullData: any[]) => {
+      const { treeConfig } = props
+      const { rowCacheMapFlag: currToken, sourceDataRowIdData } = internalData
+      const treeOpts = computeTreeOpts.value
+      const sourceData = XEUtils.clone(toRaw(fullData), true)
+      const { handleUpdateRowId } = createHandleUpdateRowId($xeTable)
+
+      sourceDataRowIdData.clear()
+
+      const handleSourceRow = (row: any) => {
+        const rowid = handleUpdateRowId(row)
+        sourceDataRowIdData.set(rowid, row)
+      }
+      const isAborted = () => currToken !== internalData.rowCacheMapFlag
+      const finishSourceMap = () => {
+        internalData.rowCacheMapResolve = undefined
+        internalData.tableSourceData = sourceData
       }
 
-      if (htmlColumn) {
-        if (!columnOpts.useKey) {
-          errLog('vxe.error.notSupportProp', ['column.type=html', 'column-config.useKey=false', 'column-config.useKey=true'])
+      if (!treeConfig) {
+        const total = sourceData.length
+        if (total <= rowCacheSliceSize) {
+          sourceData.forEach(handleSourceRow)
+          internalData.tableSourceData = sourceData
+          return Promise.resolve()
         }
-        if (!rowOpts.useKey) {
-          errLog('vxe.error.notSupportProp', ['column.type=html', 'row-config.useKey=false', 'row-config.useKey=true'])
-        }
+        return new Promise<void>((resolve, reject) => {
+          internalData.rowCacheMapResolve = resolve
+          let cursor = 0
+          const step = () => {
+            if (isAborted()) {
+              resolve()
+              return
+            }
+            const startTime = Date.now()
+            const endIndex = Math.min(cursor + rowCacheSliceSize, total)
+            let count = 0
+            while (cursor < endIndex) {
+              handleSourceRow(sourceData[cursor])
+              cursor++
+              count++
+              if (count >= rowCacheSliceMin && Date.now() - startTime >= rowCacheSliceTime) {
+                break
+              }
+            }
+            if (cursor < total) {
+              scheduleRowCacheSlice(runStep)
+            } else {
+              if (!isAborted()) {
+                finishSourceMap()
+              }
+              resolve()
+            }
+          }
+          const runStep = () => {
+            try {
+              step()
+            } catch (err) {
+              if (internalData.rowCacheMapResolve === resolve) {
+                internalData.rowCacheMapResolve = undefined
+              }
+              reject(err)
+            }
+          }
+          scheduleRowCacheSlice(runStep)
+        })
       }
 
-      reactData.isGroup = isGroup
-      reactData.rowGroupColumn = rowGroupColumn
-      reactData.treeNodeColumn = treeNodeColumn
-      reactData.expandColumn = expandColumn
-      reactData.checkboxColumn = checkboxColumn
-      reactData.radioColumn = radioColumn
-      reactData.isAllOverflow = isAllOverflow
+      // 树形源数据，采用显式栈遍历以支持中断与切片
+      const childrenField = treeOpts.children || treeOpts.childrenField
+      const sourceChildrenField = treeOpts.transform ? treeOpts.mapChildrenField : childrenField
+      return new Promise<void>((resolve, reject) => {
+        const stack: Array<{ items: any[]; index: number }> = [{ items: sourceData, index: 0 }]
+        const step = () => {
+          if (isAborted()) {
+            resolve()
+            return
+          }
+          const startTime = Date.now()
+          let count = 0
+          while (stack.length) {
+            const frame = stack[stack.length - 1]
+            if (frame.index >= frame.items.length) {
+              stack.pop()
+              continue
+            }
+            const row = frame.items[frame.index]
+            frame.index++
+            handleSourceRow(row)
+            if (row) {
+              const children = row[sourceChildrenField]
+              if (children) {
+                stack.push({ items: children, index: 0 })
+              }
+            }
+            count++
+            if (count >= rowCacheSliceMin && Date.now() - startTime >= rowCacheSliceTime) {
+              break
+            }
+          }
+          if (stack.length) {
+            internalData.rowCacheMapResolve = resolve
+            scheduleRowCacheSlice(runStep)
+          } else {
+            if (!isAborted()) {
+              finishSourceMap()
+            }
+            resolve()
+          }
+        }
+        const runStep = () => {
+          try {
+            step()
+          } catch (err) {
+            if (internalData.rowCacheMapResolve === resolve) {
+              internalData.rowCacheMapResolve = undefined
+            }
+            reject(err)
+          }
+        }
+        runStep()
+      })
     }
 
     const updateHeight = () => {
@@ -3496,7 +3767,11 @@ export default /* define-vxe-component start */ defineVxeComponent({
 
       reactData.isAllSelected = checked
       reactData.isIndeterminate = false
-      $xeTable.checkSelectionStatus()
+      // 普通平铺表且无自定义选中逻辑时，上面的状态即为最终结果，无需再次全量统计
+      const { showReserveStatus } = checkboxOpts
+      if (treeConfig || isRowGroupStatus || checkField || checkMethod || reserve || indeterminateField || (showReserveStatus && !XEUtils.isEmpty(checkboxReserveRowMap))) {
+        $xeTable.checkSelectionStatus()
+      }
       return nextTick()
     }
 
@@ -4241,7 +4516,12 @@ export default /* define-vxe-component start */ defineVxeComponent({
 
     const initData = () => {
       const { data } = props
-      loadTableData(data || [], true, true).then(() => {
+      const initPromise = loadTableData(data || [], true, true)
+      const initToken = internalData.rowCacheMapFlag
+      initPromise.then(() => {
+        if (initToken !== internalData.rowCacheMapFlag) {
+          return
+        }
         if (data && data.length) {
           internalData.inited = true
           internalData.initStatus = true
@@ -4274,7 +4554,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
       const { transform } = treeOpts
       const childrenField = treeOpts.children || treeOpts.childrenField
       let treeData = []
-      let fullData = reactive(datas ? datas.slice(0) : []) // 转为响应式数据
+      let fullData = datas ? datas.slice(0) : []
       if (fullData.length > supportMaxRow) {
         errLog('vxe.error.errMaxRow', [supportMaxRow])
       }
@@ -4348,166 +4628,174 @@ export default /* define-vxe-component start */ defineVxeComponent({
       internalData.tableFullTreeData = isRGroup ? [] : treeData
       internalData.tableFullGroupData = isRGroup ? treeData : []
       // 缓存数据
-      $xeTable.cacheRowMap(isReset, true)
-      // 原始数据
-      internalData.tableSynchData = datas
-      if (isReset) {
-        internalData.isResizeCellHeight = false
-      }
-      // 克隆原数据，用于显示编辑状态，与编辑值做对比
-      if (keepSource) {
-        $xeTable.cacheSourceMap(fullData)
-      }
-      if ($xeTable.clearCellAreas && hasEnableConf(mouseConfig, mouseOpts)) {
-        $xeTable.clearCellAreas()
-        $xeTable.clearCopyCellArea()
-      }
-      $xeTable.clearMergeCells()
-      $xeTable.clearMergeFooterItems()
-      $xeTable.clearHistory()
-      $xeTable.handleTableData(true)
-      $xeTable.updateFooter()
-      $xeTable.handleUpdateBodyMerge()
-      return nextTick()
-        .then(() => {
-          updateHeight()
-          updateStyle()
-        })
-        .then(() => {
-          computeScrollLoad()
-          syncGanttScrollYStatus()
-        })
-        .then(() => {
-          const virtualYOpts = computeVirtualYOpts.value
-          // 是否启用了虚拟滚动
-          if (sYLoad) {
-            scrollYStore.endIndex = scrollYStore.visibleSize
-          }
+      const cachePromise = $xeTable.handleCacheRowMap(isReset, true)
+      const cacheToken = internalData.rowCacheMapFlag
+      return cachePromise.then(() => {
+        if (cacheToken !== internalData.rowCacheMapFlag) {
+          return
+        }
+        // 原始数据
+        internalData.tableSynchData = datas
+        if (isReset) {
+          internalData.isResizeCellHeight = false
+        }
+        // 克隆原数据，用于显示编辑状态，与编辑值做对比
+        return keepSource ? handleCacheSourceMap(fullData) : Promise.resolve()
+      }).then(() => {
+        if (cacheToken !== internalData.rowCacheMapFlag) {
+          return
+        }
+        if ($xeTable.clearCellAreas && hasEnableConf(mouseConfig, mouseOpts)) {
+          $xeTable.clearCellAreas()
+          $xeTable.clearCopyCellArea()
+        }
+        $xeTable.clearMergeCells()
+        $xeTable.clearMergeFooterItems()
+        $xeTable.clearHistory()
+        $xeTable.handleTableData(true)
+        $xeTable.updateFooter()
+        $xeTable.handleUpdateBodyMerge()
+        return nextTick()
+          .then(() => {
+            updateHeight()
+            updateStyle()
+          })
+          .then(() => {
+            computeScrollLoad()
+            syncGanttScrollYStatus()
+          })
+          .then(() => {
+            const virtualYOpts = computeVirtualYOpts.value
+            // 是否启用了虚拟滚动
+            if (sYLoad) {
+              scrollYStore.endIndex = scrollYStore.visibleSize
+            }
 
-          if (sYLoad) {
-            if (reactData.expandColumn && expandOpts.mode !== 'fixed') {
-              errLog('vxe.error.notConflictProp', ['column.type="expand', 'expand-config.mode="fixed"'])
-            }
-            if (virtualYOpts.mode === 'scroll' && reactData.expandColumn && expandOpts.mode === 'fixed') {
-              warnLog('vxe.error.notConflictProp', ['virtual-y-config.mode=scroll', 'expand-config.mode=inside'])
-            }
-            // if (showOverflow) {
-            //   if (!rowOpts.height) {
-            //     const errColumn = internalData.tableFullColumn.find(column => column.showOverflow === false)
-            //     if (errColumn) {
-            //       errLog('vxe.error.errProp', [`column[field="${errColumn.field}"].show-overflow=false`, 'show-overflow=true'])
-            //     }
-            //   }
-            // }
+            if (sYLoad) {
+              if (reactData.expandColumn && expandOpts.mode !== 'fixed') {
+                errLog('vxe.error.notConflictProp', ['column.type="expand', 'expand-config.mode="fixed"'])
+              }
+              if (virtualYOpts.mode === 'scroll' && reactData.expandColumn && expandOpts.mode === 'fixed') {
+                warnLog('vxe.error.notConflictProp', ['virtual-y-config.mode=scroll', 'expand-config.mode=inside'])
+              }
+              // if (showOverflow) {
+              //   if (!rowOpts.height) {
+              //     const errColumn = internalData.tableFullColumn.find(column => column.showOverflow === false)
+              //     if (errColumn) {
+              //       errLog('vxe.error.errProp', [`column[field="${errColumn.field}"].show-overflow=false`, 'show-overflow=true'])
+              //     }
+              //   }
+              // }
 
-            if (!(props.height || props.maxHeight)) {
-              errLog('vxe.error.reqSupportProp', ['virtual-y-config.enabled = true', 'height | max-height'])
-            }
+              if (!(props.height || props.maxHeight)) {
+                errLog('vxe.error.reqSupportProp', ['virtual-y-config.enabled = true', 'height | max-height'])
+              }
             // if (!props.showOverflow) {
             //   warnLog('vxe.error.reqProp', ['table.show-overflow'])
             // }
             // if (props.spanMethod) {
             //   warnLog('vxe.error.scrollErrProp', ['span-method'])
             // }
-          }
+            }
 
-          handleReserveStatus()
-          $xeTable.checkSelectionStatus()
-          $xeTable.dispatchEvent(
-            'data-change',
-            {
-              visibleColumn: internalData.visibleColumn,
-              visibleData: internalData.afterFullData
-            },
-            null
-          )
-          return new Promise<void>((resolve) => {
-            nextTick()
-              .then(() => handleRecalculateStyle(false, false, false))
-              .then(() => {
-                handleRecalculateStyle(false, true, true)
-                updateRowOffsetTop()
-              })
-              .then(() => {
-                let targetScrollLeft = lastScrollLeft
-                let targetScrollTop = lastScrollTop
-                const virtualXOpts = computeVirtualXOpts.value
-                const virtualYOpts = computeVirtualYOpts.value
-                // 是否在更新数据之后自动滚动重置滚动条
-                if (virtualXOpts.scrollToLeftOnChange) {
-                  targetScrollLeft = 0
-                }
-                if (virtualYOpts.scrollToTopOnChange) {
-                  targetScrollTop = 0
-                }
-                reactData.isRowLoading = false
-                handleRecalculateStyle(false, false, false)
-                updateTreeLineStyle()
-                syncGanttScrollYStatus()
+            handleReserveStatus()
+            $xeTable.checkSelectionStatus()
+            $xeTable.dispatchEvent(
+              'data-change',
+              {
+                visibleColumn: internalData.visibleColumn,
+                visibleData: internalData.afterFullData
+              },
+              null
+            )
+            return new Promise<void>((resolve) => {
+              nextTick()
+                .then(() => handleRecalculateStyle(false, false, false))
+                .then(() => {
+                  handleRecalculateStyle(false, true, true)
+                  updateRowOffsetTop()
+                })
+                .then(() => {
+                  let targetScrollLeft = lastScrollLeft
+                  let targetScrollTop = lastScrollTop
+                  const virtualXOpts = computeVirtualXOpts.value
+                  const virtualYOpts = computeVirtualYOpts.value
+                  // 是否在更新数据之后自动滚动重置滚动条
+                  if (virtualXOpts.scrollToLeftOnChange) {
+                    targetScrollLeft = 0
+                  }
+                  if (virtualYOpts.scrollToTopOnChange) {
+                    targetScrollTop = 0
+                  }
+                  reactData.isRowLoading = false
+                  handleRecalculateStyle(false, false, false)
+                  updateTreeLineStyle()
+                  syncGanttScrollYStatus()
 
-                // 如果是自动行高，特殊情况需调用 recalculate 手动刷新
-                const { autoHeightTimer1, autoHeightTimer2 } = internalData
-                if (autoHeightTimer1) {
-                  clearTimeout(autoHeightTimer1)
-                  internalData.autoHeightTimer1 = undefined
-                }
-                if (autoHeightTimer2) {
-                  clearTimeout(autoHeightTimer2)
-                  internalData.autoHeightTimer2 = undefined
-                }
-                if (!props.showOverflow) {
-                  internalData.autoHeightTimer1 = setTimeout(() => {
+                  // 如果是自动行高，特殊情况需调用 recalculate 手动刷新
+                  const { autoHeightTimer1, autoHeightTimer2 } = internalData
+                  if (autoHeightTimer1) {
+                    clearTimeout(autoHeightTimer1)
                     internalData.autoHeightTimer1 = undefined
-                    handleLazyRecalculate(false, true, true)
-                    internalData.autoHeightTimer2 = setTimeout(() => {
-                      internalData.autoHeightTimer2 = undefined
+                  }
+                  if (autoHeightTimer2) {
+                    clearTimeout(autoHeightTimer2)
+                    internalData.autoHeightTimer2 = undefined
+                  }
+                  if (!props.showOverflow) {
+                    internalData.autoHeightTimer1 = setTimeout(() => {
+                      internalData.autoHeightTimer1 = undefined
                       handleLazyRecalculate(false, true, true)
-                    }, 3000)
-                  }, 2000)
-                }
+                      internalData.autoHeightTimer2 = setTimeout(() => {
+                        internalData.autoHeightTimer2 = undefined
+                        handleLazyRecalculate(false, true, true)
+                      }, 3000)
+                    }, 2000)
+                  }
 
-                // 是否变更虚拟滚动
-                if (oldScrollYLoad === sYLoad) {
-                  restoreScrollLocation($xeTable, targetScrollLeft, targetScrollTop).then(() => {
-                    handleRecalculateStyle(false, true, true)
-                    updateRowOffsetTop()
-                    updateTreeLineStyle()
-                    nextTick(() => resolve())
-                  })
-                } else {
-                  setTimeout(() => {
+                  // 是否变更虚拟滚动
+                  if (oldScrollYLoad === sYLoad) {
                     restoreScrollLocation($xeTable, targetScrollLeft, targetScrollTop).then(() => {
                       handleRecalculateStyle(false, true, true)
                       updateRowOffsetTop()
                       updateTreeLineStyle()
                       nextTick(() => resolve())
                     })
-                  })
-                }
-              })
-          }).then(() => {
-            if (initStatus) {
-              dispatchEvent(
-                'data-rendered',
-                {
-                  isReload,
-                  visibleColumn: internalData.visibleColumn,
-                  visibleData: internalData.afterFullData
-                },
-                null
-              )
-            } else {
-              dispatchEvent(
-                'init-rendered',
-                {
-                  visibleColumn: internalData.visibleColumn,
-                  visibleData: internalData.afterFullData
-                },
-                null
-              )
-            }
+                  } else {
+                    setTimeout(() => {
+                      restoreScrollLocation($xeTable, targetScrollLeft, targetScrollTop).then(() => {
+                        handleRecalculateStyle(false, true, true)
+                        updateRowOffsetTop()
+                        updateTreeLineStyle()
+                        nextTick(() => resolve())
+                      })
+                    })
+                  }
+                })
+            }).then(() => {
+              if (initStatus) {
+                dispatchEvent(
+                  'data-rendered',
+                  {
+                    isReload,
+                    visibleColumn: internalData.visibleColumn,
+                    visibleData: internalData.afterFullData
+                  },
+                  null
+                )
+              } else {
+                dispatchEvent(
+                  'init-rendered',
+                  {
+                    visibleColumn: internalData.visibleColumn,
+                    visibleData: internalData.afterFullData
+                  },
+                  null
+                )
+              }
+            })
           })
-        })
+      })
     }
 
     /**
@@ -4556,7 +4844,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
       const tFullColumn = getColumnList(columnList)
       internalData.tableFullColumn = tFullColumn
       reactData.updateColFlag++
-      cacheColumnMap()
+      return handleCacheColumnMap()
     }
 
     const loadScrollXData = () => {
@@ -4694,14 +4982,21 @@ export default /* define-vxe-component start */ defineVxeComponent({
       })
       handleTableColumn()
       handleUpdateAggValues()
+      const colToken = internalData.colCacheMapFlag
       if (isReset) {
         updateColumnOffsetLeft()
         return $xeTable
           .updateFooter()
           .then(() => {
+            if (colToken !== internalData.colCacheMapFlag) {
+              return
+            }
             return $xeTable.recalculate()
           })
           .then(() => {
+            if (colToken !== internalData.colCacheMapFlag) {
+              return
+            }
             $xeTable.updateCellAreas()
             return $xeTable.recalculate()
           })
@@ -4736,42 +5031,55 @@ export default /* define-vxe-component start */ defineVxeComponent({
     const buildColumnInfo = () => {
       const { scrollXLoad, scrollYLoad, expandColumn } = reactData
       const expandOpts = computeExpandOpts.value
-      cacheColumnMap()
-      parseColumns(true).then(() => {
-        if (reactData.scrollXLoad) {
-          loadScrollXData()
+      const cachePromise = handleCacheColumnMap()
+      const colToken = internalData.colCacheMapFlag
+      return cachePromise.then(() => {
+        if (colToken !== internalData.colCacheMapFlag) {
+          return false
         }
-      })
-      $xeTable.clearHeaderFormatterCache()
-      $xeTable.clearMergeCells()
-      $xeTable.clearMergeFooterItems()
-      $xeTable.handleTableData(true)
-      $xeTable.handleAggregateSummaryData()
+        parseColumns(true).then(() => {
+          if (colToken !== internalData.colCacheMapFlag) {
+            return
+          }
+          if (reactData.scrollXLoad) {
+            loadScrollXData()
+          }
+        })
+        $xeTable.clearHeaderFormatterCache()
+        $xeTable.clearMergeCells()
+        $xeTable.clearMergeFooterItems()
+        $xeTable.handleTableData(true)
+        $xeTable.handleAggregateSummaryData()
 
-      if ((scrollXLoad || scrollYLoad) && expandColumn && expandOpts.mode !== 'fixed') {
-        warnLog('vxe.error.scrollErrProp', ['column.type=expand'])
-      }
+        if ((scrollXLoad || scrollYLoad) && expandColumn && expandOpts.mode !== 'fixed') {
+          warnLog('vxe.error.scrollErrProp', ['column.type=expand'])
+        }
 
-      return nextTick().then(() => {
-        if ($xeToolbar) {
-          $xeToolbar.syncUpdate({
-            collectColumn: internalData.collectColumn,
-            $table: $xeTable
-          })
-        }
-        if ($xeTable.handleUpdateCustomColumn) {
-          $xeTable.handleUpdateCustomColumn()
-        }
-        const columnOpts = computeColumnOpts.value
-        if (props.showCustomHeader && reactData.isGroup && (columnOpts.resizable || props.resizable)) {
-          warnLog('vxe.error.notConflictProp', ['show-custom-header & colgroup', 'column-config.resizable=false'])
-        }
-        reactData.isColLoading = false
-        return handleLazyRecalculate(false, true, true)
+        return nextTick().then(() => {
+          if (colToken !== internalData.colCacheMapFlag) {
+            return false
+          }
+          if ($xeToolbar) {
+            $xeToolbar.syncUpdate({
+              collectColumn: internalData.collectColumn,
+              $table: $xeTable
+            })
+          }
+          if ($xeTable.handleUpdateCustomColumn) {
+            $xeTable.handleUpdateCustomColumn()
+          }
+          const columnOpts = computeColumnOpts.value
+          if (props.showCustomHeader && reactData.isGroup && (columnOpts.resizable || props.resizable)) {
+            warnLog('vxe.error.notConflictProp', ['show-custom-header & colgroup', 'column-config.resizable=false'])
+          }
+          reactData.isColLoading = false
+          return handleLazyRecalculate(false, true, true).then(() => true)
+        })
       })
     }
 
     const handleInitColumn = (collectColumn: VxeTableDefines.ColumnInfo[]) => {
+      const initColToken = internalData.colCacheMapFlag
       internalData.collectColumn = collectColumn
       const tFullColumn = getColumnList(collectColumn)
       internalData.tableFullColumn = tFullColumn
@@ -4779,6 +5087,9 @@ export default /* define-vxe-component start */ defineVxeComponent({
       reactData.isColLoading = true
       initColumnHierarchy()
       return Promise.resolve(restoreCustomStorage()).then(() => {
+        if (initColToken !== internalData.colCacheMapFlag) {
+          return false
+        }
         return buildColumnInfo()
       })
     }
@@ -5127,13 +5438,11 @@ export default /* define-vxe-component start */ defineVxeComponent({
 
       let xRest = null
       let yRest = null
-      if (!isAllOverflow) {
-        // 与原有行为保持一致：滚动停止后首轮重新测量行高，
+      if (!isAllOverflow && !isCompensate) {
+        // 与原有行为保持一致：滚动停止后首轮重新测量行高并更新偏移，
         // 内容异步变化（图片/字体/外部 DOM）也能被自动修正；
-        // 补偿轮只做窗口同步，避免同一轮滚动重复全量测量
-        if (!isCompensate) {
-          calcCellHeight()
-        }
+        // 补偿轮不重新测量行高，跳过全量 updateRowOffsetTop
+        calcCellHeight()
         updateRowOffsetTop()
       }
       if (isRollX && scrollXLoad) {
@@ -5148,10 +5457,8 @@ export default /* define-vxe-component start */ defineVxeComponent({
             calcCellWidth()
             autoCellWidth()
           }
-          if (!isAllOverflow) {
-            if (!isCompensate) {
-              calcCellHeight()
-            }
+          if (!isAllOverflow && !isCompensate) {
+            calcCellHeight()
             updateRowOffsetTop()
           }
           return $xeTable.updateScrollYSpace()
@@ -5593,7 +5900,12 @@ export default /* define-vxe-component start */ defineVxeComponent({
        */
       loadData(datas) {
         const { initStatus } = internalData
-        return loadTableData(datas, false, false).then(() => {
+        const loadPromise = loadTableData(reactive(datas), false, false)
+        const loadToken = internalData.rowCacheMapFlag
+        return loadPromise.then(() => {
+          if (loadToken !== internalData.rowCacheMapFlag) {
+            return
+          }
           internalData.inited = true
           internalData.initStatus = true
           if (!initStatus) {
@@ -5612,17 +5924,22 @@ export default /* define-vxe-component start */ defineVxeComponent({
           .then(() => {
             internalData.inited = true
             internalData.initStatus = true
-            return loadTableData(datas, true, true)
-          })
-          .then(() => {
-            handleLoadDefaults()
-            return handleLazyRecalculate(false, true, true)
+            const loadPromise = loadTableData(reactive(datas), true, true)
+            const loadToken = internalData.rowCacheMapFlag
+            return loadPromise.then(() => {
+              if (loadToken !== internalData.rowCacheMapFlag) {
+                return
+              }
+              handleLoadDefaults()
+              return handleLazyRecalculate(false, true, true)
+            })
           })
       },
       /**
        * 修改行数据
        */
       setRow(rows, record) {
+        const { fullDataRowIdData } = internalData
         if (rows && record) {
           let rest: any[] = rows
           if (!XEUtils.isArray(rows)) {
@@ -5631,9 +5948,12 @@ export default /* define-vxe-component start */ defineVxeComponent({
           const rowkey = getRowkey($xeTable)
           rest.forEach((row) => {
             const rowid = getRowid($xeTable, row)
-            const newRecord = XEUtils.clone(Object.assign({}, record), true)
-            XEUtils.set(newRecord, rowkey, rowid)
-            Object.assign(row, newRecord)
+            const rowRest = fullDataRowIdData.get(rowid)
+            if (rowRest) {
+              const newRecord = XEUtils.clone(Object.assign({}, record), true)
+              XEUtils.set(newRecord, rowkey, rowid)
+              Object.assign(rowRest.row, newRecord)
+            }
           })
         }
         return nextTick()
@@ -5648,23 +5968,24 @@ export default /* define-vxe-component start */ defineVxeComponent({
       reloadRow(row, record, field?: string) {
         const { keepSource } = props
         const { tableData } = reactData
-        const { sourceDataRowIdData } = internalData
+        const { fullDataRowIdData, sourceDataRowIdData } = internalData
         if (keepSource) {
           if ($xeTable.isAggregateRecord(row)) {
             return nextTick()
           }
           const rowkey = getRowkey($xeTable)
           const rowid = XEUtils.get(row, rowkey)
+          const rowRest = fullDataRowIdData.get(rowid)
           const oRow = sourceDataRowIdData.get(rowid)
-          if (oRow && row) {
+          if (rowRest && oRow && row) {
             if (field) {
-              const newValue = XEUtils.clone(XEUtils.get(record || row, field), true)
-              XEUtils.set(row, field, newValue)
+              const newValue = XEUtils.clone(XEUtils.get(record || rowRest.row, field), true)
+              XEUtils.set(rowRest.row, field, newValue)
               XEUtils.set(oRow, field, newValue)
             } else {
               const newRecord = XEUtils.clone(Object.assign({}, record), true)
               XEUtils.set(newRecord, rowkey, rowid)
-              XEUtils.destructuring(oRow, Object.assign(row, newRecord))
+              XEUtils.destructuring(oRow, Object.assign(rowRest.row, newRecord))
             }
           }
           reactData.tableData = tableData.slice(0)
@@ -5743,7 +6064,10 @@ export default /* define-vxe-component start */ defineVxeComponent({
       loadColumn(columns) {
         const { lastScrollLeft, lastScrollTop } = internalData
         const collectColumn = XEUtils.mapTree(columns, (column) => reactive(Cell.createColumn($xeTable, column)))
-        return handleInitColumn(collectColumn).then(() => {
+        return handleInitColumn(collectColumn).then((status) => {
+          if (status === false) {
+            return
+          }
           let targetScrollLeft = lastScrollLeft
           let targetScrollTop = lastScrollTop
           const virtualXOpts = computeVirtualXOpts.value
@@ -5926,15 +6250,25 @@ export default /* define-vxe-component start */ defineVxeComponent({
           if (reDelFlag) {
             reactData.removeRowFlag++
             $xeTable.updateFooter()
-            $xeTable.cacheRowMap(false, true)
-            $xeTable.handleTableData(treeConfig && transform)
-            if (!(treeConfig && transform)) {
-              $xeTable.updateAfterDataIndex()
-            }
-            $xeTable.checkSelectionStatus()
-            if (reactData.scrollYLoad) {
-              $xeTable.updateScrollYSpace()
-            }
+            const cachePromise = $xeTable.handleCacheRowMap(false, true)
+            const cacheToken = internalData.rowCacheMapFlag
+            return cachePromise.then(() => {
+              if (cacheToken !== internalData.rowCacheMapFlag) {
+                return
+              }
+              $xeTable.handleTableData(treeConfig && transform)
+              if (!(treeConfig && transform)) {
+                $xeTable.updateAfterDataIndex()
+              }
+              $xeTable.checkSelectionStatus()
+              if (reactData.scrollYLoad) {
+                $xeTable.updateScrollYSpace()
+              }
+              return nextTick().then(() => {
+                $xeTable.updateCellAreas()
+                return handleLazyRecalculate(false, true, true)
+              })
+            })
           }
           return nextTick().then(() => {
             $xeTable.updateCellAreas()
@@ -6862,16 +7196,25 @@ export default /* define-vxe-component start */ defineVxeComponent({
        * 如果传 true 则会检查列顺序并排序
        */
       refreshColumn(initSort) {
-        if (initSort) {
-          handleUpdateColumn()
-        }
-        return parseColumns(true)
-          .then(() => {
-            return $xeTable.refreshScroll()
-          })
-          .then(() => {
-            return handleLazyRecalculate(false, true, true)
-          })
+        let colToken = internalData.colCacheMapFlag
+        return Promise.resolve().then(() => {
+          if (initSort) {
+            return handleUpdateColumn()
+          }
+        }).then(() => {
+          colToken = internalData.colCacheMapFlag
+          return parseColumns(true)
+        }).then(() => {
+          if (colToken !== internalData.colCacheMapFlag) {
+            return
+          }
+          return $xeTable.refreshScroll()
+        }).then(() => {
+          if (colToken !== internalData.colCacheMapFlag) {
+            return
+          }
+          return handleLazyRecalculate(false, true, true)
+        })
       },
       setRowHeightConf(heightConf) {
         const { fullAllDataRowIdData } = internalData
@@ -8799,6 +9142,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
         }
         const customOpts = computeCustomOpts.value
         const { checkMethod } = customOpts
+        const colToken = internalData.colCacheMapFlag
         // 重置状态
         clearTableAllStatus($xeTable)
         // 恢复列
@@ -8826,26 +9170,30 @@ export default /* define-vxe-component start */ defineVxeComponent({
         reactData.updateColFlag++
         reactData.isColLoading = true
         initColumnHierarchy()
-        return Promise.resolve(handleCustomRestore(storeData))
-          .then(() => {
-            return buildColumnInfo()
-          })
-          .then(() => {
-            // 恢复数据聚合分组
-            const { isRowGroupStatus, rowGroupList } = reactData
-            if (isRowGroupStatus && !!$xeTable.handlePtTableAggData) {
-              const rowGroupFields = computeRowGroupFields.value
-              if (rowGroupFields ? rowGroupFields.length : rowGroupList.length) {
-                if (rowGroupFields && rowGroupFields.length) {
-                  $xeTable.setRowGroups(rowGroupFields)
-                } else {
-                  $xeTable.clearRowGroups()
-                }
+        return handleCustomRestore(storeData).then(() => {
+          if (colToken !== internalData.colCacheMapFlag) {
+            return false
+          }
+          return buildColumnInfo()
+        }).then((status) => {
+          if (status === false) {
+            return
+          }
+          // 恢复数据聚合分组
+          const { isRowGroupStatus, rowGroupList } = reactData
+          if (isRowGroupStatus && !!$xeTable.handlePtTableAggData) {
+            const rowGroupFields = computeRowGroupFields.value
+            if (rowGroupFields ? rowGroupFields.length : rowGroupList.length) {
+              if (rowGroupFields && rowGroupFields.length) {
+                $xeTable.setRowGroups(rowGroupFields)
               } else {
-                $xeTable.handleUpdateAggData()
+                $xeTable.clearRowGroups()
               }
+            } else {
+              $xeTable.handleUpdateAggData()
             }
-          })
+          }
+        })
       },
       /**
        * 用于 custom-config，用于获取自定义列设置信息，用于自定义保持
@@ -10178,7 +10526,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
       const { editStore } = reactData
       const { fullAllDataRowIdData, fullColumnIdData } = internalData
       if (!stackObj) {
-        return
+        return Promise.resolve()
       }
       const treeOpts = computeTreeOpts.value
       const { transform } = treeOpts
@@ -10223,52 +10571,58 @@ export default /* define-vxe-component start */ defineVxeComponent({
       internalData.removeRowMaps = rRowMaps
       internalData.afterFullData = afterFullList
 
-      $xeTable.cacheRowMap(false, false)
-      $xeTable.handleTableData(treeConfig && transform)
-      $xeTable.updateFooter()
-      $xeTable.handleUpdateBodyMerge()
-      if (!(treeConfig && transform)) {
-        $xeTable.updateAfterDataIndex()
-      }
-      $xeTable.checkSelectionStatus()
-      if (reactData.scrollYLoad) {
-        $xeTable.updateScrollYSpace()
-      }
-
-      if ($xeTable.handleCellAreaSnapshotStackData) {
-        $xeTable.handleCellAreaSnapshotStackData(stackObj)
-      } else {
-        const { selected } = editStore
-        const mouseOpts = computeMouseOpts.value
-        let selectRowid = ''
-        let selectColid = ''
-        if (editActiveInfo) {
-          selectRowid = editActiveInfo.rowid
-          selectColid = editActiveInfo.colid
-        } else if (selectActiveInfo) {
-          selectRowid = selectActiveInfo.rowid
-          selectColid = selectActiveInfo.colid
+      const cachePromise = $xeTable.handleCacheRowMap(false, false)
+      const cacheToken = internalData.rowCacheMapFlag
+      return cachePromise.then(() => {
+        if (cacheToken !== internalData.rowCacheMapFlag) {
+          return
         }
-        if (selectRowid && selectColid && hasEnableConf(mouseConfig, mouseOpts) && mouseOpts.selected) {
-          const editRowRest = fullAllDataRowIdData.get(selectRowid)
-          const editColumnRest = fullColumnIdData.get(selectColid)
-          const editRow = editRowRest ? editRowRest.row : null
-          const editColumn = editColumnRest ? editColumnRest.column : null
-          if (editRow && editColumn) {
-            const params = {
-              row: editRow,
-              column: editColumn
+        $xeTable.handleTableData(treeConfig && transform)
+        $xeTable.updateFooter()
+        $xeTable.handleUpdateBodyMerge()
+        if (!(treeConfig && transform)) {
+          $xeTable.updateAfterDataIndex()
+        }
+        $xeTable.checkSelectionStatus()
+        if (reactData.scrollYLoad) {
+          $xeTable.updateScrollYSpace()
+        }
+
+        if ($xeTable.handleCellAreaSnapshotStackData) {
+          $xeTable.handleCellAreaSnapshotStackData(stackObj)
+        } else {
+          const { selected } = editStore
+          const mouseOpts = computeMouseOpts.value
+          let selectRowid = ''
+          let selectColid = ''
+          if (editActiveInfo) {
+            selectRowid = editActiveInfo.rowid
+            selectColid = editActiveInfo.colid
+          } else if (selectActiveInfo) {
+            selectRowid = selectActiveInfo.rowid
+            selectColid = selectActiveInfo.colid
+          }
+          if (selectRowid && selectColid && hasEnableConf(mouseConfig, mouseOpts) && mouseOpts.selected) {
+            const editRowRest = fullAllDataRowIdData.get(selectRowid)
+            const editColumnRest = fullColumnIdData.get(selectColid)
+            const editRow = editRowRest ? editRowRest.row : null
+            const editColumn = editColumnRest ? editColumnRest.column : null
+            if (editRow && editColumn) {
+              const params = {
+                row: editRow,
+                column: editColumn
+              }
+              selected.row = editRow
+              selected.column = editColumn
+              selected.args = params
+              nextTick(() => {
+                $xeTable.addCellSelectedClass()
+                $xeTable.scrollTo(scrollInfo)
+              })
             }
-            selected.row = editRow
-            selected.column = editColumn
-            selected.args = params
-            nextTick(() => {
-              $xeTable.addCellSelectedClass()
-              $xeTable.scrollTo(scrollInfo)
-            })
           }
         }
-      }
+      })
     }
 
     const callSlot = <T>(slotFunc: ((params: T) => VxeComponentSlotType | VxeComponentSlotType[]) | string | null, params: T): VxeComponentSlotType[] => {
@@ -10470,23 +10824,25 @@ export default /* define-vxe-component start */ defineVxeComponent({
         return nextTick()
       },
       /**
-       * 更新数据行的 Map
+       * 缓存行状态数据
+       * 切片缓存
        */
-      cacheRowMap(isReset, isReLoaded) {
+      handleCacheRowMap(isReset, isReLoaded) {
         const { treeConfig } = props
         const { isRowGroupStatus } = reactData
         const { currKeyField, fullAllDataRowIdData, fullDataRowIdData, tableFullData, tableFullTreeData, tableFullGroupData, treeExpandedMaps, rowExpandedMaps, selectCheckboxMaps } = internalData
+        const currToken = beginRowCacheSlice($xeTable)
         if (isReset) {
           fullAllDataRowIdData.clear()
         }
         fullDataRowIdData.clear()
 
-        const idMaps: Record<string, boolean> = {}
+        const idMaps = new Set<string>()
         const { handleUpdateRowId } = createHandleUpdateRowId($xeTable)
         let rowNum = 0
         const handleRowCache = (row: any, index: number, items: any, currIndex: number, parentRow: any, rowid: string, level: number, seq: string | number) => {
           let rowRest = fullAllDataRowIdData.get(rowid)
-          if (idMaps[rowid]) {
+          if (idMaps.has(rowid)) {
             errLog('vxe.error.repeatKey', [currKeyField, rowid])
           }
           if (!rowRest) {
@@ -10531,19 +10887,103 @@ export default /* define-vxe-component start */ defineVxeComponent({
             rowExpandedMaps.set(rowid, row)
           }
 
-          idMaps[rowid] = true
+          idMaps.add(rowid)
           fullDataRowIdData.set(rowid, rowRest)
           fullAllDataRowIdData.set(rowid, rowRest)
         }
 
-        if (treeConfig) {
-          const treeOpts = computeTreeOpts.value
-          const { lazy } = treeOpts
-          const childrenField = treeOpts.children || treeOpts.childrenField
-          const hasChildField = treeOpts.hasChild || treeOpts.hasChildField
-          XEUtils.eachTree(
-            tableFullTreeData,
-            (row, index, items, path, parentRow, nodes) => {
+        const isAborted = () => currToken !== internalData.rowCacheMapFlag
+        const finishRowCache = () => {
+          internalData.rowCacheMapResolve = undefined
+          reactData.treeExpandedFlag++
+        }
+
+        if (!treeConfig && !isRowGroupStatus) {
+          const total = tableFullData.length
+          if (total <= rowCacheSliceSize) {
+            for (let index = 0; index < total; index++) {
+              const row = tableFullData[index]
+              handleRowCache(row, index, tableFullData, index, null, handleUpdateRowId(row), 0, index + 1)
+            }
+            reactData.treeExpandedFlag++
+            return Promise.resolve()
+          }
+          return new Promise<void>((resolve, reject) => {
+            internalData.rowCacheMapResolve = resolve
+            let cursor = 0
+            const step = () => {
+              if (isAborted()) {
+                resolve()
+                return
+              }
+              const startTime = Date.now()
+              const endIndex = Math.min(cursor + rowCacheSliceSize, total)
+              let count = 0
+              while (cursor < endIndex) {
+                const index = cursor
+                const row = tableFullData[index]
+                handleRowCache(row, index, tableFullData, index, null, handleUpdateRowId(row), 0, index + 1)
+                cursor++
+                count++
+                if (count >= rowCacheSliceMin && Date.now() - startTime >= rowCacheSliceTime) {
+                  break
+                }
+              }
+              if (cursor < total) {
+                scheduleRowCacheSlice(runStep)
+              } else {
+                if (!isAborted()) {
+                  finishRowCache()
+                }
+                resolve()
+              }
+            }
+            const runStep = () => {
+              try {
+                step()
+              } catch (err) {
+                if (internalData.rowCacheMapResolve === resolve) {
+                  internalData.rowCacheMapResolve = undefined
+                }
+                reject(err)
+              }
+            }
+            scheduleRowCacheSlice(runStep)
+          })
+        }
+
+        // 树形与行分组数据，采用显式栈遍历以支持中断与切片
+        const treeOpts = computeTreeOpts.value
+        const childrenField = (treeConfig ? (treeOpts.children || treeOpts.childrenField) : computeAggregateOpts.value.mapChildrenField) || 'children'
+        const lazy = treeConfig ? treeOpts.lazy : false
+        const hasChildField = treeOpts.hasChild || treeOpts.hasChildField
+        const rootList = treeConfig ? tableFullTreeData : tableFullGroupData
+
+        return new Promise<void>((resolve, reject) => {
+          const stack: Array<{ items: any[]; index: number; path: any[]; parent: any; nodes: any[] }> = [
+            { items: rootList, index: 0, path: [], parent: null, nodes: [] }
+          ]
+          const step = () => {
+            if (isAborted()) {
+              resolve()
+              return
+            }
+            const startTime = Date.now()
+            let count = 0
+            while (stack.length) {
+              const frame = stack[stack.length - 1]
+              if (frame.index >= frame.items.length) {
+                stack.pop()
+                continue
+              }
+              const index = frame.index
+              const row = frame.items[index]
+              frame.index++
+              const path = frame.path.slice()
+              path.push('' + index)
+              const nodes = frame.nodes.slice()
+              nodes.push(row)
+              const parentRow = frame.parent
               const rowid = handleUpdateRowId(row)
               if (lazy) {
                 if (row[hasChildField] && row[childrenField] === undefined) {
@@ -10555,50 +10995,42 @@ export default /* define-vxe-component start */ defineVxeComponent({
                   }
                 }
               }
-              handleRowCache(row, index, items, parentRow ? -1 : index, parentRow, rowid, nodes.length - 1, toTreePathSeq(path))
-            },
-            { children: childrenField }
-          )
-        } else if (isRowGroupStatus) {
-          const aggregateOpts = computeAggregateOpts.value
-          const { mapChildrenField } = aggregateOpts
-          XEUtils.eachTree(
-            tableFullGroupData,
-            (row, index, items, path, parentRow, nodes) => {
-              const rowid = handleUpdateRowId(row)
-              handleRowCache(row, index, items, parentRow ? -1 : index, parentRow, rowid, nodes.length - 1, toTreePathSeq(path))
-            },
-            { children: mapChildrenField }
-          )
-        } else {
-          tableFullData.forEach((row, index, items) => {
-            handleRowCache(row, index, items, index, null, handleUpdateRowId(row), 0, index + 1)
-          })
-        }
-
-        reactData.treeExpandedFlag++
-      },
-      cacheSourceMap(fullData) {
-        const { treeConfig } = props
-        const { sourceDataRowIdData } = internalData
-        const treeOpts = computeTreeOpts.value
-        const sourceData = XEUtils.clone(fullData, true)
-        const { handleUpdateRowId } = createHandleUpdateRowId($xeTable)
-
-        sourceDataRowIdData.clear()
-
-        const handleSourceRow = (row: any) => {
-          const rowid = handleUpdateRowId(row)
-          sourceDataRowIdData.set(rowid, row)
-        }
-        // 源数据缓存
-        if (treeConfig) {
-          const childrenField = treeOpts.children || treeOpts.childrenField
-          XEUtils.eachTree(sourceData, handleSourceRow, { children: treeOpts.transform ? treeOpts.mapChildrenField : childrenField })
-        } else {
-          sourceData.forEach(handleSourceRow)
-        }
-        internalData.tableSourceData = sourceData
+              handleRowCache(row, index, frame.items, parentRow ? -1 : index, parentRow, rowid, nodes.length - 1, toTreePathSeq(path))
+              if (row) {
+                const children = row[childrenField]
+                if (children) {
+                  const childPath = path.slice()
+                  childPath.push(childrenField)
+                  stack.push({ items: children, index: 0, path: childPath, parent: row, nodes })
+                }
+              }
+              count++
+              if (count >= rowCacheSliceMin && Date.now() - startTime >= rowCacheSliceTime) {
+                break
+              }
+            }
+            if (stack.length) {
+              internalData.rowCacheMapResolve = resolve
+              scheduleRowCacheSlice(runStep)
+            } else {
+              if (!isAborted()) {
+                finishRowCache()
+              }
+              resolve()
+            }
+          }
+          const runStep = () => {
+            try {
+              step()
+            } catch (err) {
+              if (internalData.rowCacheMapResolve === resolve) {
+                internalData.rowCacheMapResolve = undefined
+              }
+              reject(err)
+            }
+          }
+          runStep()
+        })
       },
       /**
        * 指定列宽的列进行拆分
@@ -11149,6 +11581,10 @@ export default /* define-vxe-component start */ defineVxeComponent({
           return
         }
         if (isRowGroupStatus || treeConfig) {
+          if (!checkField && !indeterminateField && !selectCheckboxMaps.size && !treeIndeterminateRowMaps.size) {
+            reactData.updateCheckboxFlag++
+            return
+          }
           const { handleGetRowId } = createHandleGetRowId($xeTable)
           const childRowMaps: Record<string, number> = {}
           const childRowList: any[][] = []
@@ -11283,8 +11719,23 @@ export default /* define-vxe-component start */ defineVxeComponent({
         const aggregateOpts = computeAggregateOpts.value
         const { mapChildrenField } = aggregateOpts
         const checkboxOpts = computeCheckboxOpts.value
-        const { checkField, checkMethod, showReserveStatus } = checkboxOpts
-        const { handleGetRowId } = createHandleGetRowId($xeTable)
+        const { checkField, checkMethod, reserve, showReserveStatus } = checkboxOpts
+        const indeterminateField = checkboxOpts.indeterminateField || checkboxOpts.halfField
+
+        if (!checkField && !selectCheckboxMaps.size && !treeIndeterminateRowMaps.size && !(showReserveStatus && !XEUtils.isEmpty(checkboxReserveRowMap))) {
+          reactData.isAllSelected = false
+          reactData.isIndeterminate = false
+          return
+        }
+
+        // 普通平铺表且无自定义选中/半选逻辑时，直接由选中数量推导总状态，避免全量遍历
+        if (!treeConfig && !isRowGroupStatus && !checkField && !checkMethod && !reserve && !indeterminateField && !treeIndeterminateRowMaps.size && !(showReserveStatus && !XEUtils.isEmpty(checkboxReserveRowMap))) {
+          const selectedCount = selectCheckboxMaps.size
+          const isSelected = afterFullData.length > 0 && selectedCount >= afterFullData.length
+          reactData.isAllSelected = isSelected
+          reactData.isIndeterminate = !isSelected && selectedCount > 0
+          return
+        }
 
         let sLen = 0 // 已选
         let dsLen = 0 // 禁用的已选
@@ -11293,6 +11744,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
         let vLen = 0 // 有效行
 
         const rootList = treeConfig ? afterTreeFullData : isRowGroupStatus ? afterGroupFullData : afterFullData
+        const { handleGetRowId } = createHandleGetRowId($xeTable)
         rootList.forEach(
           checkMethod
             ? (row) => {
@@ -12563,37 +13015,41 @@ export default /* define-vxe-component start */ defineVxeComponent({
 
               $xeTable.handleClearStack()
               $xeTable.handleTableData(treeConfig && transform)
-              $xeTable.cacheRowMap(false, false)
-              updateScrollYStatus()
-              if (!(treeConfig && transform)) {
-                $xeTable.updateAfterDataIndex()
-              }
-              $xeTable.checkSelectionStatus()
-              if (reactData.scrollYLoad) {
-                $xeTable.updateScrollYSpace()
-              }
+              const cachePromise = $xeTable.handleCacheRowMap(false, false)
+              const cacheToken = internalData.rowCacheMapFlag
+              return cachePromise.then(() => {
+                if (cacheToken !== internalData.rowCacheMapFlag) {
+                  return errRest
+                }
+                updateScrollYStatus()
+                if (!(treeConfig && transform)) {
+                  $xeTable.updateAfterDataIndex()
+                }
+                $xeTable.checkSelectionStatus()
+                if (reactData.scrollYLoad) {
+                  $xeTable.updateScrollYSpace()
+                }
 
-              if (evnt) {
-                dispatchEvent(
-                  'row-dragend',
-                  {
-                    oldRow: dragRow,
-                    newRow: prevDragRow,
-                    dragRow,
-                    dragPos: prevDragPos as any,
-                    dragToChild: isDragToChildFlag,
-                    offsetIndex: dragOffsetIndex,
-                    _index: {
-                      newIndex: nafIndex,
-                      oldIndex: oafIndex
-                    }
-                  },
-                  evnt
-                )
-              }
+                if (evnt) {
+                  dispatchEvent(
+                    'row-dragend',
+                    {
+                      oldRow: dragRow,
+                      newRow: prevDragRow,
+                      dragRow,
+                      dragPos: prevDragPos as any,
+                      dragToChild: isDragToChildFlag,
+                      offsetIndex: dragOffsetIndex,
+                      _index: {
+                        newIndex: nafIndex,
+                        oldIndex: oafIndex
+                      }
+                    },
+                    evnt
+                  )
+                }
 
-              return nextTick()
-                .then(() => {
+                return nextTick().then(() => {
                   if (animation) {
                     const { tableData } = reactData
                     const { fullAllDataRowIdData } = internalData
@@ -12671,11 +13127,12 @@ export default /* define-vxe-component start */ defineVxeComponent({
                   $xeTable.updateCellAreas()
                   $xeTable.recalculate()
                 })
-                .then(() => {
-                  return {
-                    status: true
-                  }
-                })
+                  .then(() => {
+                    return {
+                      status: true
+                    }
+                  })
+              })
             })
             .catch(() => {
               return errRest
@@ -13107,10 +13564,15 @@ export default /* define-vxe-component start */ defineVxeComponent({
         $xeTable.closeTooltip()
       },
       handleColDragSwapColumn() {
-        handleUpdateColumn()
-        return parseColumns(false).then(() => {
-          $xeTable.updateCellAreas()
-          $xeTable.saveCustomStore('update:sort')
+        return handleUpdateColumn().then(() => {
+          const colToken = internalData.colCacheMapFlag
+          return parseColumns(false).then(() => {
+            if (colToken !== internalData.colCacheMapFlag) {
+              return
+            }
+            $xeTable.updateCellAreas()
+            $xeTable.saveCustomStore('update:sort')
+          })
         })
       },
       handleColDragSwapEvent(evnt, isSyncColumn, dragCol, prevDragCol, prevDragPos, prevDragToChild) {
@@ -14142,6 +14604,7 @@ export default /* define-vxe-component start */ defineVxeComponent({
             updateStyle()
           })
         }
+        return nextTick()
       },
       // 更新纵向 Y 可视渲染上下剩余空间大小
       updateScrollYSpace() {
@@ -14281,21 +14744,18 @@ export default /* define-vxe-component start */ defineVxeComponent({
       updateScrollXData() {
         const { isAllOverflow } = reactData
         handleTableColumn()
-        $xeTable.updateScrollXSpace()
-        return nextTick().then(() => {
+        return $xeTable.updateScrollXSpace().then(() => {
           handleTableColumn()
           $xeTable.updateScrollXSpace()
           if (!isAllOverflow) {
-            $xeTable.updateScrollYSpace()
+            return $xeTable.updateScrollYSpace()
           }
         })
       },
       updateScrollYData() {
         $xeTable.handleTableData()
-        $xeTable.updateScrollYSpace()
-        return nextTick().then(() => {
-          $xeTable.handleTableData()
-          $xeTable.updateScrollYSpace()
+        return $xeTable.updateScrollYSpace().then(() => {
+          return $xeTable.updateScrollYSpace()
         })
       },
       handleSyncScrollTop(params) {
@@ -14353,12 +14813,14 @@ export default /* define-vxe-component start */ defineVxeComponent({
         if (undoStacks.length) {
           const stackObj = getSnapshotStackData()
           redoStacks.push(stackObj)
-          handleUpdateSnapshotStackData(undoStacks.pop())
+          const cachePromise = handleUpdateSnapshotStackData(undoStacks.pop())
           if (evnt) {
             dispatchEvent('undo', {}, evnt)
           }
-          return nextTick(() => {
-            return { status: true }
+          return cachePromise.then(() => {
+            return nextTick(() => {
+              return { status: true }
+            })
           })
         }
         return Promise.resolve({ status: false })
@@ -14369,12 +14831,14 @@ export default /* define-vxe-component start */ defineVxeComponent({
         if (redoStacks.length) {
           const stackObj = getSnapshotStackData()
           undoStacks.push(stackObj)
-          handleUpdateSnapshotStackData(redoStacks.pop())
+          const cachePromise = handleUpdateSnapshotStackData(redoStacks.pop())
           if (evnt) {
             dispatchEvent('redo', {}, evnt)
           }
-          return nextTick(() => {
-            return { status: true }
+          return cachePromise.then(() => {
+            return nextTick(() => {
+              return { status: true }
+            })
           })
         }
         return Promise.resolve({ status: false })
@@ -14403,12 +14867,16 @@ export default /* define-vxe-component start */ defineVxeComponent({
         if (!row) {
           return
         }
+        const { scrollXLoad, scrollYLoad } = reactData
+        const { hoverRowId } = internalData
         const $xeGanttView = internalData.xeGanttView
-        $xeTable.clearHoverRow()
         const rowid = getRowid($xeTable, row)
-        const el = refElem.value
-        if (el) {
-          XEUtils.arrayEach(el.querySelectorAll(`.vxe-body--row[rowid="${rowid}"]`), (elem) => addClass(elem, 'row--hover'))
+        if (scrollXLoad || scrollYLoad || hoverRowId !== rowid) {
+          $xeTable.clearHoverRow()
+          const el = refElem.value
+          if (el) {
+            XEUtils.arrayEach(el.querySelectorAll(`.vxe-body--row[rowid="${rowid}"]`), (elem) => addClass(elem, 'row--hover'))
+          }
         }
         internalData.hoverRowObj = row
         internalData.hoverRowId = rowid
@@ -14417,10 +14885,13 @@ export default /* define-vxe-component start */ defineVxeComponent({
         }
       },
       clearHoverRow() {
+        const { hoverRowId } = internalData
         const $xeGanttView = internalData.xeGanttView
-        const el = refElem.value
-        if (el) {
-          XEUtils.arrayEach(el.querySelectorAll('.vxe-body--row.row--hover'), (elem) => removeClass(elem, 'row--hover'))
+        if (hoverRowId) {
+          const el = refElem.value
+          if (el) {
+            XEUtils.arrayEach(el.querySelectorAll('.vxe-body--row.row--hover'), (elem) => removeClass(elem, 'row--hover'))
+          }
         }
         internalData.hoverRowObj = null
         internalData.hoverRowId = null
@@ -15610,10 +16081,15 @@ export default /* define-vxe-component start */ defineVxeComponent({
     watch(dataFlag, () => {
       const { initStatus } = internalData
       const value = props.data || []
-      if (value && value.length >= 20000) {
-        warnLog('vxe.error.errLargeData', ['loadData(data), reloadData(data)'])
-      }
-      loadTableData(value, false, true).then(() => {
+      // if (value && value.length >= 20000) {
+      //   warnLog('vxe.error.errLargeData', ['loadData(data), reloadData(data)'])
+      // }
+      const loadPromise = loadTableData(value, false, true)
+      const loadToken = internalData.rowCacheMapFlag
+      loadPromise.then(() => {
+        if (loadToken !== internalData.rowCacheMapFlag) {
+          return
+        }
         const { scrollXLoad, scrollYLoad, expandColumn } = reactData
         const expandOpts = computeExpandOpts.value
         internalData.inited = true

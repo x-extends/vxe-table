@@ -1,21 +1,28 @@
 <template>
   <div>
-    <vxe-grid ref="gridRef" v-bind="gridOptions" v-on="gridEvents"></vxe-grid>
+    <p>
+      <vxe-button @click="loadList(5)">5行</vxe-button>
+      <vxe-button @click="loadList(1000)">1k行</vxe-button>
+      <vxe-button @click="loadList(10000)">1w行</vxe-button>
+      <vxe-button @click="loadList(100000)">10w行</vxe-button>
+      <vxe-button @click="loadList(500000)">50w行</vxe-button>
+      <vxe-button @click="loadList(1000000)">100w行</vxe-button>
+      <vxe-button @click="loadList(2000000)">200w行</vxe-button>
+    </p>
+    <vxe-grid ref="gridRef" v-bind="gridOptions"></vxe-grid>
   </div>
 </template>
 
 <script lang="ts" setup>
 import { ref, reactive } from 'vue'
-import { VxeUI } from 'vxe-pc-ui'
-import type { VxeGridInstance, VxeGridProps, VxeGridListeners } from '../../../types'
+import { VxeUI } from '../../../packages'
+import { VxeGridProps, VxeGridInstance } from '../../../types'
 
 interface RowVO {
   id: number
   name: string
-  nickname: string
   role: string
-  sex: string
-  age: number
+  num: number
   address: string
 }
 
@@ -23,90 +30,57 @@ const gridRef = ref<VxeGridInstance<RowVO>>()
 
 const gridOptions = reactive<VxeGridProps<RowVO>>({
   border: true,
-  showFooter: true,
-  height: 400,
-  rowConfig: {
-    isCurrent: true
-  },
+  showOverflow: true,
+  showHeaderOverflow: true,
+  showFooterOverflow: true,
+  height: 800,
+  loading: false,
   columnConfig: {
     resizable: true
   },
-  toolbarConfig: {
-    custom: true
+  virtualYConfig: {
+    enabled: true,
+    gt: 0
   },
   columns: [
-    { field: 'checkbox', type: 'checkbox', width: 50 },
-    { type: 'seq', width: 70 },
-    { field: 'name', title: 'Name', width: 340 },
-    { field: 'nickname', title: 'Nickname', permissionCode: 'HomePage', width: 420 },
-    { field: 'age', title: 'Age', permissionCode: 'HomePage3', width: 200 },
-    { field: 'role', title: 'Role', width: 280 },
-    { field: 'attr1', title: 'Attr1', minWidth: 360 },
-    { field: 'address', title: 'Address', width: 300 }
+    { type: 'checkbox', width: 60 },
+    { type: 'seq', title: '序号', width: 100 },
+    { field: 'name', title: '姓名', minWidth: 180 },
+    { field: 'role', title: '岗位', width: 200 },
+    { field: 'num', title: '数量', width: 200 },
+    { field: 'address', title: '地址', width: 200 }
   ],
-  data: [
-    { id: 10001, name: 'Test1', nickname: 'T1', role: 'Develop', sex: 'Man', age: 28, address: 'Shenzhen' },
-    { id: 10002, name: 'Test2', nickname: 'T2', role: 'Test', sex: 'Women', age: 22, address: 'Guangzhou' },
-    { id: 10003, name: 'Test3', nickname: 'T3', role: 'PM', sex: 'Man', age: 32, address: 'Shanghai' },
-    { id: 10004, name: 'Test4', nickname: 'T4', role: 'Designer', sex: 'Women', age: 23, address: 'Shenzhen' },
-    { id: 10005, name: 'Test5', nickname: 'T5', role: 'Develop', sex: 'Women', age: 30, address: 'Shanghai' }
-  ],
-  menuConfig: {
-    header: {
-      options: [
-        [
-          { code: 'exportAll', name: '导出所有.csv', prefixConfig: { icon: 'vxe-icon-download' } }
-        ]
-      ]
-    },
-    body: {
-      options: [
-        [
-          { code: 'copy', name: '复制内容（Ctrl+C）', permissionCode: 'HomePage', prefixConfig: { icon: 'vxe-icon-copy' } },
-          { code: 'clear', name: '清除内容', permissionCode: 'HomePage2' },
-          { code: 'reload', name: '刷新表格' }
-        ],
-        [
-          {
-            code: 'fixed',
-            name: '冻结列',
-            children: [
-              { code: 'cancelFixed', name: '取消冻结' },
-              { code: 'fixedLeft', name: '冻结在左侧', permissionCode: 'HomePage2', prefixConfig: { icon: 'vxe-icon-fixed-left' } },
-              { code: 'fixedRight', name: '冻结在右侧', prefixConfig: { icon: 'vxe-icon-fixed-right' } }
-            ]
-          }
-        ],
-        [
-          { code: 'myPrint', name: '打印（Ctrl+P）', prefixConfig: { icon: 'vxe-icon-print' } },
-          { code: 'myExport', name: '导出.csv', prefixConfig: { icon: 'vxe-icon-download' } }
-        ]
-      ]
-    },
-    footer: {
-      options: [
-        [
-          { code: 'exportAll', name: '导出所有.csv', prefixConfig: { icon: 'vxe-icon-download' } }
-        ]
-      ]
-    }
-  },
-  footerData: [
-    { checkbox: '合计', age: 135 }
-  ]
+  data: []
 })
 
-const gridEvents: VxeGridListeners<RowVO> = {
-  cellMenu ({ row }) {
+// 模拟行数据
+const loadList = (size = 200) => {
+  gridOptions.loading = true
+  setTimeout(() => {
+    const dataList: RowVO[] = []
+    for (let i = 0; i < size; i++) {
+      dataList.push({
+        id: i,
+        name: `名称${i} 名称名称 称`,
+        role: ['开发工程师', '测试工程师', '产品经理', '设计师'][i % 4],
+        num: 20,
+        address: '深圳市南山区 shen'
+      })
+    }
+
     const $grid = gridRef.value
     if ($grid) {
-      $grid.setCurrentRow(row)
+      const startTime = Date.now()
+      $grid.reloadData(dataList).then(() => {
+        VxeUI.modal.message({
+          content: `加载时间 ${Date.now() - startTime} 毫秒`,
+          status: 'success'
+        })
+        gridOptions.loading = false
+      })
     }
-    console.log('触发 cell-menu')
-  },
-  menuClick ({ menu }) {
-    VxeUI.modal.message({ content: `点击了 ${menu.code}`, status: 'success' })
-    console.log('触发 menu-click')
-  }
+  }, 350)
 }
+
+loadList(500)
 </script>
